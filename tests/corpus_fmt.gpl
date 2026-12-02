@@ -1,0 +1,25 @@
+       RTN
+       FMT
+       ROW  5
+       COL  3
+       HTEXT 'HELLO'
+       VTEXT 'AB'
+       HCHAR 10,'*'
+       VCHAR 3,>2A
+       ROW+ 2
+       COL+ 1
+LOOP   FOR  3
+       HTEXT 'X'
+       COL+ 2
+       FEND
+       FOR  2
+       FOR  4
+       HCHAR 1,'-'
+       FEND
+       ROW+ 1
+       FEND LOOP
+       BIAS 4
+       BIAS @>8300
+       HSTR 5,@>8320
+       FEND
+       RTN

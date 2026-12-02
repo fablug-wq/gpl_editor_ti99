@@ -34,6 +34,7 @@ seq     equ  >832e              ; statement number in the program (word)
 * operand bytes: 4 bytes, length, kind (>8330->8335); findmn reads
 * a 10-byte table entry into >8330->8339
 opw     equ  >8330
+rpt     equ  >8340              ; the frame a held key repeats at (byte)
 eb      equ  >8348              ; byte to emit
 flags   equ  >8349              ; bit 0: label on line, 1: immediate ok, 2: move/grom ok, 3: vreg ok, 4: word imm
 * --- the console's own
@@ -75,6 +76,8 @@ hsymend equ  >a006              ; saved end of the symbol table
 hnum    equ  >a008              ; NUM, RES, DEL: start / first line
 hstep   equ  >a00a              ; step / last line
 hnumon  equ  >a00c              ; NUM is on (byte)
+forsp   equ  >a00e              ; FMT FOR stack pointer
+forstk  equ  >a440              ; FMT FOR stack (16 levels)
 ibuf    equ  >a010              ; input buffer, 112 bytes
 obuf    equ  >a080              ; output buffer, 128 bytes
 lbuf    equ  >a100              ; label: name (6), hash, flag
@@ -82,7 +85,7 @@ obs     equ  >a108              ; operand buffers: [length][item]
 obd     equ  >a178
 obl     equ  >a1e8
 xbuf    equ  >a258              ; the crunched line (512 bytes)
-xmax    equ  >a440
+xmax    equ  >a438
 pstart  equ  >a460              ; program: [line][len][text][olen][object]
 memtop  equ  >ff00              ; text + symbols must stay below this
 

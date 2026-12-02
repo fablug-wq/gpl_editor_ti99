@@ -194,8 +194,19 @@ gl_loop call curpos
         call charat
 gl_show st   @ch,v*vptr
         scan
-        br   gl_loop
-        call curpos              ; a key: take the cursor away
+        bs   gl_new
+        ceq  >ff,@key            ; a key held: it repeats after 20 frames,
+        bs   gl_loop             ; then every 3
+        st   @timer,@t4
+        sub  @rpt,@t4
+        ch   >7f,@t4
+        bs   gl_loop
+        st   @timer,@rpt
+        add  3,@rpt
+        b    gl_key
+gl_new  st   @timer,@rpt
+        add  20,@rpt
+gl_key  call curpos              ; a key: take the cursor away
         call charat
         st   @ch,v*vptr
         st   @key,@ch

@@ -19,6 +19,8 @@
 *   5 EXPR / 6 EXPR         immediate byte / word
 *   7 opcode EXPR           BR, BS (13-bit address in the GROM)
 *   8 EXPR                  BSS
+*   9                       FMT FOR: the loop starts at lc
+*   10 flag [EXPR]          FMT FEND (flag: an address given)
 * EXPR: count, then terms: >00 word (a number), >01 name(6) hash (a
 * label), >02 ($); bit >80: subtract the term
 * =====================================================================
@@ -41,6 +43,8 @@ f_equ   equ  13
 f_end   equ  14
 f_bss   equ  15
 f_bit   equ  16                 ; SB, RB, TBR bit,gd
+* 17-25: FMT, HTEXT/VTEXT, HCHAR/VCHAR, COL+/ROW+, HSTR, BIAS,
+*        ROW/COL, FOR, FEND
 
 * =====================================================================
 * RUN: crunch what is stored as text only, then the two passes
@@ -59,6 +63,7 @@ asmall  call recrall
         rtn
 
 asmpass dst  ucode,@lc
+        dst  forstk,@forsp
         dclr @seq
         dst  pstart,@lp
 ap_1    dche @pend,@lp
@@ -118,6 +123,8 @@ wk_0    st   @0(@p),@ty
         br   wk_iw
         br   wk_brs
         br   wk_bss
+        br   wk_for
+        br   wk_fend
 wk_r    rtn
 wk_lbl  call rdname
         dst  @lc,@val
@@ -182,6 +189,33 @@ wk_bs1  dcz  @t2
         call emit
         ddec @t2
         b    wk_bs1
+
+* FMT: FOR pushes where its loop starts, FEND closes a FOR or the FMT
+wk_for  dst  @forsp,@t4
+        dst  @lc,@0(@t4)
+        dinct @forsp
+        b    wk_0
+wk_fend st   @0(@p),@ty          ; an address given?
+        dinc @p
+        cz   @ty
+        bs   wk_f1
+        call eval
+        dst  @val,@t6
+wk_f1   st   >fb,@eb
+        dceq forstk,@forsp
+        bs   wk_f3               ; no FOR open: the end of the FMT
+        ddect @forsp
+        cz   @ty
+        br   wk_f2
+        dst  @forsp,@t4
+        dst  @0(@t4),@t6
+wk_f2   st   >fb,@opw
+        dst  @t6,@opw+1
+        st   3,@opw+4
+        call outop
+        b    wk_0
+wk_f3   call emit
+        b    wk_0
 
 range   st   e_range,@err
         b    error
@@ -421,6 +455,7 @@ crunch  dst  xbuf,@xp
         call isalpha
         br   synerr
         call getword
+        call plus
         call curch
         ceq  ':',@ch
         bs   cr_l1
@@ -443,6 +478,7 @@ cr_l2   ceq  3,@mode
         call isalpha
         br   synerr
         call getword
+        call plus
         call findmn
         br   synerr
         b    cr_op
@@ -487,6 +523,15 @@ cr_o3   call skipsp
         br   f14
         br   f15
         br   f16
+        br   f17
+        br   f18
+        br   f19
+        br   f20
+        br   f21
+        br   f22
+        br   f23
+        br   f24
+        br   f25
 
 * the statement is done: the rest must be empty or a comment
 fin     call endst
@@ -548,7 +593,7 @@ f1_2    call rawbyte
 f2      clr  @flags
 f2_1    dst  obs,@ob
         call immop
-        st   @opc,@eb
+f2_2    st   @opc,@eb
         call rawbyte
         dst  obs,@ob
         call putob
@@ -728,6 +773,112 @@ f16_3   st   @opc,@eb
         st   @ks,@eb
         call rawbyte
         b    fin
+
+* --- FMT
+f17     b    f0
+
+* --- HTEXT, VTEXT 'text': opcode + length-1, the text
+f18     dst  @tp,@t3
+        st   >80,@flags
+        dclr @t2
+        call text1
+        dcz  @t2
+        bs   badval
+        dch  32,@t2
+        bs   badval
+        dst  @t3,@tp
+        st   @t2+1,@eb
+        dec  @eb
+        or   @opc,@eb
+        call rawbyte
+        clr  @flags
+        call text1
+        b    fin
+
+* --- HCHAR, VCHAR n,char
+f19     call count
+        call comma
+        clr  @flags
+        b    f9_1
+
+* --- COL+, ROW+ n
+f20     call count
+        b    fin
+
+* --- HSTR n,@address
+f21     call count
+        call comma
+        clr  @flags
+        dst  obd,@ob
+        call gaddr
+        cz   @opw+5              ; plain CPU addresses only
+        br   synerr
+        dst  obd,@ob
+        call putob
+        b    fin
+
+* --- BIAS imm or address
+f22     st   1,@flags
+        dst  obs,@ob
+        call gaddr
+        clog k_imm,@opw+5
+        br   f22_1
+        inc  @opc                ; >FD: from an address
+f22_1   b    f2_2
+
+* --- ROW, COL n
+f23     clr  @flags
+        b    f2_1
+
+* --- FOR n
+f24     call count
+        dclr @rawp
+        call chkx
+        st   9,@0(@xp)
+        dinc @xp
+        b    fin
+
+* --- FEND [address]
+f25     dclr @rawp
+        call chkx
+        st   10,@0(@xp)
+        dinc @xp
+        clr  @0(@xp)
+        call atop
+        bs   f25_1
+        st   1,@0(@xp)
+        dinc @xp
+        dst  @xp,@ep
+        call expr
+        dst  @ep,@xp
+        b    fin
+f25_1   dinc @xp
+        b    fin
+
+* a count 1-32 (constant) into the opcode: opc + count-1, as a byte
+count   dst  obs,@ep
+        call expr
+        cz   @fwd
+        br   badval
+        dcz  @val
+        bs   badval
+        dch  32,@val
+        bs   badval
+        st   @val+1,@eb
+        dec  @eb
+        or   @opc,@eb
+        b    rawbyte
+
+* COL+ and ROW+: the + belongs to the word
+plus    call curch
+        ceq  '+',@ch
+        br   pl_1
+        dch  5,@wlen
+        bs   pl_1
+        st   @ch,@wbuf(@wlen)
+        dinc @wlen
+        dinc @tp
+pl_1    rtn
 
 * a quoted string or >hex digits, through emc
 text1   call curch

@@ -33,6 +33,11 @@ OPS = [
     ('SB', 16, 0xb4), ('RB', 16, 0xb0), ('TBR', 16, 0xd8),
     ('BYTE', 9, 0), ('DATA', 10, 0), ('TEXT', 11, 0), ('STRI', 12, 0),
     ('EQU', 13, 0), ('END', 14, 0), ('BSS', 15, 0),
+    # FMT and its sub-language
+    ('FMT', 17, 0x08), ('HTEXT', 18, 0x00), ('VTEXT', 18, 0x20),
+    ('HCHAR', 19, 0x40), ('VCHAR', 19, 0x60), ('COL+', 20, 0x80), ('ROW+', 20, 0xa0),
+    ('HSTR', 21, 0xe0), ('BIAS', 22, 0xfc), ('ROW', 23, 0xfe), ('COL', 23, 0xff),
+    ('FOR', 24, 0xc0), ('FEND', 25, 0xfb),
 ]
 
 COMMANDS = ['NEW', 'LIST', 'RUN', 'BYE', 'SIZE', 'SAVE', 'OLD', 'NUM', 'RES', 'DEL']

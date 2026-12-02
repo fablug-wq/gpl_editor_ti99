@@ -40,12 +40,12 @@ mnhash
         data 0
         data mn_90
         data 0
-        data 0
+        data mn_99
         data mn_28
         data mn_21
         data mn_40
         data mn_9
-        data 0
+        data mn_108
         data 0
         data 0
         data mn_36
@@ -64,7 +64,7 @@ mnhash
         data mn_32
         data mn_34
         data mn_81
-        data 0
+        data mn_104
         data mn_61
         data mn_89
         data mn_48
@@ -118,7 +118,7 @@ mn_15   text 'DCLOG '
         data 0
 mn_16   text 'CZ    '
         byte 5,>8e
-        data 0
+        data mn_101
 mn_17   text 'DCZ   '
         byte 5,>8f
         data mn_80
@@ -229,7 +229,7 @@ mn_52   text 'DOR   '
         data mn_53
 mn_53   text 'XOR   '
         byte 1,>b8
-        data 0
+        data mn_105
 mn_54   text 'DXOR  '
         byte 1,>b9
         data 0
@@ -250,7 +250,7 @@ mn_59   text 'EX    '
         data 0
 mn_60   text 'DEX   '
         byte 1,>c1
-        data 0
+        data mn_103
 mn_61   text 'PUSH  '
         byte 5,>8c
         data mn_71
@@ -298,10 +298,10 @@ mn_75   text 'SCAN  '
         data 0
 mn_76   text 'XML   '
         byte 2,>0f
-        data 0
+        data mn_96
 mn_77   text 'EXIT  '
         byte 0,>0b
-        data 0
+        data mn_97
 mn_78   text 'I/O   '
         byte 6,>f6
         data 0
@@ -355,6 +355,45 @@ mn_94   text 'END   '
         data 0
 mn_95   text 'BSS   '
         byte 15,>00
+        data 0
+mn_96   text 'FMT   '
+        byte 17,>08
+        data 0
+mn_97   text 'HTEXT '
+        byte 18,>00
+        data mn_98
+mn_98   text 'VTEXT '
+        byte 18,>20
+        data 0
+mn_99   text 'HCHAR '
+        byte 19,>40
+        data mn_100
+mn_100  text 'VCHAR '
+        byte 19,>60
+        data 0
+mn_101  text 'COL+  '
+        byte 20,>80
+        data mn_102
+mn_102  text 'ROW+  '
+        byte 20,>a0
+        data 0
+mn_103  text 'HSTR  '
+        byte 21,>e0
+        data 0
+mn_104  text 'BIAS  '
+        byte 22,>fc
+        data 0
+mn_105  text 'ROW   '
+        byte 23,>fe
+        data mn_106
+mn_106  text 'COL   '
+        byte 23,>ff
+        data mn_107
+mn_107  text 'FOR   '
+        byte 24,>c0
+        data 0
+mn_108  text 'FEND  '
+        byte 25,>fb
         data 0
 
 * commands, in the order of process's CASE

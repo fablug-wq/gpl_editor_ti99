@@ -53,6 +53,9 @@ class Assembler(unittest.TestCase):
     def test_labels_and_expressions(self):
         self.same_as_xga99([" RTN"] + corpus("corpus_labels.gpl"))
 
+    def test_fmt(self):
+        self.same_as_xga99(corpus("corpus_fmt.gpl"))
+
     def test_errors(self):
         cases = [("10 ST 1", "* INCORRECT STATEMENT"),
                  ("10 FOO 1,@>8300", "* INCORRECT STATEMENT"),
@@ -183,6 +186,28 @@ class Commands(unittest.TestCase):
 
 
 class Programs(unittest.TestCase):
+
+    def test_examples_from_disk(self):
+        import mkdisk
+        disk = mkdisk.mkdisk(os.path.join(ROOT, "build", "EXAMPLES.DSK"))
+        with Editor(dsk={1: disk}) as e:
+            for name, shown, after in [("HELLO", "HELLO, WORLD!", "A"), ("SPRITE", "PRESS A KEY", "A"),
+                                       ("KEYS", None, "GPL!\r"), ("COUNT", None, None)]:
+                e.enter("OLD DSK1." + name)
+                e.enter("ALL 32")
+                e.type("RUN")
+                e.m.press("ENTER")
+                if shown:
+                    e.m.wait_text(shown, max_frames=3000)
+                    e.m.frames(30)
+                if after:
+                    e.m.frames(60)
+                    e.m.type(after)
+                e.m.wait_text("** DONE **", max_frames=3000)
+                if name == "KEYS":
+                    self.assertIn("GPL!", [r.strip() for r in e.screen()])
+                if name == "COUNT":
+                    self.assertIn("99", [r.strip() for r in e.screen()])
 
     def test_hello_and_key(self):
         prog = ["* HELLO WORLD", "START ALL 32", " MOVE 11,G@MSG,V@>0149",
