@@ -1,0 +1,112 @@
+* ---------------------------------------------------------------------
+* GPL EDITOR - equates
+* Scratchpad variables live in >8300->8349; >834A->836F is left to the
+* console routines (character sets, DSRLNK).
+* ---------------------------------------------------------------------
+
+* --- scratchpad words / bytes
+t0      equ  >8300              ; temporaries (words)
+t1      equ  >8302
+t2      equ  >8304
+t3      equ  >8306
+ch      equ  >8308              ; current character (byte)
+ch2     equ  >8309
+p       equ  >830a              ; generic pointer (absolute CPU address)
+tp      equ  >830c              ; text pointer while parsing
+tend    equ  >830e              ; end of the text being parsed
+val     equ  >8310              ; expression value
+lc      equ  >8312              ; location counter (GRAM address)
+mode    equ  >8314              ; 0 check, 1 pass 1, 2 pass 2, 3 immediate
+fwd     equ  >8315              ; expression used a forward/unknown symbol
+lnum    equ  >8316              ; current line number (word)
+lp      equ  >8318              ; current line pointer
+pend    equ  >831a              ; end of the program text
+n       equ  >831c              ; parsed number (word)
+wbuf    equ  >831e              ; 6-byte word buffer >831E->8323
+wlen    equ  >8324              ; word length (word)
+opc     equ  >8326              ; opcode (byte)
+fmt     equ  >8327              ; format (byte)
+err     equ  >8328              ; error code (byte)
+errsp   equ  >8329              ; subroutine stack pointer to restore
+sp      equ  >832a              ; symbol pointer
+symend  equ  >832c              ; end of the symbol table
+seq     equ  >832e              ; statement number in the program (word)
+* operand bytes: 4 bytes, length, kind (>8330->8335); findmn reads
+* a 10-byte table entry into >8330->8339
+opw     equ  >8330
+eb      equ  >8348              ; byte to emit
+flags   equ  >8349              ; bit 0: label on line, 1: immediate ok, 2: move/grom ok, 3: vreg ok, 4: word imm
+* --- the console's own
+fac     equ  >834a              ; pointer for the character set loaders
+kbmode  equ  >8374
+key     equ  >8375
+timer   equ  >8379
+status  equ  >837c
+sstack  equ  >8373              ; GPL subroutine stack pointer (byte)
+
+* --- input line editor (in the 32K, see below) and its pad words
+cur     equ  >836e              ; cursor index while editing (word)
+ilen    equ  >8360              ; input length (word)
+irow    equ  >8362              ; first screen row of the input (byte)
+insm    equ  >8363              ; insert mode
+vptr    equ  >8364              ; VDP pointer (word)
+t4      equ  >8366
+t5      equ  >8368
+t6      equ  >836a
+
+* --- 32K memory map
+* --- assembler state in >8350->835F (FAC/ARG area: no floating point here)
+xp      equ  >8350              ; crunch: output pointer in xbuf
+rawp    equ  >8352              ; crunch: count byte of the open RAW item (0: none)
+ep      equ  >8354              ; crunch: where expr writes its terms
+ob      equ  >8356              ; crunch: the operand buffer being filled
+hsh     equ  >8358              ; hash of wbuf (byte)
+ty      equ  >8359              ; item / term type (byte)
+kl      equ  >835a              ; MOVE operand kinds (bytes)
+ks      equ  >835b
+kd      equ  >835c
+sgn     equ  >835d              ; sign of the term being read (0 or >80)
+stlc    equ  >835e              ; lc at the start of the statement ($)
+
+hdr     equ  >a000              ; 'GE' when a program is present
+hpend   equ  >a002              ; saved end of program
+hsymok  equ  >a004              ; symbol table valid (byte)
+hsymend equ  >a006              ; saved end of the symbol table
+hnum    equ  >a008              ; NUM, RES, DEL: start / first line
+hstep   equ  >a00a              ; step / last line
+hnumon  equ  >a00c              ; NUM is on (byte)
+ibuf    equ  >a010              ; input buffer, 112 bytes
+obuf    equ  >a080              ; output buffer, 128 bytes
+lbuf    equ  >a100              ; label: name (6), hash, flag
+obs     equ  >a108              ; operand buffers: [length][item]
+obd     equ  >a178
+obl     equ  >a1e8
+xbuf    equ  >a258              ; the crunched line (512 bytes)
+xmax    equ  >a440
+pstart  equ  >a460              ; program: [line][len][text][olen][object]
+memtop  equ  >ff00              ; text + symbols must stay below this
+
+maxlen  equ  111                ; longest input line
+ucode   equ  >e000              ; GRAM where RUN puts the program
+icode   equ  >df00              ; GRAM for an immediate statement
+
+* error codes
+e_stmt  equ  1
+e_val   equ  2
+e_undef equ  3
+e_dup   equ  4
+e_mem   equ  5
+e_line  equ  6
+e_cant  equ  7
+e_range equ  8
+e_long  equ  9
+e_io    equ  10
+e_name  equ  11
+
+* operand kinds
+k_imm   equ  1
+k_grom  equ  2
+k_vreg  equ  4
+k_vdp   equ  8
+k_ind   equ  16
+k_idx   equ  32

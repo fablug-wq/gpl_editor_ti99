@@ -1,0 +1,259 @@
+* ---------------------------------------------------------------------
+* SAVE / OLD: the listing as a DIS/VAR file, one line a record
+* ("100 ST 1,@>8300"), so it can be read and written on a PC too.
+* OLD keeps the lines as text; RUN crunches them.
+* The PAB is at VDP >1000, the name at >100A, the record at >1080.
+* ---------------------------------------------------------------------
+pab     equ  >1000
+pabbuf  equ  >1080
+vpab    equ  >8356              ; DSRLNK: the VDP address of the name length
+
+c_save  move 10,g@pabtpl,v@pab
+        call fname
+        st   >12,v@pab+1         ; DIS/VAR, OUTPUT, SEQUENTIAL
+        st   128,v@pab+4
+        call dsr
+        br   sa_0
+        b    ioerr
+sa_0    dst  pstart,@lp
+sa_1    dche @pend,@lp
+        bs   sa_2
+        dst  obuf,@op
+        dst  @0(@lp),@val
+        call numout
+        st   32,@ch
+        call putc
+        clr  @t4
+        st   @2(@lp),@t4+1
+        move @t4,@3(@lp),@0(@op)
+        dadd @t4,@op
+        dst  @op,@t4
+        dsub obuf,@t4
+        move @t4,@obuf,v@pabbuf
+        st   @t4+1,v@pab+5
+        st   3,v@pab             ; WRITE
+        call dsr
+        bs   ioerr2
+        dst  @lp,@p
+        call nextrec
+        dst  @p,@lp
+        b    sa_1
+sa_2    b    close
+
+c_old   move 10,g@pabtpl,v@pab
+        call fname
+        st   >14,v@pab+1         ; DIS/VAR, INPUT, SEQUENTIAL
+        call dsr
+        br   ol_0
+        b    ioerr
+ol_0    call newprog
+ol_1    st   2,v@pab             ; READ
+        call dsr
+        br   ol_2
+        ceq  >a0,@t4             ; end of file
+        bs   close
+        b    ioerr2
+ol_2    clr  @ilen
+        st   v@pab+5,@ilen+1
+        dcz  @ilen
+        bs   ol_1
+        dch  maxlen,@ilen
+        br   ol_3
+        dst  maxlen,@ilen
+ol_3    move @ilen,v@pabbuf,@ibuf
+        call upcase
+        dst  ibuf,@tp
+        dst  ibuf,@tend
+        dadd @ilen,@tend
+        call skipsp
+        call curch
+        call isdigit
+        br   ol_1                ; not a numbered line: skipped
+        call decnum
+        dcz  @val
+        bs   ol_1
+        dch  32767,@val
+        bs   ol_1
+        dst  @val,@n
+        call curch
+        ceq  32,@ch
+        br   ol_4
+        dinc @tp
+ol_4    dst  @tp,@t5
+        call atend
+        bs   ol_1
+        call findln
+        br   ol_5
+        call delln
+ol_5    dst  xbuf,@xp            ; no object: the text only
+        call insln
+        clr  @t4                 ; object length >FFFF: crunch at RUN
+        st   @2(@p),@t4+1
+        dadd @p,@t4
+        dst  >ffff,@3(@t4)
+        b    ol_1
+
+* CLOSE the file
+close   st   1,v@pab
+        call dsr
+        rtn
+
+* an I/O error: close the file (an error then is ignored), say it
+ioerr2  st   1,v@pab
+        call dsr
+ioerr   st   e_io,@err
+        b    error
+
+* call the DSR for the PAB at >1000: cond if an error, t4 = its code
+dsr     and  >1f,v@pab+1
+        dst  pab+9,@vpab
+        call g@>0010             ; DSRLNK
+        byte 8
+        bs   ds_1
+        st   v@pab+1,@t4
+        and  >e0,@t4
+        cz   @t4
+        br   ds_2
+        rtn
+ds_1    st   >e0,@t4             ; no such device
+ds_2    ceq  @t4,@t4
+        rtnc
+
+* the file name after the command into the PAB
+fname   call skipsp
+        dclr @t4
+fn_1    call curch
+        cz   @ch
+        bs   fn_2
+        ceq  32,@ch
+        bs   fn_2
+        dch  29,@t4
+        bs   fn_3
+        st   @ch,v@pab+10(@t4)
+        dinc @t4
+        dinc @tp
+        b    fn_1
+fn_2    dcz  @t4
+        bs   fn_3
+        st   @t4+1,v@pab+9
+        rtn
+fn_3    st   e_name,@err
+        b    error
+
+* opcode, flags, buffer, record length, count, record, offset, name length
+pabtpl  byte 0,0
+        data pabbuf
+        byte 0,0
+        data 0
+        byte 0,0
+
+* ---------------------------------------------------------------------
+* NUM [start][,step]: line numbers offered; ENTER on a number alone ends
+* ---------------------------------------------------------------------
+c_num   call args
+nm_1    st   1,@hnumon
+        dst  ibuf,@op
+        dst  @hnum,@val
+        call numout
+        st   32,@ch
+        call putc
+        dst  @op,@ilen
+        dsub ibuf,@ilen
+        call getlin2
+        call upcase
+        dst  ibuf,@tp            ; a number alone: the end
+        dst  ibuf,@tend
+        dadd @ilen,@tend
+        call skipsp
+        call curch
+        call isdigit
+        br   nm_2
+        call decnum
+        call skipsp
+        call atend
+        bs   nm_3
+nm_2    call process
+        dadd @hstep,@hnum
+        dch  32767,@hnum
+        br   nm_1
+nm_3    clr  @hnumon
+        b    main
+
+* RES [start][,step]: new line numbers (no line refers to another)
+c_res   call args
+        dst  @hnum,@t0           ; do they fit?
+        dst  pstart,@p
+rs_1    dche @pend,@p
+        bs   rs_2
+        dch  32767,@t0
+        bs   bad_ln
+        dadd @hstep,@t0
+        call nextrec
+        b    rs_1
+rs_2    dst  @hnum,@t0
+        dst  pstart,@p
+rs_3    dche @pend,@p
+        bs   rs_4
+        dst  @t0,@0(@p)
+        dadd @hstep,@t0
+        call nextrec
+        b    rs_3
+rs_4    rtn
+bad_ln  st   e_line,@err
+        b    error
+
+* start and step: hnum, hstep (100, 10)
+args    dst  100,@hnum
+        dst  10,@hstep
+        call skipsp
+        call curch
+        call isdigit
+        br   ag_1
+        call decnum
+        dst  @val,@hnum
+        call skipsp
+        call curch
+ag_1    ceq  ',',@ch
+        br   ag_2
+        call nextch
+        call skipsp
+        call decnum
+        dst  @val,@hstep
+ag_2    dcz  @hnum
+        bs   bad_ln
+        dcz  @hstep
+        bs   bad_ln
+        dch  32767,@hnum
+        bs   bad_ln
+        rtn
+
+* DEL n[-m]: delete lines (the range in hnum..hstep: delln uses t0-t3)
+c_del   call skipsp
+        call decnum
+        dst  @val,@hnum
+        dst  @val,@hstep
+        call skipsp
+        call curch
+        ceq  '-',@ch
+        br   dd_1
+        call nextch
+        call skipsp
+        dst  32767,@hstep
+        call curch
+        call isdigit
+        br   dd_1
+        call decnum
+        dst  @val,@hstep
+dd_1    dst  pstart,@p
+dd_2    dche @pend,@p
+        bs   dd_4
+        dst  @0(@p),@n
+        dch  @hstep,@n
+        bs   dd_4
+        dche @hnum,@n
+        br   dd_3
+        call delln
+        b    dd_2
+dd_3    call nextrec
+        b    dd_2
+dd_4    rtn

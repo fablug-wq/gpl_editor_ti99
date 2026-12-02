@@ -1,0 +1,29 @@
+* labels, EQU, expressions, forward branches
+COUNT  EQU  >8310
+VTXT   EQU  >0100
+START  ST   10,@COUNT
+LOOP   DEC  @COUNT
+       CZ   @COUNT
+       BR   LOOP
+       BS   DONE
+       B    START
+       CALL SUBR
+       MOVE 5,G@MSG,V@VTXT
+       MOVE 5,G@MSG+1,V@VTXT+32
+       ST   @COUNT,V@VTXT-1
+       DST  MSG,@>8300
+       DST  MSG-START,@>8302
+       ST   'A'+1,V@>100
+       DATA START,LOOP,DONE
+       BYTE COUNT-COUNT+1
+       ST   1,@COUNT+1
+       ST   V@VTXT(@COUNT),@>8320
+       DST  -2,@COUNT
+       BS   $
+       BR   $+2
+SUBR   RTN
+DONE   RTN
+MSG    TEXT 'HELLO'
+       STRI 'IT''S'
+       BSS  3
+       BYTE >FF

@@ -1,0 +1,723 @@
+* =====================================================================
+* GPL EDITOR for the TI-99/4A
+* A TI BASIC-like editor for GPL: numbered lines, LIST, RUN...
+* The program is assembled by the assembler in GROM 4 into GRAM >E000
+* and called; RTN brings it back to the editor.
+* Written in GPL (xga99 syntax). Needs the 32K memory expansion and a
+* writable cartridge GROM (FinalGROM 99 in GRAM mode, 'G' at offset 3).
+* =====================================================================
+
+        copy "equ.gpl"
+
+* =====================================================================
+* GROM 3: header, editor, screen, input, program store
+* =====================================================================
+        grom >6000
+        aorg 0
+        byte >aa,>01,>00,'G'     ; header; 'G' = FinalGROM 99 GRAM mode
+        data 0,menu,0,0,0,0
+menu    data 0,start
+        stri 'GPL EDITOR'
+
+* ---------------------------------------------------------------------
+* start
+* ---------------------------------------------------------------------
+start   call initscr
+        dceq >4745,@hdr          ; a program in the 32K already?
+        bs start1
+        call newprog
+start1  call reload
+        clr  @hnumon
+        dst m_title,@p
+        call msgln
+        dst m_ready,@p
+        call msgln
+
+* main loop: read a line, do it
+main    st @sstack,@errsp        ; where an error comes back to
+        clr  @mode
+        call getline
+        call process
+        b    main
+
+* an error anywhere (err = its code): drop the frames, say it, go on
+error   st   @errsp,@sstack
+        st   5,@kbmode
+        call errmsg
+        cz   @hnumon             ; NUM goes on with the same number
+        br   nm_1
+        b    main
+
+* ---------------------------------------------------------------------
+* the screen: VDP registers, colours, character sets, cursor
+* ---------------------------------------------------------------------
+initscr call restscr
+        all  32
+        rtn
+
+restscr move 8,g@vregs,#0
+        st   >10,v@>380          ; black on transparent, all sets
+        move 31,v@>380,v@>381
+        dst  >0900,@fac          ; BASIC characters >20->5F
+        call g@>0018
+        dst  >0b00,@fac          ; lower case >60->7F
+        call g@>004a
+        move 8,g@curpat,v@>08f0  ; character 30: the cursor
+        st   >d0,v@>300          ; no sprites
+        clr  @>837a
+        st   5,@kbmode
+        rtn
+
+vregs   byte >00,>e0,>00,>0e,>01,>06,>00,>07
+curpat  byte >ff,>ff,>ff,>ff,>ff,>ff,>ff,>ff
+
+* scroll the screen up one row, blank the bottom row
+scroll  move 736,v@32,v@0
+        move 32,g@blanks,v@736
+        rtn
+
+* ---------------------------------------------------------------------
+* output: obuf is filled through op, flush prints it (28 columns)
+* ---------------------------------------------------------------------
+op      equ  sp                  ; output pointer (absolute)
+
+* print the message at GROM p on its own line
+msgln   dst  obuf,@op
+        call putmsg
+        b    flush
+
+* append the STRI message at GROM p
+putmsg  clr  @t4
+        move 1,g@0(@p),@t4+1
+        dinc @p
+        move @t4,g@0(@p),@0(@op)
+        dadd @t4,@op
+        rtn
+
+* append ch
+putc    st   @ch,@0(@op)
+        dinc @op
+        rtn
+
+* append val in decimal
+numout  dclr @t3
+        clr  @eb
+no_1    move 2,g@divtab(@t3),@t4
+        st   '0',@ch
+no_2    dche @t4,@val            ; val >= divisor?
+        br   no_3
+        dsub @t4,@val
+        inc  @ch
+        b    no_2
+no_3    ceq  '0',@ch
+        br   no_4
+        cz   @eb
+        br   no_4
+        dceq 1,@t4
+        br   no_5
+no_4    st   1,@eb
+        call putc
+no_5    dinct @t3
+        dceq 10,@t3
+        br   no_1
+        clr  @eb
+        rtn
+
+divtab  data 10000,1000,100,10,1
+
+* print obuf..op on new rows (an empty buffer prints an empty row)
+flush   dst  obuf,@p
+        dst  @op,@t4
+        dsub obuf,@t4
+fu_1    call scroll
+        dcz  @t4
+        bs   fu_3
+        dst  @t4,@t3
+        dch  28,@t3
+        br   fu_2
+        dst  28,@t3
+fu_2    move @t3,@0(@p),v@738
+        dadd @t3,@p
+        dsub @t3,@t4
+        dcz  @t4
+        br   fu_1
+fu_3    rtn
+
+* the message for err, with the line number when assembling a program
+errmsg  dst  obuf,@op
+        st   '*',@ch
+        call putc
+        st   ' ',@ch
+        call putc
+        clr  @t3
+        st   @err,@t3+1
+        ddec @t3
+        dsll 1,@t3
+        move 2,g@errtab(@t3),@p
+        call putmsg
+        ceq  1,@mode
+        bs   em_1
+        ceq  2,@mode
+        bs   em_1
+        ceq  4,@mode
+        br   em_2
+em_1    dst  m_in,@p
+        call putmsg
+        dst  @lnum,@val
+        call numout
+em_2    call flush
+        call g@>0036             ; the console's error tone
+        rtn
+
+* ---------------------------------------------------------------------
+* the line editor: reads ibuf/ilen at the bottom of the screen
+* keys (BASIC mode 5): ENTER 13, LEFT 8, RIGHT 9, DEL 3, INS 4,
+* ERASE 7, CLEAR 2, UP 11 / DOWN 10 with a line number: edit that line
+* ---------------------------------------------------------------------
+getline dclr @ilen
+* with ibuf/ilen already filled (NUM): the cursor at the end
+getlin2 call scroll
+        st   '>',v@737
+        dst  @ilen,@cur
+        clr  @insm
+        st   23,@irow
+        call ensure
+        dclr @t0
+        dst  @ilen,@t1
+        call redraw
+gl_loop call curpos
+        st   30,@ch              ; the cursor block, blinking
+        st   @timer,@t4
+        and  >10,@t4
+        cz   @t4
+        br   gl_show
+        call charat
+gl_show st   @ch,v*vptr
+        scan
+        br   gl_loop
+        call curpos              ; a key: take the cursor away
+        call charat
+        st   @ch,v*vptr
+        st   @key,@ch
+        ceq  13,@ch
+        bs   gl_end
+        ceq  8,@ch
+        bs   gl_left
+        ceq  9,@ch
+        bs   gl_rght
+        ceq  3,@ch
+        bs   gl_del
+        ceq  4,@ch
+        bs   gl_ins
+        ceq  7,@ch
+        bs   gl_era
+        ceq  2,@ch
+        bs   gl_era
+        ceq  11,@ch
+        bs   gl_rec
+        ceq  10,@ch
+        bs   gl_rec
+        ch   126,@ch
+        bs   gl_loop
+        che  32,@ch
+        br   gl_loop
+* a character
+        cz   @insm
+        bs   gl_over
+        dceq @ilen,@cur          ; insert at the end = overwrite
+        bs   gl_over
+        dceq maxlen,@ilen
+        bs   gl_loop             ; full
+        st   @ch,@ch2
+        call shiftr
+        st   @ch2,@ibuf(@cur)
+        dinc @ilen
+        call ensure
+        dst  @cur,@t0
+        dst  @ilen,@t1
+        call redraw
+        b    gl_adv
+gl_over dceq maxlen,@cur
+        bs   gl_loop
+        st   @ch,@ibuf(@cur)
+        dceq @ilen,@cur
+        br   gl_ow
+        dinc @ilen
+gl_ow   call ensure
+        call curpos
+        st   @ch,v*vptr
+gl_adv  dinc @cur
+        call ensure
+        b    gl_loop
+gl_left clr  @insm
+        dcz  @cur
+        bs   gl_loop
+        ddec @cur
+        b    gl_loop
+gl_rght clr  @insm
+        dche @ilen,@cur
+        bs   gl_loop
+        dinc @cur
+        call ensure
+        b    gl_loop
+gl_del  clr  @insm
+        dche @ilen,@cur
+        bs   gl_loop
+        call shiftl
+        ddec @ilen
+        dst  @cur,@t0
+        dst  @ilen,@t1
+        call redraw
+        b    gl_loop
+gl_ins  st   1,@insm
+        b    gl_loop
+gl_era  clr  @insm
+        dclr @t0
+        dst  @ilen,@t1
+        dclr @ilen
+        call redraw
+        dclr @cur
+        b    gl_loop
+gl_end  rtn
+* UP/DOWN after a line number: that line, to edit
+gl_rec  clr  @insm
+        dst  ibuf,@tp
+        dst  ibuf,@tend
+        dadd @ilen,@tend
+        call skipsp
+        call curch
+        call isdigit
+        br   gl_loop
+        call decnum
+        call skipsp
+        call atend
+        br   gl_loop
+        dst  @val,@n
+        call findln
+        br   gl_loop
+        dst  @ilen,@t5           ; the old length, to blank
+        dst  ibuf,@op
+        dst  @n,@val
+        call numout
+        st   32,@ch
+        call putc
+        clr  @t4
+        st   @2(@p),@t4+1
+        move @t4,@3(@p),@0(@op)
+        dadd @t4,@op
+        dst  @op,@ilen
+        dsub ibuf,@ilen
+        dch  maxlen,@ilen
+        br   gl_r1
+        dst  maxlen,@ilen
+gl_r1   dst  @ilen,@cur
+        call ensure
+        call ensure
+        call ensure
+        call ensure
+        dclr @t0
+        dst  @t5,@t1
+        dch  @ilen,@t1
+        bs   gl_r2
+        dst  @ilen,@t1
+gl_r2   call redraw
+        b    gl_loop
+
+* vptr = the screen address of index t4 of the input
+curpos  dst  @cur,@t4
+posaddr clr  @vptr
+        st   @irow,@vptr+1
+        dsll 5,@vptr
+        dadd 2,@vptr
+pa_1    dch  27,@t4
+        br   pa_2
+        dsub 28,@t4
+        dadd 32,@vptr
+        b    pa_1
+pa_2    dadd @t4,@vptr
+        rtn
+
+* ch = the character under the cursor (a space past the end)
+charat  st   32,@ch
+        dche @ilen,@cur
+        bs   ca_1
+        st   @ibuf(@cur),@ch
+ca_1    rtn
+
+* scroll if the cursor or the last character is below the screen
+ensure  dst  @ilen,@t4
+        dcz  @t4
+        bs   en_1
+        ddec @t4
+en_1    dch  @t4,@cur
+        br   en_2
+        dst  @cur,@t4
+en_2    call posaddr
+        dche 768,@vptr
+        br   en_3
+        call scroll
+        dec  @irow
+en_3    rtn
+
+* redraw indexes t0..t1 of the input
+redraw  dst  @t0,@t6
+rd_1    dch  @t1,@t6
+        bs   rd_4
+        st   32,@ch
+        dche @ilen,@t6
+        bs   rd_2
+        st   @ibuf(@t6),@ch
+rd_2    dst  @t6,@t4
+        call posaddr
+        dche 768,@vptr
+        bs   rd_3
+        st   @ch,v*vptr
+rd_3    dinc @t6
+        b    rd_1
+rd_4    rtn
+
+* make room at cur (ibuf[cur..ilen) one to the right)
+shiftr  dst  @ilen,@t4
+sr_1    dceq @cur,@t4
+        bs   sr_2
+        ddec @t4
+        st   @ibuf(@t4),@ch
+        st   @ch,@ibuf+1(@t4)
+        b    sr_1
+sr_2    rtn
+
+* remove ibuf[cur]
+shiftl  dst  @ilen,@t4
+        dsub @cur,@t4
+        ddec @t4
+        dcz  @t4
+        bs   sl_1
+        move @t4,@ibuf+1(@cur),@ibuf(@cur)
+sl_1    rtn
+
+* ---------------------------------------------------------------------
+* a line typed: a numbered line, a command or a GPL statement
+* ---------------------------------------------------------------------
+process call reload              ; the 32K header is the truth
+        dcz  @ilen
+        bs   pr_ret
+        call upcase
+        dst  ibuf,@tp
+        dst  ibuf,@tend
+        dadd @ilen,@tend
+        call skipsp
+        call atend
+        bs   pr_ret
+        call curch
+        call isdigit
+        bs   pr_line
+        dst  @tp,@t5             ; a command?
+        call getword
+        call findcmd
+        br   pr_imm
+        case @t1+1
+        br   c_new
+        br   c_list
+        br   c_run
+        br   c_bye
+        br   c_size
+        br   c_save
+        br   c_old
+        br   c_num
+        br   c_res
+        br   c_del
+pr_imm  dst  @t5,@tp             ; no: a GPL statement, done now
+        b    c_imm
+* a numbered line
+pr_line call decnum
+        dcz  @val
+        bs   pr_bad
+        dch  32767,@val
+        bs   pr_bad
+        dst  @val,@n
+        call curch               ; one space after the number goes,
+        ceq  32,@ch              ; the rest of the spacing stays
+        br   pr_l1
+        dinc @tp
+pr_l1   dst  @tp,@t5
+        call skipsp
+        call atend
+        bs   pr_del
+        dst  @t5,@tp
+        clr  @mode               ; crunch it (and check it) first
+        call crunch
+        call findln
+        br   pr_ins
+        call delln
+pr_ins  call insln
+pr_ret  rtn
+pr_del  call findln
+        br   pr_ret
+        call delln
+        rtn
+pr_bad  st   e_line,@err
+        b    error
+
+* letters to upper case outside quotes, trailing spaces away
+upcase  dclr @t4
+        clr  @ch2
+uc_1    dche @ilen,@t4
+        bs   uc_3
+        st   @ibuf(@t4),@ch
+        ceq  39,@ch
+        br   uc_2
+        xor  1,@ch2
+uc_2    cz   @ch2
+        br   uc_25
+        ch   'z',@ch
+        bs   uc_25
+        che  'a',@ch
+        br   uc_25
+        sub  32,@ibuf(@t4)
+uc_25   dinc @t4
+        b    uc_1
+uc_3    dcz  @ilen
+        bs   uc_4
+        dst  @ilen,@t4
+        ddec @t4
+        ceq  32,@ibuf(@t4)
+        br   uc_4
+        ddec @ilen
+        b    uc_3
+uc_4    rtn
+
+* is wbuf a command? cond, t1 = its number
+findcmd dclr @t1
+        dclr @t4
+fc_1    move 6,g@cmdtab(@t4),@opw
+        cz   @opw
+        bs   fc_3
+        dceq @opw,@wbuf
+        br   fc_2
+        dceq @opw+2,@wbuf+2
+        br   fc_2
+        dceq @opw+4,@wbuf+4
+        br   fc_2
+        ceq  @ch,@ch
+        rtnc
+fc_2    dinc @t1
+        dadd 6,@t4
+        b    fc_1
+fc_3    rtn
+
+* ---------------------------------------------------------------------
+* commands
+* ---------------------------------------------------------------------
+c_new   call newprog
+        all  32
+        rtn
+
+c_bye   exit
+
+c_size  call reload
+        dst  obuf,@op
+        dst  memtop,@val
+        dsub @pend,@val
+        call numout
+        dst  m_free,@p
+        call putmsg
+        b    flush
+
+* LIST, LIST n, LIST n-, LIST -m, LIST n-m
+c_list  dst  1,@t0
+        dst  32767,@t2
+        call skipsp
+        call curch
+        call isdigit
+        br   ls_1
+        call decnum
+        dst  @val,@t0
+        dst  @val,@t2
+        call skipsp
+        call curch
+ls_1    ceq  '-',@ch
+        br   ls_2
+        dst  32767,@t2
+        call nextch
+        call skipsp
+        call curch
+        call isdigit
+        br   ls_2
+        call decnum
+        dst  @val,@t2
+ls_2    dst  pstart,@lp
+ls_3    dche @pend,@lp
+        bs   ls_5
+        dst  @0(@lp),@n
+        dch  @t2,@n
+        bs   ls_5
+        dche @t0,@n
+        br   ls_4
+        call listln
+ls_4    dst  @lp,@p
+        call nextrec
+        dst  @p,@lp
+        b    ls_3
+ls_5    rtn
+
+* print the line at lp
+listln  dst  obuf,@op
+        dst  @n,@val
+        call numout
+        st   32,@ch
+        call putc
+        clr  @t4
+        st   @2(@lp),@t4+1
+        move @t4,@3(@lp),@0(@op)
+        dadd @t4,@op
+        b    flush
+
+* RUN: assemble into GRAM >E000 and call it
+c_run   dceq pstart,@pend
+        bs   cant
+        call asmall
+        call g@ucode
+        call restscr
+        call reload
+        dst  obuf,@op
+        call flush
+        dst  m_done,@p
+        b    msgln
+cant    st   e_cant,@err
+        b    error
+
+* a statement typed without a number: assemble it at >DF00, call it
+c_imm   st   3,@mode
+        call crunch
+        dst  icode,@lc
+        dst  >ffff,@seq
+        dst  xbuf,@p
+        call walk
+        clr  @eb                 ; RTN
+        call emit
+        call g@icode
+        call reload
+        st   5,@kbmode
+        rtn
+
+* ---------------------------------------------------------------------
+* the program text in the 32K: [line number][length][text]...
+* ---------------------------------------------------------------------
+newprog dst  >4745,@hdr
+        dst  pstart,@pend
+        clr  @hsymok
+        b    savest
+
+savest  dst  @pend,@hpend
+        rtn
+
+* the editor's state back from the 32K (after a program ran)
+reload  dst  @hpend,@pend
+        dst  @pend,@symend
+        cz   @hsymok
+        bs   rl_1
+        dst  @hsymend,@symend
+rl_1    rtn
+
+* the line n: cond if found; p = it or where it goes
+findln  dst  pstart,@p
+fl_1    dche @pend,@p
+        bs   fl_3
+        dst  @0(@p),@t0
+        dceq @n,@t0
+        bs   fl_2
+        dch  @n,@t0
+        bs   fl_3
+        call nextrec
+        b    fl_1
+fl_2    ceq  @ch,@ch
+        rtnc
+fl_3    rtn
+
+* the size of the record at p: t1 (t6 = its object length)
+* [line][text length][text][object length][object]
+recsz   clr  @t1
+        st   @2(@p),@t1+1
+        dadd 3,@t1
+        dst  @p,@t6
+        dadd @t1,@t6
+        dinct @t1
+        dst  @0(@t6),@t6
+        dceq >ffff,@t6           ; text only, not crunched yet
+        bs   rz_1
+        dadd @t6,@t1
+rz_1    rtn
+
+nextrec call recsz
+        dadd @t1,@p
+        rtn
+
+* remove the line at p
+delln   call recsz               ; its size
+        dst  @p,@t2
+        dadd @t1,@t2             ; what follows it
+        dst  @pend,@t3
+        dsub @t2,@t3
+        dcz  @t3
+        bs   dl_1
+        move @t3,@0(@t2),@0(@p)
+dl_1    dsub @t1,@pend
+        clr  @hsymok
+        b    savest
+
+* insert line n at p: text t5..tend, object xbuf..xp
+insln   dst  @tend,@t4
+        dsub @t5,@t4             ; text length
+        dst  @xp,@t1
+        dsub xbuf,@t1
+        dadd 5,@t1
+        dadd @t4,@t1             ; record size
+        dst  @pend,@t3
+        dsub @p,@t3              ; what follows
+        dst  @pend,@t0
+        dadd 640,@t0
+        dadd @t3,@t0
+        dch  memtop,@t0
+        bs   memful
+        dcz  @t3
+        bs   il_1
+        dst  @pend,@t2           ; move it up through a spare place
+        dadd 640,@t2
+        move @t3,@0(@p),@0(@t2)
+        dst  @p,@t0
+        dadd @t1,@t0
+        move @t3,@0(@t2),@0(@t0)
+il_1    dst  @n,@0(@p)
+        st   @t4+1,@2(@p)
+        move @t4,@0(@t5),@3(@p)
+        dst  @p,@t0
+        dadd 3,@t0
+        dadd @t4,@t0
+        dst  @xp,@t2
+        dsub xbuf,@t2
+        dst  @t2,@0(@t0)
+        dinct @t0
+        move @t2,@xbuf,@0(@t0)
+        dadd @t1,@pend
+        clr  @hsymok
+        b    savest
+memful  st   e_mem,@err
+        b    error
+
+        copy "disk.gpl"
+
+* =====================================================================
+* GROM 4: the assembler
+* =====================================================================
+        grom >8000
+        aorg 0
+        copy "asm.gpl"
+
+* =====================================================================
+* GROM 5: tables and messages
+* =====================================================================
+        grom >a000
+        aorg 0
+        copy "tables.gpl"
+
+        end
