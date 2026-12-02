@@ -232,6 +232,18 @@ class Programs(unittest.TestCase):
             self.assertIn("** DONE **", run(e))
             self.assertEqual(e.m.vram(0x2000, 10), b"0123456789")
 
+    def test_quit_keeps_program(self):
+        with Editor() as e:
+            e.enter("10 LOOP B LOOP")                    # never returns
+            e.type("RUN")
+            e.m.press("ENTER")
+            e.m.frames(120)
+            e.m.press("FCTN", "=")                       # QUIT
+            e.m.wait_text("TEXAS INSTRUMENTS", max_frames=600)
+            e.m.menu(2)
+            e.m.wait_text("READY", max_frames=600)
+            self.assertEqual(e.program(), [(10, "LOOP B LOOP")])
+
     def test_program_survives_reset(self):
         with Editor() as e:
             e.enter("10 RTN")
