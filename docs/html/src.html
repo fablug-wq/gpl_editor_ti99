@@ -318,7 +318,7 @@ footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
       <p><b class="sans">VDP RAM.</b> È la memoria del chip video TMS9918A. Tutto ciò che vedete sullo schermo sta qui: scrivete un byte nel posto giusto e appare un carattere. La mappa completa è in <a href="#vdp">appendice</a>.</p>
     </div>
     <div>
-      <p><b class="sans">RAM della CPU.</b> Sono solo 256 byte, detti <b>scratchpad</b>, e l'interprete ne usa molti per sé. Per le vostre variabili usate gli indirizzi da <code>&gt;8300</code> a <code>&gt;833F</code>, che il sistema non tocca finché non chiamate le routine di calcolo del BASIC. Da <code>&gt;8370</code> in su ci sono variabili di sistema utili, come il tasto premuto o il numero casuale (<a href="#scratchpad">appendice</a>).</p>
+      <p><b class="sans">RAM della CPU.</b> Sono solo 256 byte, detti <b>scratchpad</b>, e l'interprete ne usa molti per sé. Per le vostre variabili usate gli indirizzi da <code>&gt;8300</code> a <code>&gt;8349</code>, che il sistema non tocca. Da <code>&gt;834A</code> (FAC) a <code>&gt;836F</code> lavorano le routine della console: set di caratteri, accesso al disco, virgola mobile. Da <code>&gt;8370</code> in su ci sono variabili di sistema utili, come il tasto premuto o il numero casuale (<a href="#scratchpad">appendice</a>).</p>
       <p><b class="sans">Byte e parole.</b> Ogni indirizzo contiene un byte (0-255). Due byte vicini formano una <b>parola</b> (0-65535), con il primo byte come parte alta. Le istruzioni senza <code>D</code> lavorano su un byte, quelle con la <code>D</code> su una parola: <code>DST 5,@&gt;8300</code> scrive <code>&gt;00</code> in <code>&gt;8300</code> e <code>&gt;05</code> in <code>&gt;8301</code>.</p>
     </div>
   </div>
@@ -1113,7 +1113,7 @@ python3 xga99.py -c prog.gpl -n "MIO GIOCO"</pre>
     <tr><td>Lo sprite ha una forma a caso</td><td>Forma sotto <code>&gt;80</code>: legge lo schermo</td><td>Forme da <code>&gt;80</code> a <code>&gt;EF</code></td></tr>
     <tr><td>Errore <code>Unknown symbol</code> su un commento</td><td>Commento con <code>*</code> dopo gli operandi</td><td>Dopo un'istruzione usate <code>;</code></td></tr>
     <tr><td>Tutto spostato di una riga o colonna</td><td>Conteggio da 1 come in BASIC</td><td>In GPL si conta da 0</td></tr>
-    <tr><td>Comportamenti strani dopo un po'</td><td>Variabili in indirizzi di sistema</td><td>Variabili fra <code>&gt;8300</code> e <code>&gt;833F</code></td></tr>
+    <tr><td>Comportamenti strani dopo un po'</td><td>Variabili in indirizzi di sistema</td><td>Variabili fra <code>&gt;8300</code> e <code>&gt;8349</code></td></tr>
     <tr><td><code>@KEY</code> o <code>@TIMER</code> leggono il byte sbagliato</td><td>Una vostra etichetta ha un nome di sistema, come <code>KEY</code>, <code>TIMER</code> o <code>MOTION</code>: xga99 usa la vostra senza avvisare</td><td>Scegliete un altro nome</td></tr>
   </tbody></table></div>
   <p>Per trovare un errore, fate scrivere al programma il valore delle variabili sospette in un angolo dello schermo, oppure guardate la scratchpad con il debugger dell'emulatore mentre il programma gira.</p>

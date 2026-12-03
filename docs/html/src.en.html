@@ -318,7 +318,7 @@ footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
       <p><b class="sans">VDP RAM.</b> The memory of the TMS9918A video chip. Everything on the screen lives here: write a byte in the right place and a character appears. The full map is in the <a href="#vdp">appendix</a>.</p>
     </div>
     <div>
-      <p><b class="sans">CPU RAM.</b> Just 256 bytes, called the <b>scratchpad</b>, and the interpreter uses many of them. For your variables use addresses <code>&gt;8300</code> to <code>&gt;833F</code>, which the system leaves alone unless you call BASIC's math routines. From <code>&gt;8370</code> up there are useful system variables, such as the key pressed or the random number (<a href="#scratchpad">appendix</a>).</p>
+      <p><b class="sans">CPU RAM.</b> Just 256 bytes, called the <b>scratchpad</b>, and the interpreter uses many of them. For your variables use addresses <code>&gt;8300</code> to <code>&gt;8349</code>, which the system leaves alone. From <code>&gt;834A</code> (FAC) to <code>&gt;836F</code> the console's routines work: character sets, disk access, floating point. From <code>&gt;8370</code> up there are useful system variables, such as the key pressed or the random number (<a href="#scratchpad">appendix</a>).</p>
       <p><b class="sans">Bytes and words.</b> Each address holds a byte (0-255). Two neighbouring bytes make a <b>word</b> (0-65535), the first byte being the high part. Instructions without a <code>D</code> work on a byte, those with the <code>D</code> on a word: <code>DST 5,@&gt;8300</code> writes <code>&gt;00</code> to <code>&gt;8300</code> and <code>&gt;05</code> to <code>&gt;8301</code>.</p>
     </div>
   </div>
@@ -1113,7 +1113,7 @@ python3 xga99.py -c prog.gpl -n "MY GAME"</pre>
     <tr><td>The sprite has a random shape</td><td>Pattern below <code>&gt;80</code>: it reads the screen</td><td>Patterns <code>&gt;80</code> to <code>&gt;EF</code></td></tr>
     <tr><td><code>Unknown symbol</code> error on a comment</td><td>Comment with <code>*</code> after the operands</td><td>After an instruction use <code>;</code></td></tr>
     <tr><td>Everything off by one row or column</td><td>Counting from 1 as in BASIC</td><td>GPL counts from 0</td></tr>
-    <tr><td>Odd behaviour after a while</td><td>Variables at system addresses</td><td>Variables between <code>&gt;8300</code> and <code>&gt;833F</code></td></tr>
+    <tr><td>Odd behaviour after a while</td><td>Variables at system addresses</td><td>Variables between <code>&gt;8300</code> and <code>&gt;8349</code></td></tr>
     <tr><td><code>@KEY</code> or <code>@TIMER</code> reads the wrong byte</td><td>One of your labels has a system name, such as <code>KEY</code>, <code>TIMER</code> or <code>MOTION</code>: xga99 silently uses your label</td><td>Choose another name</td></tr>
   </tbody></table></div>
   <p>To find a mistake, have the program write the suspect variables in a corner of the screen, or watch the scratchpad in the emulator's debugger while the program runs.</p>
