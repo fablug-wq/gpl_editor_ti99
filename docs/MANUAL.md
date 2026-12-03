@@ -184,7 +184,8 @@ Commands are typed without a line number.
 
 ### NEW
 
-Erases the program and clears the screen.
+Erases the program and starts the editor again: a clean screen with
+the title and `** READY **`, as when it is selected from the menu.
 
 ### LIST
 

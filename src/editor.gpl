@@ -28,16 +28,7 @@ start   call initscr
         call newprog
 start1  call reload
         clr  @hnumon
-        dst  m_title,@p          ; the title, an empty row, ** READY **,
-        call msgln               ; an empty row, the prompt
-        call blankln
-        dst  m_ready,@p
-        call msgln
-        call gramok              ; RUN needs the cartridge GROM writable
-        bs   start2
-        dst  m_nogram,@p
-        call msgln
-start2  call blankln
+        call banner
 
 * main loop: read a line, do it
 main    st @sstack,@errsp        ; where an error comes back to
@@ -532,9 +523,22 @@ fc_3    rtn
 * ---------------------------------------------------------------------
 * commands
 * ---------------------------------------------------------------------
-c_new   call newprog
-        all  32
-        rtn
+c_new   call newprog         ; and the editor starts again
+        st   @errsp,@sstack      ; (the frames of process dropped)
+        b    start
+
+* the title, an empty row, ** READY ** (and whether there is no GRAM),
+* an empty row; the prompt comes next
+banner  dst  m_title,@p
+        call msgln
+        call blankln
+        dst  m_ready,@p
+        call msgln
+        call gramok              ; RUN needs the cartridge GROM writable
+        bs   bn_1
+        dst  m_nogram,@p
+        call msgln
+bn_1    b    blankln
 
 c_bye   exit
 

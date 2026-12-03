@@ -48,7 +48,7 @@ their labels.
 
 | Command | |
 |---|---|
-| `NEW` | erase the program |
+| `NEW` | erase the program and start the editor again |
 | `LIST [n][-m]` | the program, or lines n to m (`LIST 100`, `LIST 100-`, `LIST -200`) |
 | `RUN` | assemble the program into GRAM `>E000` and call it |
 | `NUM [start][,step]` | offer line numbers (100, 10); ENTER on a number alone ends |

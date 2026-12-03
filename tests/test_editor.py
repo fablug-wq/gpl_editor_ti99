@@ -135,6 +135,10 @@ class Commands(unittest.TestCase):
             self.assertEqual(rows[-3:-1], ["20 B START", "30  * INDENTED COMMENT"])
             e.enter("NEW")
             self.assertEqual(e.program(), [])
+            rows = [r.rstrip() for r in e.screen() if r.strip()]
+            self.assertEqual(rows, ["  TI GPL EDITOR - BY FABLUG", "  ** READY **", " >"])
+            self.assertEqual([r.rstrip() for r in e.screen()[-5:]],
+                             ["  TI GPL EDITOR - BY FABLUG", "", "  ** READY **", "", " >"])
 
     def test_tokens(self):
         """Lines are stored in tokens and come back as typed."""
@@ -370,7 +374,8 @@ class Programs(unittest.TestCase):
                 if e.m.ram(0x8314, 1)[0] < 3:
                     break
             self.assertEqual(e.m.ram(0x8314, 1)[0], 2)
-            self.assertEqual(e.m.vram(0x300, 1)[0], 111)    # back at the start
+            e.m.frames(10)                                  # HIT puts it back
+            self.assertEqual(e.m.vram(0x300, 1)[0], 111)    # at the start
             self.assertIn("LIVES 2", e.screen()[0])
             for _ in range(2):                              # and twice more
                 e.m.frames(80)
