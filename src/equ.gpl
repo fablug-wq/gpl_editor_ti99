@@ -114,6 +114,7 @@ e_range equ  8
 e_long  equ  9
 e_io    equ  10
 e_name  equ  11
+e_gram  equ  12
 
 * operand kinds
 k_imm   equ  1

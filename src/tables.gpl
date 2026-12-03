@@ -618,11 +618,12 @@ spaces  text '      '
 zeros   bss  64
 blanks  text '                                '
 
-m_title stri 'TI GPL EDITOR - BY FABLUG'
-m_ready stri '** READY **'
-m_done  stri '** DONE **'
-m_in    stri ' IN '
-m_free  stri ' BYTES FREE'
+m_title  stri 'TI GPL EDITOR - BY FABLUG'
+m_ready  stri '** READY **'
+m_done   stri '** DONE **'
+m_in     stri ' IN '
+m_free   stri ' BYTES FREE'
+m_nogram stri '* NO GRAM: RUN NEEDS GRAM'
 
 * error messages, by error code 1..
 errtab
@@ -637,6 +638,7 @@ errtab
         data me_9
         data me_10
         data me_11
+        data me_12
 me_1    stri 'INCORRECT STATEMENT'
 me_2    stri 'BAD VALUE'
 me_3    stri 'UNDEFINED LABEL'
@@ -648,3 +650,4 @@ me_8    stri 'BRANCH OUT OF RANGE'
 me_9    stri 'PROGRAM TOO LONG'
 me_10   stri 'I/O ERROR'
 me_11   stri 'BAD NAME'
+me_12   stri 'NO GRAM'

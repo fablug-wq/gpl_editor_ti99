@@ -55,6 +55,12 @@ Select `GPL EDITOR` from the TI menu. The screen shows
 
 and the blinking cursor waits for a line.
 
+If a further line says `* NO GRAM: RUN NEEDS GRAM`, the cartridge memory
+is not writable: the FinalGROM 99 is not giving GRAM to the image, or an
+emulator has GRAM off (in js99er: "GRAM enabled" in the options). You can
+still type, list, save and load programs and see their code with CODE,
+but RUN and immediate statements answer `* NO GRAM`.
+
 ### Notation in this manual
 
 `>8300` is a hexadecimal number (TI's notation). `V@` means VDP RAM, `G@`
@@ -865,7 +871,8 @@ line number.
 | `* BAD LINE NUMBER` | a line number not in 1-32767, or a NUM/RES that would go past it |
 | `* CAN'T DO THAT` | RUN without a program |
 | `* I/O ERROR` | SAVE or OLD failed: no such disk or file, disk full... |
-| `* BAD NAME` | SAVE or OLD without a file name |
+| `* BAD NAME` | SAVE or OLD without a file name, or SAVE with something other than `,TEXT` after it |
+| `* NO GRAM` | RUN or an immediate statement, and the cartridge memory is not writable (section 1) |
 
 ---
 

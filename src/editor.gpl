@@ -33,7 +33,11 @@ start1  call reload
         call blankln
         dst  m_ready,@p
         call msgln
-        call blankln
+        call gramok              ; RUN needs the cartridge GROM writable
+        bs   start2
+        dst  m_nogram,@p
+        call msgln
+start2  call blankln
 
 * main loop: read a line, do it
 main    st @sstack,@errsp        ; where an error comes back to
@@ -594,7 +598,9 @@ listln  dst  obuf,@op
         b    flush
 
 * RUN: assemble into GRAM >E000 and call it
-c_run   dceq pstart,@pend
+c_run   call gramok
+        br   nogram
+        dceq pstart,@pend
         bs   cant
         call asmall
         call g@ucode
@@ -604,11 +610,30 @@ c_run   dceq pstart,@pend
         call flush
         dst  m_done,@p
         b    msgln
+* is the cartridge GROM writable (GRAM: FinalGROM 99 in GRAM mode, an
+* emulator with GRAM on)? cond. Tried at >DFF0, near the end of the
+* immediate statement's area (not >DFFF: the last byte of a GROM wraps).
+gramok  st   >a5,@t4+1
+        move 1,@t4+1,g@>dff0
+        move 1,g@>dff0,@t4
+        ceq  >a5,@t4
+        br   gk_1
+        st   >5a,@t4+1
+        move 1,@t4+1,g@>dff0
+        move 1,g@>dff0,@t4
+        ceq  >5a,@t4
+        rtnc
+gk_1    rtn
+nogram  st   e_gram,@err
+        b    error
+
 cant    st   e_cant,@err
         b    error
 
 * a statement typed without a number: assemble it at >DF00, call it
-c_imm   st   3,@mode
+c_imm   call gramok
+        br   nogram
+        st   3,@mode
         call crunch
         dst  icode,@lc
         dst  >ffff,@seq

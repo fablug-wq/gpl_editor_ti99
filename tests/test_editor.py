@@ -211,6 +211,23 @@ class Commands(unittest.TestCase):
             e.type("10{UP}" + "{LEFT}" * 13 + "{DEL}\r")       # delete the D
             self.assertEqual(e.program(), [(10, "ST 20,@>8300")])
 
+    def test_no_gram(self):
+        """Without GRAM (an emulator with it off): said at the start, and
+        RUN and immediate statements refuse instead of doing nothing."""
+        with Editor(gram=False) as e:
+            rows = [r.strip() for r in e.screen() if r.strip()]
+            self.assertEqual(rows[:3], ["TI GPL EDITOR - BY FABLUG", "** READY **",
+                                        "* NO GRAM: RUN NEEDS GRAM"])
+            e.enter("10 ALL 42")
+            e.enter("RUN")
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* NO GRAM")
+            e.enter("ALL 42")
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* NO GRAM")
+            e.enter("CODE")                               # assembling works
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "10 >E000 07 2A")
+        with Editor() as e:
+            self.assertNotIn("* NO GRAM: RUN NEEDS GRAM", [r.strip() for r in e.screen()])
+
     def test_size_and_bye(self):
         with Editor() as e:
             e.enter("SIZE")

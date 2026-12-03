@@ -49,11 +49,12 @@ COMMANDS = ['NEW', 'LIST', 'RUN', 'BYE', 'SIZE', 'SAVE', 'OLD', 'NUM', 'RES', 'D
             'CODE', 'LABELS']
 
 MESSAGES = [('m_title', 'TI GPL EDITOR - BY FABLUG'), ('m_ready', '** READY **'), ('m_done', '** DONE **'),
-            ('m_in', ' IN '), ('m_free', ' BYTES FREE')]
+            ('m_in', ' IN '), ('m_free', ' BYTES FREE'),
+            ('m_nogram', '* NO GRAM: RUN NEEDS GRAM')]
 
 ERRORS = ['INCORRECT STATEMENT', 'BAD VALUE', 'UNDEFINED LABEL', 'DUPLICATE LABEL',
           'MEMORY FULL', 'BAD LINE NUMBER', "CAN'T DO THAT", 'BRANCH OUT OF RANGE',
-          'PROGRAM TOO LONG', 'I/O ERROR', 'BAD NAME']
+          'PROGRAM TOO LONG', 'I/O ERROR', 'BAD NAME', 'NO GRAM']
 
 
 def name_hash(name):
@@ -139,7 +140,7 @@ def generate():
           'zeros   bss  64',
           "blanks  text '" + ' ' * 32 + "'", '']
     for n, t in MESSAGES:
-        L.append(f'{n:<8}stri {gpl_text(t)}')
+        L.append(f'{n:<9}stri {gpl_text(t)}')
     L += ['', '* error messages, by error code 1..', 'errtab']
     for i in range(len(ERRORS)):
         L.append(f'        data me_{i + 1}')

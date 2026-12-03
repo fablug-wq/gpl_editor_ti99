@@ -9,7 +9,8 @@
 * modes: 0 crunch a line typed, 1 pass 1, 2 pass 2,
 *        3 immediate statement (crunched, then walked once),
 *        4 crunch a stored line (RUN, OLD): errors say the line,
-*        5 CODE: a pass after pass 2 that only counts, to show the bytes
+*        5 CODE: a pass after pass 2 that keeps each line's bytes in xbuf
+*          (no GRAM needed) to show them
 *
 * object items (the object ends with the record):
 *   1 name(6) hash          label = lc
@@ -100,6 +101,7 @@ al_1    dche @pend,@lp
         dst  @lp,@p
         dsub @t6,@p
         dst  @lc,@obs            ; where the line's code starts
+        dst  xbuf,@xp            ; its bytes are kept there
         call walk
         dch  @hstep,@lnum
         bs   al_3
@@ -517,12 +519,21 @@ gn_11   rtn
 * the bytes in opw
 outop   clr  @t4
         st   @opw+4,@t4+1
+        ceq  5,@mode
+        bs   ot_3
         call wrmode
         br   ot_2
         move @t4,@opw,g@0(@lc)
         b    ot_2
+ot_3    dch  xbuf+40,@xp         ; CODE: the first bytes into xbuf
+        bs   ot_2
+        move @t4,@opw,@0(@xp)
+        dadd @t4,@xp
+        b    ot_2
 * t4 bytes at p
-outn    call wrmode
+outn    ceq  5,@mode
+        bs   ot_4
+        call wrmode
         br   ot_2
         move @t4,@0(@p),g@0(@lc)
 ot_2    dst  @lc,@t0
@@ -530,14 +541,26 @@ ot_2    dst  @lc,@t0
         dch  @lc,@t0
         bs   toolong
         rtn
+ot_4    dch  xbuf+40,@xp
+        bs   ot_2
+        move @t4,@0(@p),@0(@xp)
+        dadd @t4,@xp
+        b    ot_2
 * the byte eb
-emit    call wrmode
+emit    ceq  5,@mode
+        bs   emt_2
+        call wrmode
         br   emt_1
         move 1,@eb,g@0(@lc)
 emt_1   dinc @lc
         dcz  @lc
         bs   toolong
         rtn
+emt_2   dch  xbuf+40,@xp
+        bs   emt_1
+        st   @eb,@0(@xp)
+        dinc @xp
+        b    emt_1
 * is GRAM written in this mode? cond (passes 2 and immediate)
 wrmode  ceq  2,@mode
         bs   yes

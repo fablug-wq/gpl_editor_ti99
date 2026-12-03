@@ -83,6 +83,13 @@ CODE then walks once more in mode 5, which only counts (`wrmode` says
 which modes write GRAM), to show each line's address and the bytes it
 left in GRAM; LABELS lists the symbol table entries in order.
 
+`gramok` (editor.gpl) writes two values at GRAM `>DFF0` and reads them
+back: the start screen says when it fails, and RUN and immediate
+statements refuse (`* NO GRAM`). Without it a missing GRAM looked like a
+program that did nothing: the zeros of the image at `>E000` are `RTN`.
+CODE does not need GRAM: its counting pass (mode 5) keeps each line's
+bytes in xbuf.
+
 ## 4. GPL facts this code depends on (checked in the emulator)
 
 - `*addr` (CPU indirect) uses only the pointer's first byte: it reaches the
@@ -97,6 +104,10 @@ left in GRAM; LABELS lists the symbol table entries in order.
 - `DECT`/`INCT` are byte operations; words need `DDECT`/`DINCT`.
 - `MOVE` with a count in a scratchpad word: `move @t4,...`; a count of 0
   is never used.
+- A GRAM write to the last byte of a GROM (`>DFFF`, `>FFFF`) goes astray
+  in js99er: the GROM address wraps within its 8 KB after the prefetch.
+  The editor never tests there; a program of exactly 8 KB would lose its
+  last byte (not seen on real hardware yet).
 - DSRLNK is `CALL G@>0010` followed by `BYTE 8`; `>8356` points to the
   PAB's name length; the condition is set when there is no such device,
   the PAB's status bits give the I/O errors.

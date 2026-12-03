@@ -32,8 +32,8 @@ def image():
 class Editor:
     """The GPL editor running in a headless TI-99/4A."""
 
-    def __init__(self, **kw):
-        self.m = Machine(image(), cards=[(CARD, {})], **kw)
+    def __init__(self, gram=True, **kw):
+        self.m = Machine(image(), cards=[(CARD, {})] if gram else [], **kw)
         self.m.menu(2)
         self.m.wait_text("READY", max_frames=600)
 

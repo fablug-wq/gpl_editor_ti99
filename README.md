@@ -28,8 +28,12 @@ calls it, and a `RTN` in your program brings you back to `>`.
   `GPL EDITOR`.
 - A disk system for SAVE and OLD (optional).
 
-An emulator works too if it gives the cartridge GRAM (js99er with GRAM
-enabled; the tests here run in [ti99-headless](https://github.com/fablug-wq/ti99-headless)).
+An emulator works too if it gives the cartridge GRAM: in js99er, tick
+"GRAM enabled" in the options (the tests here run js99er in
+[ti99-headless](https://github.com/fablug-wq/ti99-headless) with GRAM on).
+Without GRAM the editor says `* NO GRAM: RUN NEEDS GRAM` under its title;
+everything works except RUN and immediate statements, which answer
+`* NO GRAM`.
 
 The [user's manual](docs/MANUAL.md) explains the editor and GPL from the
 beginning, with examples.
@@ -76,7 +80,7 @@ in the 32K. The same holds after `BYE` or `EXIT`.
 Errors: `* INCORRECT STATEMENT`, `* BAD VALUE`, `* UNDEFINED LABEL`,
 `* DUPLICATE LABEL`, `* BRANCH OUT OF RANGE`, `* PROGRAM TOO LONG`,
 `* MEMORY FULL`, `* BAD LINE NUMBER`, `* CAN'T DO THAT`, `* I/O ERROR`,
-`* BAD NAME`; during RUN with ` IN` and the line number.
+`* BAD NAME`, `* NO GRAM`; during RUN with ` IN` and the line number.
 
 ## The GPL it accepts
 

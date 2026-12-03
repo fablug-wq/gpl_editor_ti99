@@ -392,7 +392,7 @@ codeln  dst  obuf,@op
         call putc
         dst  @obs,@t3
         call hxw
-        dst  @obs,@t2
+        dst  xbuf,@t2            ; its bytes, as the pass kept them
         dst  @lc,@t0
         dsub @obs,@t0
         dch  32,@t0
@@ -400,7 +400,7 @@ codeln  dst  obuf,@op
         dst  32,@t0
 cl_1    st   32,@ch
         call putc
-        move 1,g@0(@t2),@eb
+        st   @0(@t2),@eb
         call hxb
         dinc @t2
         ddec @t0
