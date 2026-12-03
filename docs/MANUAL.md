@@ -247,16 +247,25 @@ Prints how many bytes are free for the listing.
 
 ### SAVE DSK1.NAME
 
+Saves the program as it is in memory, lines already crunched (an
+INT/VAR 254 file). OLD loads such a file at once.
+
+### SAVE DSK1.NAME,TEXT
+
 Saves the listing as a text file (DIS/VAR 128), one line a record, as
-LIST shows it: `100 START ALL 32`.
+LIST shows it: `100 START ALL 32`. For a PC (section 12), or to keep a
+listing that any later version of the editor reads.
 
 ### OLD DSK1.NAME
 
-Loads a listing saved by SAVE, or any DIS/VAR file of numbered lines
-(made on a PC, for instance: section 12). The program in memory is
-replaced. Lines that do not start with a number are skipped. The lines
-are crunched at the first RUN, which therefore takes longer (about half
-a second a line).
+Loads a program saved by SAVE, or a listing saved by `SAVE ,TEXT`, or any
+DIS/VAR file of numbered lines (made on a PC, for instance). The program
+in memory is replaced. A text listing is crunched as it is loaded, about
+a quarter of a second a line: a long listing takes a while once; SAVE it
+afterwards (without `,TEXT`) and it loads at once. In a text file, lines
+that do not start with a number are skipped; a line with a mistake stops
+OLD with the message and its number, and the lines after it are crunched
+at the next RUN.
 
 ### BYE
 
@@ -658,9 +667,9 @@ Tables in your program are GRAM: read them with MOVE:
 
 ## 11. The example programs
 
-`EXAMPLES.DSK` (in `dist/`) has five programs. Load one with `OLD
-DSK1.HELLO` and RUN it (the first RUN after OLD takes a few seconds:
-the lines are crunched).
+`EXAMPLES.DSK` (in `dist/`) has six programs, saved by the editor: load
+one with `OLD DSK1.HELLO` and RUN it. The listings are in `examples/` in
+the repository too.
 
 ### HELLO — FMT
 
@@ -778,14 +787,51 @@ on the screen each time.
 290 MAG BYTE >E1
 ```
 
+### FROGGY — a game
+
+FROGGY is a Frogger-like game in 234 lines: a frog crosses five lanes of
+cars; each crossing scores a point and makes the cars faster; a car costs
+a life, three end the game. Load it with `OLD DSK1.FROGGY`, RUN it, and
+move the frog with E, S, D, X or the arrows. The listing is long; LIST
+it a part at a time (`LIST 100-400`), or read `examples/froggy.txt`.
+
+How it is made, the way TI's own GPL games are (Car Wars is GPL too):
+
+- **The console moves the cars.** The 15 cars are sprites with a speed in
+  the motion table at `>0780`, and `ST 16,@>837A` tells the console to
+  move 16 sprites by itself, every 1/60 second. The program never moves
+  a car: its main loop only reads the keyboard and checks for crashes.
+- **The frog is sprite 0**, with speed 0: the program sets its position
+  (`ST @FY,V@>0300`, `ST @FX,V@>0301`) after each hop.
+- **16×16 sprites**: VDP register 1 = `>E2`. Their patterns are 32 bytes
+  each at `>0400` (pattern 128, the frog) and `>0420` (132, the car).
+- **The road** is three characters of its own, 136 (road), 137 (lane
+  line) and 144 (grass), with their colours in the colour table, and
+  filled into whole rows with the overlapping-MOVE trick:
+  `ST 136,V@>0080` then `MOVE 319,V@>0080,V@>0081` copies each byte onto
+  the next.
+- **Crashes**: `CRASH` works out the frog's lane from its row, reads the
+  X of that lane's three cars from the sprite table, and compares:
+  `ST V@>0301(@I),@D`, `SUB @FX,@D`; a difference within 12 pixels either
+  way (with wrap-around: `D <= 12` or `D >= 244`) is a crash. It answers
+  with the condition bit (`CEQ @D,@D` and `RTNC`), and the caller does
+  `BS HIT`.
+- **Faster cars**: `FASTER` adds 4 to the speed of every car moving right
+  and takes 4 from those moving left (signed comparisons `CGT`, `CGE`),
+  up to 48.
+- **Score and lives** are written as digits with `DIV 10,@T` (tens and
+  units) and `ADD '0'`.
+- **Waiting** uses the console's frame counter at `>8379`.
+
 ---
 
 ## 12. Saving, loading and the PC
 
-`SAVE DSK1.NAME` writes the listing as text, one record a line, exactly as
-LIST shows it. Any DIS/VAR file of numbered lines can be loaded with
-`OLD`, whatever its record length (lines longer than 111 characters are
-cut).
+`SAVE DSK1.NAME,TEXT` writes the listing as text, one record a line,
+exactly as LIST shows it. Any DIS/VAR file of numbered lines can be loaded
+with `OLD`, whatever its record length (lines longer than 111 characters
+are cut). A plain `SAVE` writes the crunched program, which only the
+editor reads.
 
 On a PC, the repository's `tools/listing.py` converts between such
 listings and ordinary xga99 sources:

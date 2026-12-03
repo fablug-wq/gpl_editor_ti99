@@ -53,8 +53,9 @@ their labels.
 | `CODE [n][-m]` | assemble (without running) and show each line's address and bytes |
 | `LABELS` | assemble (without running) and show every label with its value |
 | `SIZE` | free bytes |
-| `SAVE DSK1.NAME` | save the listing as a DIS/VAR file |
-| `OLD DSK1.NAME` | load a listing (DIS/VAR, any record length) |
+| `SAVE DSK1.NAME` | save the program as it is in memory (crunched): OLD loads it at once |
+| `SAVE DSK1.NAME,TEXT` | save the listing as text (DIS/VAR), to read on a PC |
+| `OLD DSK1.NAME` | load either; a text listing is crunched as it loads |
 | `BYE` | back to the title screen |
 
 A line without a number that is not a command is a GPL statement done at
@@ -124,9 +125,9 @@ still works.
 
 ## Moving programs between the PC and the TI
 
-SAVE writes the listing as text, one line a record (`100 START ALL 32`),
-so a disk tool (xdm99, TIImageTool) can extract it. `tools/listing.py`
-converts:
+`SAVE DSK1.NAME,TEXT` writes the listing as text, one line a record
+(`100 START ALL 32`), so a disk tool (xdm99, TIImageTool) can extract it,
+and OLD reads such files back. `tools/listing.py` converts:
 
 ```
 python3 tools/listing.py number prog.gpl > prog.txt      # xga99 source -> listing
@@ -134,8 +135,10 @@ python3 tools/listing.py unnumber prog.txt > prog.gpl    # listing -> xga99 sour
 python3 tools/listing.py disk my.dsk prog.txt            # onto a disk image, for OLD
 ```
 
-`dist/EXAMPLES.DSK` holds the programs in `examples/`: `OLD DSK1.HELLO`,
-`SPRITE`, `KEYS`, `COUNT`, `CHARS`.
+`dist/EXAMPLES.DSK` holds the programs in `examples/`, saved by the
+editor: `OLD DSK1.HELLO`, `SPRITE`, `KEYS`, `COUNT`, `CHARS`, and
+`FROGGY`, a Frogger-like game in 234 lines (the cars are sprites the
+console moves by itself, as in TI's Car Wars).
 
 ## How it works
 
@@ -145,9 +148,11 @@ items for operands that use labels). RUN only walks the objects, in two
 passes: the first gives the labels their values, the second writes the
 bytes into GRAM. GPL runs at about half a millisecond an instruction, so
 parsing text at every RUN would take a minute for a long program; this
-way a line costs a fraction of a second when it is typed and about 25 ms
-a pass when it is run. Mnemonics and labels are found through hash
-tables. A line loaded by OLD is crunched at the next RUN. The text is kept
+way a line costs a fraction of a second when it is typed and 20-30 ms a
+pass when it is run (FROGGY, 234 lines: OLD 11 s, RUN 15 s). Mnemonics
+and labels are found through hash tables. SAVE keeps the crunched lines,
+so OLD does not crunch them again; a text listing is crunched as OLD
+reads it (about a quarter of a second a line). The text is kept
 in tokens (a mnemonic or a frequent fragment such as `@>83` takes one
 byte), so the 23 KB for the listing hold about 800 average lines.
 
@@ -168,7 +173,7 @@ Python 3, Node.js 18+, git.
 ```
 tools/setup.sh                   # xdt99 and ti99-headless into tools/ext
 python3 tools/build.py           # build/GPLEDG.BIN
-python3 tools/mkdisk.py          # dist/EXAMPLES.DSK
+python3 tools/mkdisk.py          # dist/EXAMPLES.DSK (saved by the editor, in the emulator)
 cd tests && python3 -m unittest test_editor -v      # about 3 minutes
 ```
 

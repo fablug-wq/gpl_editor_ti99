@@ -59,6 +59,13 @@ class Editor:
         lines = [l.rstrip() for l in self.screen()]
         return [l for l in lines[-n:]]
 
+    def command(self, line, max_frames=30000):
+        """Type a line and wait until the editor waits for a key again
+        (for lines that take long: KSCAN is not called meanwhile)."""
+        self.m.type(line)
+        self.m.press("ENTER")
+        self.m.wait_input(max_frames=max_frames)
+
     def load(self, lines):
         """Put a program into the 32K as the editor stores it: lines is
         [(number, text)] (or texts, numbered 10, 20...)."""
@@ -71,6 +78,7 @@ class Editor:
         end = PSTART + len(data)
         self.m.poke(HPEND, bytes([end >> 8, end & 255]))
         self.m.poke(HSYMOK, b"\0")
+        self.m.poke(0xA00D, b"\1")           # text-only lines are there
 
     def text_bytes(self):
         """The bytes the stored texts take (in tokens)."""
@@ -84,6 +92,18 @@ class Editor:
             olen = (mem[i] << 8) | mem[i + 1]
             i += 2 + (0 if olen == 0xFFFF else olen)
         return total
+
+    def object_lengths(self):
+        """The object length field of every record (>FFFF: text only)."""
+        end = self.m.word(HPEND)
+        mem = self.m.ram(PSTART, end - PSTART)
+        out, i = [], 0
+        while i < len(mem):
+            i += 3 + mem[i + 2]
+            olen = (mem[i] << 8) | mem[i + 1]
+            out.append(olen)
+            i += 2 + (0 if olen == 0xFFFF else olen)
+        return out
 
     def program(self):
         """The program in the 32K: [(number, text)]."""

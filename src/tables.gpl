@@ -507,7 +507,7 @@ mn_108  text 'FEND  '
         byte 108
 
 * fragments by their token, and by their first character:
-* [length][characters][token], longest first, 0 at the end
+* [length][5 characters][token], longest first, 0 at the end
 frtab
         data frs_0
         data frs_1
@@ -537,42 +537,66 @@ frs_11  stri 'V@>'
 frs_12  stri ',@>'
 fr_20
         stri '   '
+        byte 0,0
         byte >f2
         stri '  '
+        byte 0,0,0
         byte >f5
         byte 0
 fr_2c
         stri ',@>83'
         byte >f0
         stri ',V@>'
+        byte 0
         byte >ef
         stri ',G@'
+        byte 0,0
         byte >f1
         stri ',V*'
+        byte 0,0
         byte >f7
         stri ',@>'
+        byte 0,0
         byte >f9
         byte 0
 fr_30
         stri '00'
+        byte 0,0,0
         byte >ee
         byte 0
 fr_3e
         stri '>83'
+        byte 0,0
         byte >f3
         stri '>0'
+        byte 0,0,0
         byte >f6
         byte 0
 fr_40
         stri '@>83'
+        byte 0
         byte >ed
         stri '@>'
+        byte 0,0,0
         byte >f4
         byte 0
 fr_56
         stri 'V@>'
+        byte 0,0
         byte >f8
         byte 0
+
+* character classes: 1 digit, 2 letter or _, 4 word character, 8 hex digit,
+* 16 a fragment starts with it, 32 lower case letter, 64 quote
+ctype
+        byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        byte 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+        byte 16,0,0,0,0,0,0,64,0,0,0,0,16,0,0,4
+        byte 29,13,13,13,13,13,13,13,13,13,0,0,0,0,16,0
+        byte 16,14,14,14,14,14,14,6,6,6,6,6,6,6,6,6
+        byte 6,6,6,6,6,6,22,6,6,6,6,0,0,0,0,6
+        byte 0,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
+        byte 32,32,32,32,32,32,32,32,32,32,32,0,0,0,0,0
 
 * commands, in the order of process's CASE
 cmdtab

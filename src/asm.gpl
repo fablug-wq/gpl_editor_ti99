@@ -69,12 +69,16 @@ asmpass dst  ucode,@lc
 ap_1    dche @pend,@lp
         bs   ap_2
         dst  @0(@lp),@lnum
+        clr  @t4
+        st   @2(@lp),@t4+1
         dst  @lp,@p
-        call recsz               ; t1 = size, t6 = object length
-        dadd @t1,@lp
+        dadd 3,@p
+        dadd @t4,@p              ; the object length
+        dst  @0(@p),@t6
+        dinct @p                 ; the object
+        dst  @p,@lp
+        dadd @t6,@lp             ; the next line
         dst  @lp,@oend
-        dst  @lp,@p
-        dsub @t6,@p              ; the object
         call walk
         dinc @seq
         b    ap_1
@@ -110,34 +114,98 @@ al_3    clr  @mode
         rtn
 
 * crunch the lines stored as text only (object length >FFFF)
-recrall dst  pstart,@lp
-rc_1    dche @pend,@lp
+* The program is copied after itself, crunching on the way, then moved
+* back in one go; without the room for that, line by line in place.
+recrall cz   @hraw               ; none can be there
+        bs   rc_1
+        clr  @hraw
+        dst  pstart,@p           ; any? (the size of the program, t3)
+        dclr @t3
+rc_0    dche @pend,@p
+        bs   rc_1
+        call recsz
+        dadd @t1,@t3
+        dadd @t1,@p
+        dceq >ffff,@t6
+        br   rc_0
+        dst  memtop,@t0          ; one is: room for a copy twice as big?
+        dsub @pend,@t0
+        dadd @t3,@t3
+        dch  @t0,@t3
+        bs   rc_7
+        dst  pstart,@lp
+        dst  @pend,@oend         ; where the copy grows
+rc_2    dche @pend,@lp
+        bs   rc_5
+        dst  @lp,@p
+        call recsz
+        dadd @t1,@lp             ; lp: the next line
+        dceq >ffff,@t6
         bs   rc_3
+        move @t1,@0(@p),@0(@oend)
+        dadd @t1,@oend
+        b    rc_2
+rc_3    call rcline              ; crunch it (text at p)
+        call recprep
+        dst  @oend,@t0
+        dadd @t1,@t0
+        dch  memtop,@t0
+        bs   memfl
+        dst  @oend,@p
+        call recput
+        dadd @t1,@oend
+        b    rc_2
+rc_5    dst  @oend,@t0           ; the copy back where the program starts
+        dsub @pend,@t0
+        dst  pstart,@t2
+        move @t0,@0(@pend),@0(@t2)
+        dst  pstart,@pend
+        dadd @t0,@pend
+        b    savest
+rc_1    rtn
+* not enough room: line by line, in place
+rc_7    dst  pstart,@lp
+rc_8    dche @pend,@lp
+        bs   rc_1
         dst  @lp,@p
         call recsz
         dceq >ffff,@t6
-        br   rc_2
-        dst  @0(@lp),@n
-        dst  @n,@lnum
-        dst  ibuf,@op
-        dst  @lp,@t6
-        dadd 3,@t6
-        clr  @t3
-        st   @2(@lp),@t3+1
-        call decode
-        dst  ibuf,@tp
-        dst  @op,@tend
-        st   4,@mode
-        call crunch
-        dst  ibuf,@t5
+        br   rc_9
+        call rcibuf              ; crunched from ibuf: delln moves it
         dst  @lp,@p
         call delln
         call insln
         dst  @lp,@p
         call recsz
-rc_2    dadd @t1,@lp
-        b    rc_1
-rc_3    rtn
+rc_9    dadd @t1,@lp
+        b    rc_8
+
+* the same, the text copied to ibuf first
+rcibuf  dst  @0(@p),@n
+        dst  @n,@lnum
+        clr  @t4
+        st   @2(@p),@t4+1
+        move @t4,@3(@p),@ibuf
+        dst  ibuf,@tp
+        dst  ibuf,@tend
+        dadd @t4,@tend
+        dst  @tp,@t5
+        st   4,@mode
+        b    crunch
+
+* the text-only line at p crunched where it is (text-only lines are
+* plain text: no tokens); mode 4: errors name the line
+rcline  dst  @0(@p),@n
+        dst  @n,@lnum
+        dst  @p,@tp
+        dadd 3,@tp
+        clr  @t4
+        st   @2(@p),@t4+1
+        dst  @tp,@tend
+        dadd @t4,@tend
+        dst  @tp,@t5
+        st   4,@mode
+        b    crunch
 
 * =====================================================================
 * walk the object at p (modes 1, 2, 3)
@@ -533,6 +601,7 @@ cr_l2   ceq  3,@mode
         b    cr_op
 cr_lo   call putlbl
 cr_end  dclr @rawp
+        dst  @tp,@cmpos          ; the rest is spaces and a comment
         rtn
 cr_op   ceq  f_equ,@fmt
         br   cr_o2
@@ -1310,12 +1379,12 @@ pk_1    ddec @tp
 nextch  dinc @tp
         rtn
 
-skipsp  call curch
-        ceq  32,@ch
-        br   ss_1
+skipsp  dche @tend,@tp
+        bs   curch
+        ceq  32,@0(@tp)
+        br   curch
         dinc @tp
         b    skipsp
-ss_1    rtn
 
 * at the end of the text? cond
 atend   dche @tend,@tp
@@ -1326,41 +1395,42 @@ yes     ceq  @ch,@ch             ; return with cond set
         rtnc
 retno   rtn                      ; return with cond reset
 
-isdigit che  '0',@ch
-        br   retno
-        ch   '9',@ch
-        bs   retno
-        b    yes
+* the class of ch (ctype): cls
+class   st   @ch,@cw+1
+        move 1,g@ctype(@cw),@cls
+        rtn
 
-isalpha ceq  '_',@ch
-        bs   yes
-        che  'A',@ch
-        br   retno
-        ch   'Z',@ch
-        bs   retno
-        b    yes
+isdigit call class
+        clog 1,@cls
+        br   yes
+        rtn
 
-isword  call isalpha
-        bs   yes
-        call isdigit
-        bs   yes
-        ceq  '/',@ch
-        bs   yes
+isalpha call class
+        clog 2,@cls
+        br   yes
+        rtn
+
+isword  call class
+        clog 4,@cls
+        br   yes
         rtn
 
 * a word (letters, digits, _ /) into wbuf (6 kept), its length in wlen
 getword move 6,g@spaces,@wbuf
         dclr @wlen
-gw_1    call curch
-        call isword
-        br   gw_3
+gw_1    dche @tend,@tp
+        bs   gw_3
+        st   @0(@tp),@cw+1
+        move 1,g@ctype(@cw),@cls
+        clog 4,@cls
+        bs   gw_3
         dch  5,@wlen
         bs   gw_2
-        st   @ch,@wbuf(@wlen)
+        st   @cw+1,@wbuf(@wlen)
 gw_2    dinc @wlen
         dinc @tp
         b    gw_1
-gw_3    rtn
+gw_3    b    curch
 
 * a decimal number into val
 decnum  dclr @val
@@ -1377,10 +1447,14 @@ dn_1    dst  @val,@t4
         sub  '0',@t4+1
         dadd @t4,@val
         dinc @tp
-        call curch
-        call isdigit
-        bs   dn_1
-        rtn
+        dche @tend,@tp
+        bs   curch
+        st   @0(@tp),@ch
+        che  '0',@ch
+        br   curch
+        ch   '9',@ch
+        br   dn_1
+        b    curch
 
 * hexadecimal digits into val
 hexnum  dclr @val
@@ -1421,6 +1495,8 @@ encode  dst  @t5,@t6
         clr  @kd                 ; in quotes
 ec_1    dche @tend,@t6
         bs   ec_9
+        dceq @cmpos,@t6          ; the comment: as it is
+        bs   ec_6
         dceq @mnpos,@t6
         br   ec_2
         dst  @mnend,@t0          ; the mnemonic: a space or the end after it?
@@ -1441,81 +1517,110 @@ ec_2    st   @0(@t6),@ch
         b    ec_5
 ec_4    cz   @kd
         br   ec_5
+        st   @ch,@cw+1           ; can a fragment start here?
+        move 1,g@ctype(@cw),@cls
+        clog 16,@cls
+        bs   ec_5
         call frag
         bs   ec_1
-ec_5    call putc
+ec_5    st   @ch,@0(@op)
+        dinc @op
         dinc @t6
         b    ec_1
 ec_9    rtn
+ec_6    dst  @tend,@t0
+        dsub @t6,@t0
+        move @t0,@0(@t6),@0(@op)
+        dadd @t0,@op
+        rtn
 
 * a fragment at t6 (first character ch)? cond: its token put, t6 past it
-frag    call frfirst
-        br   retno
-fg_1    clr  @t2
-        move 1,g@0(@t1),@t2+1    ; [length][characters][token]
-        dcz  @t2
+* (the lists: entries [length][5 characters][token], longest first)
+frag    dst  @t6,@t1             ; two characters at least
+        dinc @t1
+        dche @tend,@t1
         bs   retno
+        call frfirst
+        br   retno
+fg_1    move 7,g@0(@t1),@opw
+        cz   @opw
+        bs   retno
+        clr  @t2
+        st   @opw,@t2+1
         dst  @t6,@t0
         dadd @t2,@t0
         dch  @tend,@t0           ; not enough text left
         bs   fg_3
-        move @t2,g@1(@t1),@opw
-        dclr @t3
-fg_2    dst  @t6,@t0
-        dadd @t3,@t0
-        ceq  @opw(@t3),@0(@t0)
+        dceq @0(@t6),@opw+1      ; the first two characters
         br   fg_3
-        dinc @t3
-        dceq @t2,@t3
-        br   fg_2
-        dst  @t1,@t0             ; the same: its token
-        dinc @t0
-        dadd @t2,@t0
-        move 1,g@0(@t0),@ch
+        ceq  2,@opw
+        bs   fg_2
+        ceq  @2(@t6),@opw+3      ; the third
+        br   fg_3
+        ceq  3,@opw
+        bs   fg_2
+        ceq  @3(@t6),@opw+4      ; the fourth
+        br   fg_3
+        ceq  4,@opw
+        bs   fg_2
+        ceq  @4(@t6),@opw+5      ; the fifth
+        br   fg_3
+fg_2    st   @opw+6,@ch          ; the same: its token
         call putc
         dadd @t2,@t6
         b    yes
-fg_3    dadd @t2,@t1
-        dinct @t1
+fg_3    dadd 7,@t1
         b    fg_1
 
         copy "frfirst.gpl"
 
 * the text at t6, t3 bytes, out of tokens: appended at op
+* (uses t1, t4, p, ch: LIST keeps its range in t0 and t2)
 decode  dcz  @t3
         bs   dc_9
-        st   @0(@t6),@ch
+        dst  @t6,@t1             ; a run of plain characters: one MOVE
+dc_r    ch   >7f,@0(@t6)
+        bs   dc_t
         dinc @t6
         ddec @t3
-        ch   >7f,@ch
-        bs   dc_1
-        call putc
-        b    decode
-dc_1    sub  >80,@ch
+        dcz  @t3
+        br   dc_r
+dc_t    dst  @t6,@t4
+        dsub @t1,@t4
+        dcz  @t4
+        bs   dc_0
+        move @t4,@0(@t1),@0(@op)
+        dadd @t4,@op
+dc_0    dcz  @t3
+        bs   dc_9
+        st   @0(@t6),@ch         ; a token
+        dinc @t6
+        ddec @t3
+        sub  >80,@ch
         ch   ntok-1,@ch
         bs   dc_4
-        st   @ch,@t0             ; a mnemonic: its table entry
-        mul  11,@t0
-        dadd mn_0,@t0
-        move 6,g@0(@t0),@opw
-        dclr @t0
-dc_2    ceq  32,@opw(@t0)
+        st   @ch,@t1             ; a mnemonic: its table entry
+        mul  11,@t1
+        dadd mn_0,@t1
+        move 6,g@0(@t1),@opw
+        dclr @t1
+dc_2    ceq  32,@opw(@t1)
         bs   dc_3
-        st   @opw(@t0),@ch
-        call putc
-        dinc @t0
-        dceq 6,@t0
+        st   @opw(@t1),@0(@op)
+        dinc @op
+        dinc @t1
+        dceq 6,@t1
         br   dc_2
 dc_3    dcz  @t3                 ; at the end: no space after it
         bs   dc_9
-        st   32,@ch
-        call putc
+        st   32,@0(@op)
+        dinc @op
         b    decode
 dc_4    sub  ntok,@ch            ; a fragment
-        clr  @t0
-        st   @ch,@t0+1
-        dsll 1,@t0
-        move 2,g@frtab(@t0),@p
+        clr  @t1
+        st   @ch,@t1+1
+        dsll 1,@t1
+        move 2,g@frtab(@t1),@p
         call putmsg
         b    decode
 dc_9    rtn

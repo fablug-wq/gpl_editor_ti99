@@ -17,8 +17,11 @@ cd tests && python3 -m unittest test_editor -v  # about 3 minutes
 - tools/ext/ti99-headless is only read; anything the tests need from
   js99er goes in tools/gram_card.cjs.
 - After a change to the editor, `dist/GPLEDG.BIN` is rebuilt
-  (`cp build/GPLEDG.BIN dist/`), and `dist/EXAMPLES.DSK` after a change to
-  examples/ (`tools/mkdisk.py`).
+  (`cp build/GPLEDG.BIN dist/`). `dist/EXAMPLES.DSK` holds programs saved
+  by the editor (crunched): rebuild it (`tools/mkdisk.py`) after a change
+  to examples/ and after any change to the crunched form (objects,
+  tokens: then also the format number after `magic` in disk.gpl). The
+  tests load it.
 - Comments and documentation in English; conversation with Fabrizio in
   Italian.
 - Commit messages end with the attribution lines given in the session.

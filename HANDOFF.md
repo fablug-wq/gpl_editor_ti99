@@ -45,18 +45,21 @@ stale variables.
 ## 3. Records and objects
 
 A line: `[number 2][text length 1][text][object length 2][object]`. An
-object length of `>FFFF` means "text only, not crunched" (OLD, and the
-tests' `Editor.load`): RUN crunches those lines first (`recrall`), which
-replaces each record.
+object length of `>FFFF` means "text only, not crunched", and such a
+text is plain (no tokens): OLD of a text file stores lines so, then
+crunches them all (`recrall`); so does RUN if any are left (`hraw` says
+they may be; the tests' `Editor.load` sets it). recrall crunches each line
+where it is and writes the new records after the program, then moves them
+back in one MOVE; without room for that, line by line in place (each
+line then moves the rest of the program: slow).
 
 The text is stored in tokens (`encode`/`decode` in asm.gpl): the line's
 mnemonic, as crunch found it (`mnpos`, `mnend`, `mnidx`), becomes `>80` +
 its index in the mnemonic table, with the space after it; frequent
 fragments outside quotes (`@>83`, `00`, `,V@>`... tools/gentables.py
 `FRAGMENTS`, chosen by measuring the examples and corpora) one byte each.
-Lines come back exactly as typed. LIST, SAVE, the line recall and
-`recrall` decode; insln encodes. A line from OLD gets only the fragments
-until RUN crunches it and stores it again. The texts take about 27% less;
+Lines come back exactly as typed. LIST, SAVE ,TEXT and the line recall
+decode; `recprep` encodes (insln and recrall). The texts take about 27% less;
 with the shorter objects below a line takes about 25 bytes on average
 (30 before).
 
@@ -103,11 +106,31 @@ left in GRAM; LABELS lists the symbol table entries in order.
 ## 5. Speed
 
 GPL costs about 0.5 ms an instruction (indexed 32K operands, GROM
-fetches), so instruction counts matter: crunching a line takes 15-35
-frames, RUN about 1.3 frames a line and pass. The first versions parsed
-the text at every RUN with a linear mnemonic search: 7-25 frames a line
-and pass. If RUN must get faster: inline `recsz` in `asmpass`, keep a
-pass-1 size for lines without labels (no walk needed in pass 1).
+fetches), so instruction counts matter. Crunching a line takes 7-50
+frames of work (a comment 7, `BYTE` with 12 numbers 50); the character
+classes come from a 128-byte table (`ctype`), the comment is copied in
+one MOVE (`cmpos`), fragments are tried only when the next character
+can continue one (generated `frfirst`). RUN: 1.3-2 frames a line and
+pass. FROGGY (234 lines): typed lines are crunched as typed; OLD of the
+saved program 11 s; RUN 15 s; OLD of its text listing about 80 s.
+
+If RUN must get faster: keep a pass-1 size for lines whose size does not
+depend on labels (no walk needed in pass 1).
+
+## 5b. Files
+
+SAVE writes an INT/VAR 254 file: a record `GPLED` 1, then the records as
+they are in memory (a record longer than 254 goes as text only). The `1`
+is the format: change it when the object items, the token numbering
+(the order of OPS and FRAGMENTS in tools/gentables.py) or the record
+layout change, and OLD then treats old files as text (and fails: they
+are not text). `SAVE ,TEXT` writes DIS/VAR 128 listings; OLD opens a file
+as INT/VAR first and checks the first record, then as DIS/VAR.
+
+dist/EXAMPLES.DSK is made by tools/mkdisk.py in the emulator: each
+listing of examples/ loaded, crunched (CODE 1) and SAVEd.
+tools/mkfroggy.py writes examples/froggy.txt (its sprite tables are
+computed there).
 
 ## 6. Tests
 
@@ -128,6 +151,4 @@ BYE), the examples from EXAMPLES.DSK.
 
 - `GROM`/`AORG`/`COPY`, macros, `*`/`/` in expressions.
 - No break key while a program runs (GPL has none): QUIT.
-- SAVE/OLD keep the text; OLD's lines are crunched at the first RUN
-  (about 25 frames a line).
 - Only one program area (8 KB at `>E000`).

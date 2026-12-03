@@ -483,15 +483,15 @@ upcase  dclr @t4
         clr  @ch2
 uc_1    dche @ilen,@t4
         bs   uc_3
-        st   @ibuf(@t4),@ch
-        ceq  39,@ch
-        br   uc_2
-        xor  1,@ch2
-uc_2    cz   @ch2
-        br   uc_25
-        ch   'z',@ch
+        st   @ibuf(@t4),@cw+1
+        move 1,g@ctype(@cw),@cls
+        clog >60,@cls            ; most characters: neither ' nor a-z
         bs   uc_25
-        che  'a',@ch
+        clog >40,@cls
+        bs   uc_2
+        xor  1,@ch2              ; a quote
+        b    uc_25
+uc_2    cz   @ch2
         br   uc_25
         sub  32,@ibuf(@t4)
 uc_25   dinc @t4
@@ -634,7 +634,8 @@ savest  dst  @pend,@hpend
         rtn
 
 * the editor's state back from the 32K (after a program ran)
-reload  dst  @hpend,@pend
+reload  clr  @cw
+        dst  @hpend,@pend
         dst  @pend,@symend
         cz   @hsymok
         bs   rl_1
@@ -687,16 +688,37 @@ dl_1    dsub @t1,@pend
         clr  @hsymok
         b    savest
 
-* insert line n at p: text t5..tend (in tokens: obuf), object xbuf..xp
-insln   call encode
+* a record for line n: the text t5..tend (encoded into obuf) and the
+* object xbuf..xp; t4 = its text length, t1 = its size
+recprep call encode
         dst  obuf,@t5
         dst  @op,@tend
         dst  @tend,@t4
-        dsub @t5,@t4             ; text length
+        dsub @t5,@t4
         dst  @xp,@t1
         dsub xbuf,@t1
         dadd 5,@t1
-        dadd @t4,@t1             ; record size
+        dadd @t4,@t1
+        rtn
+
+* write it at p (t1, t4, t5 as recprep left them)
+recput  dst  @n,@0(@p)
+        st   @t4+1,@2(@p)
+        move @t4,@0(@t5),@3(@p)
+        dst  @p,@t0
+        dadd 3,@t0
+        dadd @t4,@t0
+        dst  @xp,@t2
+        dsub xbuf,@t2
+        dst  @t2,@0(@t0)
+        dinct @t0
+        dcz  @t2                 ; a comment line has no object
+        bs   rp_1
+        move @t2,@xbuf,@0(@t0)
+rp_1    rtn
+
+* insert line n at p
+insln   call recprep
         dst  @pend,@t3
         dsub @p,@t3              ; what follows
         dst  @pend,@t0
@@ -712,20 +734,7 @@ insln   call encode
         dst  @p,@t0
         dadd @t1,@t0
         move @t3,@0(@t2),@0(@t0)
-il_1    dst  @n,@0(@p)
-        st   @t4+1,@2(@p)
-        move @t4,@0(@t5),@3(@p)
-        dst  @p,@t0
-        dadd 3,@t0
-        dadd @t4,@t0
-        dst  @xp,@t2
-        dsub xbuf,@t2
-        dst  @t2,@0(@t0)
-        dinct @t0
-        dcz  @t2                 ; a comment line has no object
-        bs   il_2
-        move @t2,@xbuf,@0(@t0)
-il_2
+il_1    call recput
         dadd @t1,@pend
         clr  @hsymok
         b    savest

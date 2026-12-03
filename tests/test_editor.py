@@ -240,6 +240,28 @@ class Commands(unittest.TestCase):
             e.enter("OLD DSK9.X")
             self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* I/O ERROR")
 
+    def test_save_text(self):
+        """SAVE ,TEXT: a listing (DIS/VAR); OLD crunches it as it loads."""
+        prog = ["START ALL 32", " MOVE 5,G@MSG,V@>2000", " RTN", "MSG TEXT 'Hello'"]
+        with Editor() as e:
+            for i, l in enumerate(prog):
+                e.enter(f"{(i + 1) * 10} {l}")
+            e.enter("SAVE DSK1.SRC,TEXT")
+            f = e.m.files(1)["SRC"]
+            self.assertEqual(f["reclen"], 128)
+            self.assertEqual([r.decode() for r in f["records"]],
+                             [f"{(i + 1) * 10} {l}" for i, l in enumerate(prog)])
+            e.enter("SAVE DSK1.BIN")
+            f = e.m.files(1)["BIN"]
+            self.assertEqual((f["reclen"], f["records"][0]), (254, b"GPLED\x01"))
+            self.assertEqual(len(f["records"]), 1 + len(prog))
+            e.enter("NEW")
+            e.command("OLD DSK1.SRC")
+            self.assertEqual([t for n, t in e.program()], prog)
+            self.assertNotIn(0xFFFF, e.object_lengths())          # crunched already
+            e.enter("SAVE DSK1.X,LIST")
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* BAD NAME")
+
     def test_immediate(self):
         with Editor() as e:
             e.enter("ST 'X',V@>2000")
@@ -258,13 +280,13 @@ class Commands(unittest.TestCase):
 class Programs(unittest.TestCase):
 
     def test_examples_from_disk(self):
-        import mkdisk
-        disk = mkdisk.mkdisk(os.path.join(ROOT, "build", "EXAMPLES.DSK"))
+        disk = os.path.join(ROOT, "dist", "EXAMPLES.DSK")
         with Editor(dsk={1: disk}) as e:
             for name, shown, after in [("HELLO", "HELLO, WORLD!", "A"), ("SPRITE", "PRESS A KEY", "A"),
                                        ("KEYS", None, "GPL!\r"), ("COUNT", None, None),
                                        ("CHARS", None, "A")]:
-                e.enter("OLD DSK1." + name)
+                e.command("OLD DSK1." + name)
+                self.assertNotIn(0xFFFF, e.object_lengths())      # saved crunched
                 e.enter("ALL 32")
                 e.type("RUN")
                 e.m.press("ENTER")
@@ -304,6 +326,46 @@ class Programs(unittest.TestCase):
             e.load(prog)
             self.assertIn("** DONE **", run(e))
             self.assertEqual(e.m.vram(0x2000, 10), b"0123456789")
+
+    def test_froggy(self):
+        """The game: the frog hops, a car costs a life, three end it."""
+        with Editor(dsk={1: os.path.join(ROOT, "dist", "EXAMPLES.DSK")}) as e:
+            e.command("OLD DSK1.FROGGY")
+            e.type("RUN")
+            e.m.press("ENTER")
+            e.m.wait_text("LIVES 3", max_frames=6000)
+            e.m.frames(30)
+            fy, fx = e.m.vram(0x300, 2)
+            self.assertEqual((fy, fx), (111, 120))
+            e.m.type("D")                                   # right
+            e.m.frames(10)
+            self.assertEqual(e.m.vram(0x300, 2), bytes([111, 128]))
+            e.m.type("S")
+            e.m.frames(10)
+            x0 = e.m.vram(0x305, 1)[0]                     # the cars move by themselves
+            e.m.frames(10)
+            self.assertNotEqual(e.m.vram(0x305, 1)[0], x0)
+            e.m.type("E")                                   # into the first lane
+            e.m.frames(2)                                   # (or hit at once)
+            self.assertTrue(e.m.vram(0x300, 1)[0] == 95 or e.m.ram(0x8314, 1)[0] == 2)
+            for _ in range(600):                            # a car comes
+                e.m.frames(5)
+                if e.m.ram(0x8314, 1)[0] < 3:
+                    break
+            self.assertEqual(e.m.ram(0x8314, 1)[0], 2)
+            self.assertEqual(e.m.vram(0x300, 1)[0], 111)    # back at the start
+            self.assertIn("LIVES 2", e.screen()[0])
+            for _ in range(2):                              # and twice more
+                e.m.frames(80)
+                e.m.type("E")
+                for _ in range(600):
+                    e.m.frames(5)
+                    if "GAME OVER" in " ".join(e.screen()) or e.m.vram(0x300, 1)[0] == 111:
+                        break
+            e.m.wait_text("GAME OVER", max_frames=3000)
+            e.m.frames(80)
+            e.m.type("A")
+            e.m.wait_text("** DONE **", max_frames=600)
 
     def test_quit_keeps_program(self):
         with Editor() as e:

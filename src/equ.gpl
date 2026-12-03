@@ -34,6 +34,8 @@ seq     equ  >832e              ; statement number in the program (word)
 * operand bytes: 4 bytes, length, kind (>8330->8335); findmn reads
 * a 10-byte table entry into >8330->8339
 opw     equ  >8330
+cw      equ  >833c              ; a character as a word (high byte 0): ctype index
+cls     equ  >833e              ; its class (tables.gpl ctype)
 rpt     equ  >8340              ; the frame a held key repeats at (byte)
 mnidx   equ  >8341              ; crunch: the mnemonic's token index (byte)
 mnpos   equ  >8342              ; crunch: where the mnemonic starts in the text
@@ -72,6 +74,8 @@ kd      equ  >835c
 sgn     equ  >835d              ; sign of the term being read (0 or >80)
 stlc    equ  >835e              ; lc at the start of the statement ($)
 oend    equ  >8346              ; walk: the end of the object
+cmpos   equ  >836c              ; crunch to encode: where the comment starts
+*                                 (DSRLNK uses >836D, never in between)
 
 hdr     equ  >a000              ; 'GE' when a program is present
 hpend   equ  >a002              ; saved end of program
@@ -80,6 +84,7 @@ hsymend equ  >a006              ; saved end of the symbol table
 hnum    equ  >a008              ; NUM, RES, DEL: start / first line
 hstep   equ  >a00a              ; step / last line
 hnumon  equ  >a00c              ; NUM is on (byte)
+hraw    equ  >a00d              ; lines stored as text only may be there (byte)
 forsp   equ  >a00e              ; FMT FOR stack pointer
 forstk  equ  >a440              ; FMT FOR stack (16 levels)
 ibuf    equ  >a010              ; input buffer, 112 bytes
