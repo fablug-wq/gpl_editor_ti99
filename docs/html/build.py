@@ -5,7 +5,7 @@ programs are inlined, so each page is one self-contained file.
 
     python3 build.py [it] [en]
 """
-import base64, html, json, os, re, sys
+import base64, html, json, os, re, struct, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EX = os.path.join(HERE, "esempi")  # set per language by build()
@@ -56,12 +56,19 @@ def pixtext(text, px, fill, cls=""):
 
 
 def shot(name, alt):
-    return '<figure class="tv"><img src="data:image/png;base64,%s" alt="%s" width="320" height="240"></figure>' % (
-        b64(os.path.join(EX, name + ".png")), html.escape(alt))
+    path = os.path.join(EX, name + ".png")
+    w, h = struct.unpack(">II", open(path, "rb").read()[16:24])     # the PNG's own size
+    return '<figure class="tv"><img src="data:image/png;base64,%s" alt="%s" width="%d" height="%d"></figure>' % (
+        b64(path), html.escape(alt), w, h)
 
 
 def prog(name):
     return '<pre class="code">%s</pre>' % html.escape(open(os.path.join(EX, name + ".gpl")).read().rstrip("\n"))
+
+
+def listing(name):
+    """a program as typed into the GPL editor (numbered lines)"""
+    return '<pre class="code">%s</pre>' % html.escape(open(os.path.join(EX, name + ".txt")).read().rstrip("\n"))
 
 
 def grid():
@@ -92,6 +99,7 @@ def build(src_name, ex_dir, out_name):
     src = src.replace("{{GRID}}", grid())
     src = re.sub(r"\{\{SHOT:([\w]+):([^}]*)\}\}", lambda m: shot(m.group(1), m.group(2)), src)
     src = re.sub(r"\{\{PROG:([\w]+)\}\}", lambda m: prog(m.group(1)), src)
+    src = re.sub(r"\{\{LIST:([\w]+)\}\}", lambda m: listing(m.group(1)), src)
     src = re.sub(r"\{\{PIX:([^:}]+):(\d+):([^:}]+):?([\w-]*)\}\}",
                  lambda m: pixtext(m.group(1), int(m.group(2)), m.group(3), m.group(4)), src)
     left = re.findall(r"\{\{[^}]*\}\}", src)

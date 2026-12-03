@@ -1,0 +1,16 @@
+100 * COUNT - 0 TO 9 WITH A HALF-SECOND PAUSE
+110 N EQU >8300                ; OUR VARIABLE
+120 START ALL 32
+130  CLR @N                    ; N = 0
+140 LOOP ST @N,V@>016F         ; DIGIT AT ROW 11, COLUMN 15
+150  ADD '0',V@>016F           ; FROM NUMBER TO CHARACTER
+160  CALL PAUSE
+170  INC @N                    ; N = N + 1
+180  CEQ 10,@N                 ; N = 10 ?
+190  BR LOOP                   ; NO: AGAIN
+200  RTN
+210 * SUBROUTINE: 30 SIXTIETHS OF A SECOND
+220 PAUSE CLR @TIMER
+230 WAIT CH 29,@TIMER          ; TIMER > 29 ?
+240  BR WAIT
+250  RTN

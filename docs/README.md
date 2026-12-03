@@ -5,13 +5,16 @@ The files below are the guide to the GPL language.
 
 A beginner's reference to the GPL language of the TI-99/4A, laid out like
 TI's *User's Reference Guide* for TI BASIC, in English and in Italian.
+Its examples are written for the GPL Editor (numbered lines, RUN, RTN); a
+chapter shows what changes when GPL is written on a PC for xga99, and how
+mkcart turns an editor listing into a cartridge.
 
 | | English | Italiano |
 | --- | --- | --- |
 | A4 PDF | `gpl-manual.pdf` | `manuale-gpl.pdf` |
 | Page (self-contained) | `html/gpl-manual.html` | `html/manuale-gpl.html` |
 | Source | `html/src.en.html` | `html/src.html` |
-| Example cartridges and screenshots | `html/examples/` | `html/esempi/` |
+| Example programs (editor listings) and screenshots | `html/examples/` | `html/esempi/` |
 
 The PDFs are the pages printed. Everything the HTML edition needs is in
 `html/`:
@@ -36,8 +39,8 @@ google-chrome --headless --no-pdf-header-footer --print-to-pdf=../gpl-manual.pdf
 google-chrome --headless --no-pdf-header-footer --print-to-pdf=../manuale-gpl.pdf manuale-gpl.html
 ```
 
-Every example in the manual was assembled with xga99 3.6.5 and run on the
-emulated console (js99er, through ti99-headless). After changing a program
-in `html/examples/` or `html/esempi/`, assemble and run it again
-(`python3 xga99.py html/examples/NAME.gpl -o NAMEG.bin`) and retake its
-screenshot before rebuilding.
+Every example in the manual was typed into the GPL Editor and run on the
+emulated console (js99er, through ti99-headless, as the tests do). After
+changing a program in `html/examples/` or `html/esempi/`, type it into the
+editor again, RUN it and retake its screenshot (256x192 PNG, same name)
+before rebuilding.

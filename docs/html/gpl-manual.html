@@ -79,9 +79,10 @@ section.chapter{padding-bottom:12px}
 .fmt{font-style:normal;font-weight:700;font-size:15.5px;background:var(--soft);border-left:4px solid var(--acc);padding:8px 12px;margin:0 0 14px;white-space:pre-wrap;font-family:'IBM Plex Mono',monospace}
 .fmt i{font-family:'Source Serif 4',serif;font-weight:400;font-size:1.08em}
 .ex h4{font-size:16px}
+.ex pre+h4,.ex .r+h4,.ex .tv+h4{margin-top:18px}
 pre{overflow-x:auto;margin:0 0 14px}
 .ex pre{font-size:14px;line-height:1.5;margin:0 0 4px}
-.ex .r{font:400 14px/1.45 'IBM Plex Mono',monospace;color:var(--mute);margin:0 0 16px;padding-left:7ch}
+.ex .r{font:400 14px/1.45 'IBM Plex Mono',monospace;color:var(--mute);margin:0 0 16px;padding-left:5ch}
 pre.code{font-size:14px;line-height:1.5;background:#fff;border:1px solid #0002;border-left:4px solid var(--acc);padding:12px 14px}
 .note{border:2px solid var(--ink);padding:12px 16px;margin:18px 0;background:#fff}
 .note b:first-child{font-family:Archivo,sans-serif}
@@ -167,7 +168,7 @@ footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
     <div style="position:relative;left:-9px;top:-9px"><svg class="pix " viewBox="0 -0.5 24 9" width="528" height="198" fill="#f4f2ea" shape-rendering="crispEdges" aria-label="GPL" role="img"><rect x="1" y="0" width="4" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="3" y="4" width="3" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="1" y="7" width="4" height="1"/><rect x="8" y="0" width="5" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="13" y="1" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="8" y="4" width="5" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="17" y="0" width="1" height="1"/><rect x="17" y="1" width="1" height="1"/><rect x="17" y="2" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="17" y="4" width="1" height="1"/><rect x="17" y="5" width="1" height="1"/><rect x="17" y="6" width="1" height="1"/><rect x="17" y="7" width="5" height="1"/></svg></div>
   </div>
   <h1>Reference Guide</h1>
-  <p class="lead">The language the heart of the TI-99/4A is written in, explained like the TI BASIC manual: the memories, every instruction with its examples, nine complete cartridges to try.</p>
+  <p class="lead">The language the heart of the TI-99/4A is written in, explained like the TI BASIC manual: the memories, every instruction with its examples, nine complete programs to type into the GPL Editor.</p>
   <div class="silver" aria-hidden="true">
     <span style="background:var(--c1)"></span><span style="background:var(--c2)"></span><span style="background:var(--c3)"></span><span style="background:var(--c4)"></span><span style="background:var(--c5)"></span><span style="background:var(--c6)"></span><span style="background:var(--c7)"></span><span style="background:var(--c8)"></span><span style="background:var(--c9)"></span><span style="background:var(--c10)"></span><span style="background:var(--c11)"></span><span style="background:var(--c12)"></span><span style="background:var(--c13)"></span><span style="background:var(--c14)"></span><span style="background:var(--c15)"></span>
     <b>TMS9918A</b>
@@ -175,7 +176,7 @@ footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
 </header>
 
 <nav class="bar" aria-label="Sections"><div class="scroll">
-  <a href="#rapida">Quick guide</a><a href="#parte1">I · General information</a><a href="#parte2">II · Reference</a><a href="#basic">From BASIC</a><a href="#parte3">III · Programs and appendices</a><a href="#strumenti">Tools</a>
+  <a href="#rapida">Quick guide</a><a href="#parte1">I · General information</a><a href="#parte2">II · Reference</a><a href="#editorpc">Editor or PC</a><a href="#basic">From BASIC</a><a href="#parte3">III · Programs and appendices</a><a href="#strumenti">Tools</a>
 </div></nav>
 
 <div class="page quick" id="rapida">
@@ -240,17 +241,17 @@ footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
   <h2>Contents</h2>
   <ol>
     <li><a href="#parte1">I. General information</a>
-      <ul><li><a href="#intro">Introduction</a></li><li><a href="#primo">Your first program</a></li><li><a href="#memorie">The TI's memories</a></li><li><a href="#operandi">How to write an operand</a></li><li><a href="#sorgente">How to write a source file</a></li></ul></li>
+      <ul><li><a href="#intro">Introduction</a></li><li><a href="#primo">Your first program</a></li><li><a href="#editorpc">Editor or PC: what changes</a></li><li><a href="#memorie">The TI's memories</a></li><li><a href="#operandi">How to write an operand</a></li><li><a href="#sorgente">How to write a line</a></li></ul></li>
     <li><a href="#parte2">II. Reference section</a>
       <ul><li><a href="#dati">Moving data</a></li><li><a href="#aritmetica">Arithmetic</a></li><li><a href="#logica">Logic and shifts</a></li><li><a href="#confronti">Comparisons and branches</a></li><li><a href="#sottoprogrammi">Subroutines</a></li><li><a href="#schermo">The screen</a></li><li><a href="#fmt">The FMT sublanguage</a></li><li><a href="#tastiera">Keyboard, random numbers and time</a></li><li><a href="#caratteri">Characters and colors</a></li><li><a href="#sprite">Sprites</a></li><li><a href="#suono">Sound</a></li><li><a href="#altre">Other instructions</a></li><li><a href="#basic">From BASIC to GPL</a></li></ul></li>
     <li><a href="#parte3">III. Programs and appendices</a>
-      <ul><li><a href="#programmi">Nine complete programs</a></li><li><a href="#colori">Color codes</a></li><li><a href="#vdp">VDP RAM map</a></li><li><a href="#scratchpad">System variables</a></li><li><a href="#stato">The status byte</a></li><li><a href="#tasti">Key codes</a></li><li><a href="#note">Note frequencies</a></li><li><a href="#strumenti">The tools: assembling and running</a></li><li><a href="#errori">Common mistakes</a></li><li><a href="#glossario">Glossary</a></li></ul></li>
+      <ul><li><a href="#programmi">Nine complete programs</a></li><li><a href="#colori">Color codes</a></li><li><a href="#vdp">VDP RAM map</a></li><li><a href="#scratchpad">System variables</a></li><li><a href="#stato">The status byte</a></li><li><a href="#tasti">Key codes</a></li><li><a href="#note">Note frequencies</a></li><li><a href="#strumenti">The tools</a></li><li><a href="#errori">Common mistakes</a></li><li><a href="#glossario">Glossary</a></li></ul></li>
   </ol>
 </div>
 
 <!-- ============================ PART I ============================ -->
 <div class="part p1" id="parte1"><p>Part I</p><h1>General information</h1>
-  <p class="blurb">What GPL is, how a program is born, where the data lives and how to write a source file.</p></div>
+  <p class="blurb">What GPL is, your first program in the GPL Editor, how it differs from GPL written on a PC, where the data lives and how to write a line.</p></div>
 
 <div class="page p1">
 <section class="chapter" id="intro">
@@ -259,24 +260,24 @@ footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
     <div>
       <p><b>GPL</b> (Graphics Programming Language) is the language Texas Instruments wrote the heart of the TI-99/4A in: the title screen, the menu, the system cartridges and TI BASIC itself. When you type <code>PRINT</code> in BASIC, a GPL program carries it out.</p>
       <p>GPL does not run directly on the TMS9900 processor. An <b>interpreter</b> in the console ROM reads the program, one byte at a time, from special memories called <b>GROMs</b>, and carries out its instructions. That makes GPL slower than assembly, but much more compact and easier to learn.</p>
-      <p>TI never released GPL to the public. Today you write it on a computer with a modern assembler, <b>xga99</b>, and try it on an emulator or on a real TI with a <b>FinalGROM 99</b> cartridge.</p>
+      <p>TI never released GPL to the public. Today you can write it on the TI itself with the <b>GPL Editor</b>, the way you write BASIC: numbered lines, <code>LIST</code>, <code>RUN</code>. This guide uses the editor for every example.</p>
     </div>
     <div>
       <h4>What you need</h4>
       <ul>
-        <li>A text editor, to write the programs.</li>
-        <li>The <b>xga99</b> assembler, which turns the text into a cartridge.</li>
-        <li>An emulator (Classic99, js99er, MAME) or a TI-99/4A with a FinalGROM 99.</li>
+        <li>A TI-99/4A with the 32K memory expansion.</li>
+        <li>A <b>FinalGROM 99</b> cartridge with the GPL Editor's <code>GPLEDG.BIN</code> file on its SD card.</li>
+        <li>Or an emulator, such as js99er, with GRAM turned on.</li>
       </ul>
-      <p>How to install and use these tools is explained at the end, in the appendix <a href="#strumenti">The tools</a>. The rest of the manual is only about GPL.</p>
+      <p>Choose <b>GPL EDITOR</b> from the TI menu: <code>** READY **</code> appears and the cursor waits for a line. How to set everything up, and how to write GPL on a PC, is explained at the end, in the appendix <a href="#strumenti">The tools</a>.</p>
     </div>
   </div>
 
   <h3>GPL and TI BASIC side by side</h3>
   <div class="scroll"><table>
-    <tr><th></th><th>TI BASIC</th><th>GPL</th></tr>
-    <tr><td><b>Written</b></td><td>On the TI, line by line</td><td>In a text file, on a computer</td></tr>
-    <tr><td><b>Started with</b></td><td><code>RUN</code></td><td>The TI menu, like a cartridge</td></tr>
+    <tr><th></th><th>TI BASIC</th><th>GPL with the GPL Editor</th></tr>
+    <tr><td><b>Written</b></td><td>On the TI, numbered lines</td><td>On the TI, numbered lines</td></tr>
+    <tr><td><b>Started with</b></td><td><code>RUN</code></td><td><code>RUN</code>; the program goes back to the editor with <code>RTN</code></td></tr>
     <tr><td><b>Variables</b></td><td>Names like <code>A</code> or <code>NAME$</code></td><td>Memory addresses, with a label</td></tr>
     <tr><td><b>Numbers</b></td><td>Decimal, with fractions</td><td>Integers: bytes (0-255) or words (0-65535)</td></tr>
     <tr><td><b>Screen</b></td><td>Rows and columns from 1</td><td>Rows and columns from 0</td></tr>
@@ -285,43 +286,110 @@ footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
 
   <h3>How to use this guide</h3>
   <p>The guide follows the layout of the TI BASIC <i>User's Reference Guide</i>. Part I explains the basics and leads to your first program. Part II describes the instructions by subject: for each one you find its <b>format</b>, an explanation and, on the right, <b>examples</b> with their result. Part III collects complete programs, tables and codes.</p>
-  <p>In the formats, words in <i>italics</i> stand for your own values and parts in <code>[ ]</code> are optional. Hexadecimal numbers have the <code>&gt;</code> prefix, as in TI's manuals: <code>&gt;20</code> is 32. Every example was run on an emulated TI-99/4A, with the console's original ROM and GROMs.</p>
+  <p>In the formats, words in <i>italics</i> stand for your own values and parts in <code>[ ]</code> are optional. Hexadecimal numbers have the <code>&gt;</code> prefix, as in TI's manuals: <code>&gt;20</code> is 32. The examples are written the way you type them into the editor; dots (<code>...</code>) stand for lines that do not matter to the example. Every program was typed into the GPL Editor and run on an emulated TI-99/4A, with the console's original ROM and GROMs.</p>
 </section>
 
 <section class="chapter" id="primo">
   <h2 class="ch">Your first program</h2>
-  <p>HELLO clears the screen, writes HELLO WORLD! in the middle and stops. Type it into a file called <code>hello.gpl</code>.</p>
+  <p>HELLO clears the screen, writes HELLO WORLD! in the middle and waits for a key. In the GPL Editor, type these lines, pressing ENTER after each one. The space after the number matters: a line that does not start with a label has a space before the instruction.</p>
   <div class="firstrun">
-    <pre class="code">* HELLO - your first GPL program
-       grom &gt;6000              ; the code goes in the cartridge GROM
-       data &gt;aa01,0,0,menu     ; header: &gt;AA = valid cartridge
-       data 0,0,0,0
-menu   data 0,start            ; menu entry: next entry, start
-       stri &#x27;HELLO GPL&#x27;        ; name shown in the menu
-start  all 32                  ; fills the screen with spaces
-       fmt
-       row 11
-       col 10
-       htext &#x27;HELLO WORLD!&#x27;
-       fend
-done   b done                  ; stays here forever
-       end</pre>
-    <figure><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAC8klEQVR42u3aQQrCMBBA0ZzN+9+k666V7lyENjMxmsa3eCAWYjrCJ0rLY9ufAP+oGAIggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIICKBBAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCAggIYACCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCODqX2App+8dr2uu1mi93rL+yP23fHZ0/9EZIIBMHMDMGpGA9MQis//I9cz99d4TAogACiACyPgARn4iCqAAIoBOgAsFsOc/QAEUQIMQwJ8H8D1e2RPgp064AiiACODXAlg70WXvb9QJEAFk4cdgstdneAymJWg9j9GIogACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaAiCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggIoEEAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAALcxwsCtkDgBpqgJQAAAABJRU5ErkJggg==" alt="The TI screen showing HELLO WORLD!" width="320" height="240"></figure><figcaption>The result: choose <b>2 FOR HELLO GPL</b> from the menu.</figcaption></figure>
+    <pre class="code">100 * HELLO - YOUR FIRST PROGRAM
+110 START ALL 32
+120  FMT
+130  ROW 11
+140  COL 10
+150  HTEXT &#x27;HELLO WORLD!&#x27;
+160  FEND
+170 WAIT SCAN
+180  BR WAIT
+190  RTN</pre>
+    <figure><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAC40lEQVR42u3ZQQqFIBRAUdfW/nfSuHHNI5V8FlpncPhEUfKCyw/Tsm47wB8lQwAEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABATQIQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQE0BAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQwA+/xJSqx2el62v3vzpfuv8b6y89++76W+eAADJoAKOBizy/9/qjx7U15K4XQAFEAAUQAWSsAD79ifhGAM+/rZ/ILeESQAHEP8BpAxgNlwAKIAI4dQBzz+4VQASQj+4CP3m+JYKRXezeu8jCKIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIICAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggIICGAAgggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAICaBCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggIIAAAggggAACCCCAAAIIIIAAAggggADzOAB3OX66JdlfVAAAAABJRU5ErkJggg==" alt="The TI screen showing HELLO WORLD!" width="320" height="240"></figure><figcaption>After <b>RUN</b>. Press a key and the editor writes <code>** DONE **</code>.</figcaption></figure>
   </div>
-  <p>Assemble the file with xga99: out comes <code>HELLOG.bin</code>, the contents of a cartridge GROM (the exact commands are in the appendix <a href="#strumenti">The tools</a>). Load it into the emulator as a cartridge, or copy it to the FinalGROM 99's card. Turn on the TI, press a key and choose <b>2 FOR HELLO GPL</b>. To go back to the menu, press FCTN = (QUIT).</p>
+  <p>Type <code>LIST</code> to see the program again, then <code>RUN</code>. The editor assembles the lines, puts them into GRAM and runs them: HELLO WORLD! appears. Press a key: the program ends with <code>RTN</code>, the editor writes <code>** DONE **</code> and waits for a new command.</p>
+  <p>To change a line, type <code>EDIT</code> and its number (or the number and FCTN-X): the line comes back to the input line, you change it and press ENTER. A line with a mistake is refused at once with a message, as BASIC does.</p>
 
   <h3>Line by line</h3>
-  <p>Lines starting with <code>*</code> are comments; a comment after an instruction starts with <code>;</code>. The other lines do this:</p>
   <div class="scroll"><table>
-    <tr><th style="width:11em">Line</th><th>What it does</th></tr>
-    <tr><td><code>grom &gt;6000</code></td><td>The code goes in GROM 3, the cartridge one, which starts at <code>&gt;6000</code>.</td></tr>
-    <tr><td>the two <code>data</code></td><td>The <b>header</b>: the first byte, <code>&gt;AA</code>, tells the TI there is a cartridge here; <code>menu</code> says where the list of programs starts.</td></tr>
-    <tr><td><code>menu</code> and <code>stri</code></td><td>The menu entry: the next entry (0 = none), the start address <code>start</code>, the name. <code>stri</code> adds the name's length by itself.</td></tr>
-    <tr><td><code>all 32</code></td><td>Fills the screen with character 32, the space: GPL's <code>CALL CLEAR</code>.</td></tr>
-    <tr><td><code>fmt</code> ... <code>fend</code></td><td>Writes on the screen: <code>row</code> and <code>col</code> choose row and column, <code>htext</code> writes across.</td></tr>
-    <tr><td><code>done b done</code></td><td>Branches to itself: the program stays put. GPL has no <code>END</code> that stops it: without this line the interpreter would go on into the bytes that follow.</td></tr>
-    <tr><td><code>end</code></td><td>Ends the source. It is for the assembler, not for the TI.</td></tr>
+    <tr><th style="width:12em">Line</th><th>What it does</th></tr>
+    <tr><td><code>100 * HELLO ...</code></td><td>A comment: a line starting with <code>*</code> does nothing.</td></tr>
+    <tr><td><code>110 START ALL 32</code></td><td><code>START</code> is a label, a name for this place in the program. <code>ALL 32</code> fills the screen with character 32, the space: GPL's <code>CALL CLEAR</code>.</td></tr>
+    <tr><td><code>120</code>-<code>160</code></td><td>The <code>FMT</code> ... <code>FEND</code> block writes on the screen: <code>ROW</code> and <code>COL</code> choose row and column (from 0), <code>HTEXT</code> writes across.</td></tr>
+    <tr><td><code>170 WAIT SCAN</code></td><td><code>SCAN</code> reads the keyboard and sets the COND bit if there is a new key.</td></tr>
+    <tr><td><code>180  BR WAIT</code></td><td>If COND is clear (no key), back to <code>WAIT</code>. Lines 170 and 180 together wait for a key.</td></tr>
+    <tr><td><code>190  RTN</code></td><td>Returns to whoever called the program: the editor. Without <code>RTN</code> the interpreter would go on into the bytes that follow.</td></tr>
   </table></div>
+</section>
+
+<section class="chapter" id="editorpc">
+  <h2 class="ch">Editor or PC: what changes</h2>
+  <p>GPL can be written in two ways: on the TI with the GPL Editor, as in this guide, or on a PC with the <b>xga99</b> assembler, to make a cartridge. The language is the same and the instructions give the same bytes; what changes is what surrounds the program. Here is HELLO both ways.</p>
+  <div class="cols">
+    <div><h4>In the GPL Editor</h4><pre class="code">100 * HELLO - YOUR FIRST PROGRAM
+110 START ALL 32
+120  FMT
+130  ROW 11
+140  COL 10
+150  HTEXT &#x27;HELLO WORLD!&#x27;
+160  FEND
+170 WAIT SCAN
+180  BR WAIT
+190  RTN</pre></div>
+    <div><h4>On a PC, for xga99</h4>
+<pre class="code">* HELLO - YOUR FIRST PROGRAM
+       GROM &gt;6000
+       DATA &gt;AA01,0,0,MENU,0,0,0,0
+MENU   DATA 0,START
+       STRI 'HELLO GPL'
+START  ALL 32
+       FMT
+       ROW 11
+       COL 10
+       HTEXT 'HELLO WORLD!'
+       FEND
+WAIT   SCAN
+       BR WAIT
+       EXIT
+       END</pre></div>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>In the GPL Editor</th><th>On a PC with xga99</th></tr>
+    <tr><td>Every line has a number: <code>110 START ALL 32</code></td><td>No numbers; labels start in the first column</td></tr>
+    <tr><td>No <code>GROM</code> and no header: RUN puts the program into GRAM at <code>&gt;E000</code> and starts it from the first line</td><td><code>GROM &gt;6000</code> and a header with the menu entry (see below)</td></tr>
+    <tr><td>It ends with <code>RTN</code>: back to the editor</td><td>It ends with <code>EXIT</code> (back to the title screen) or an endless loop</td></tr>
+    <tr><td>Before RUN the editor sets up the screen: BASIC's characters with lower case, black on transparent</td><td>The cartridge finds only characters 32 to 95, black on a cyan background</td></tr>
+    <tr><td>Expressions with <code>+</code> and <code>-</code></td><td>Also <code>*</code> and <code>/</code>, and binary numbers</td></tr>
+    <tr><td>A comment only after the operands, or on a line starting with <code>*</code></td><td>Comments after <code>;</code> even after instructions with no operands</td></tr>
+    <tr><td>Directives <code>EQU</code>, <code>BYTE</code>, <code>DATA</code>, <code>TEXT</code>, <code>STRI</code>, <code>BSS</code></td><td>Also <code>GROM</code>, <code>AORG</code>, <code>COPY</code></td></tr>
+  </table></div>
+
+  <h3>The cartridge header</h3>
+  <div class="cols">
+    <div>
+      <p>For the TI to show a program in its menu, the GROM must start with a 16-byte header. The first byte is the <code>&gt;AA</code> signature, the second a version number of your choice; at <code>&gt;6006</code> is the address of the first menu entry. The other bytes stay zero.</p>
+      <p>Each entry holds the address of the next entry (0 if it is the last), the start address and the name, which <code>STRI</code> precedes with its length. The TI lists the entries in the reverse order of the chain. None of this is needed in the editor.</p>
+    </div>
+    <aside class="ex">
+      <h4>Example:</h4>
+<pre>       GROM &gt;6000
+       DATA &gt;AA01,0,0,ENTRY1,0,0,0,0
+ENTRY1 DATA ENTRY2,GAME1
+       STRI 'FIRST GAME'
+ENTRY2 DATA 0,GAME2
+       STRI 'SECOND GAME'</pre>
+      <p class="r">--in the menu: 2 FOR SECOND GAME<br>--             3 FOR FIRST GAME</p>
+    </aside>
+  </div>
+
+  <h3>From an editor listing to a cartridge</h3>
+  <p>A program that works in the editor can become a real cartridge, which needs neither the editor nor GRAM. The tool is <code>mkcart.py</code>, in the GPL Editor's repository.</p>
+  <ol>
+    <li>On the TI, save the listing as text: <code>SAVE DSK1.HELLO,TEXT</code>.</li>
+    <li>On the PC, take the file out of the disk image: <code>xdm99.py disk.dsk -e HELLO</code>. A listing typed straight on the PC, with line numbers, works as well.</li>
+    <li>Make the cartridge: <code>python3 tools/mkcart.py HELLO "HELLO GPL" -o HELLOG.BIN</code>.</li>
+    <li>Copy <code>HELLOG.BIN</code> to the FinalGROM 99's card or load it into the emulator: the menu shows <b>2 FOR HELLO GPL</b>.</li>
+  </ol>
+  <p>mkcart adds by itself what the right-hand column of the table lists: the GROM, the header, the screen set up as in the editor. Your final <code>RTN</code> goes back to the title screen. The program now sits at <code>&gt;6000</code> instead of <code>&gt;E000</code>: labels move with it, but an address written as a number into the editor's GRAM (<code>B &gt;E000</code>) does not; mkcart lists those lines, to be changed into labels.</p>
+  <p>If you want to work on the source with xga99 instead, <code>python3 tools/listing.py unnumber HELLO &gt; hello.gpl</code> removes the line numbers and adds the <code>EQU</code> lines of the system names. The opposite command, <code>number</code>, puts the numbers back to bring a source into the editor. How to install and use xga99 is in the appendix <a href="#strumenti">The tools</a>.</p>
 </section>
 
 <section class="chapter" id="memorie">
@@ -335,11 +403,11 @@ done   b done                  ; stays here forever
   </table></div>
   <div class="cols">
     <div>
-      <p><b class="sans">GROM.</b> There are eight, each with 8 KB of addresses. GROM 0 (<code>&gt;0000</code>) holds the title screen and the system routines, GROMs 1 and 2 hold TI BASIC, GROMs 3 to 7 (<code>&gt;6000</code>-<code>&gt;FFFF</code>) are for cartridges: your program goes here. A GROM can only be read; GRAM, like the FinalGROM 99's, behaves the same but can also be written.</p>
+      <p><b class="sans">GROM.</b> There are eight, each with 8 KB of addresses. GROM 0 (<code>&gt;0000</code>) holds the title screen and the system routines, GROMs 1 and 2 hold TI BASIC, GROMs 3 to 7 (<code>&gt;6000</code>-<code>&gt;FFFF</code>) are for cartridges. The GPL Editor lives in GRAM, and RUN puts your program at <code>&gt;E000</code>. A GROM can only be read; GRAM, like the FinalGROM 99's, behaves the same but can also be written.</p>
       <p><b class="sans">VDP RAM.</b> The memory of the TMS9918A video chip. Everything on the screen lives here: write a byte in the right place and a character appears. The full map is in the <a href="#vdp">appendix</a>.</p>
     </div>
     <div>
-      <p><b class="sans">CPU RAM.</b> Just 256 bytes, called the <b>scratchpad</b>, and the interpreter uses many of them. For your variables use addresses <code>&gt;8300</code> to <code>&gt;8349</code>, which the system leaves alone. From <code>&gt;834A</code> (FAC) to <code>&gt;836F</code> the console's routines work: character sets, disk access, floating point. From <code>&gt;8370</code> up there are useful system variables, such as the key pressed or the random number (<a href="#scratchpad">appendix</a>).</p>
+      <p><b class="sans">CPU RAM.</b> Just 256 bytes, called the <b>scratchpad</b>, and the interpreter uses many of them. For your variables use addresses <code>&gt;8300</code> to <code>&gt;8349</code>, which the system leaves alone; the editor takes its own data back after RUN. From <code>&gt;834A</code> (FAC) to <code>&gt;836F</code> the console's routines work: character sets, disk access, floating point. From <code>&gt;8370</code> up there are useful system variables, such as the key pressed or the random number (<a href="#scratchpad">appendix</a>).</p>
       <p><b class="sans">Bytes and words.</b> Each address holds a byte (0-255). Two neighbouring bytes make a <b>word</b> (0-65535), the first byte being the high part. Instructions without a <code>D</code> work on a byte, those with the <code>D</code> on a word: <code>DST 5,@&gt;8300</code> writes <code>&gt;00</code> to <code>&gt;8300</code> and <code>&gt;05</code> to <code>&gt;8301</code>.</p>
     </div>
   </div>
@@ -363,20 +431,21 @@ done   b done                  ; stays here forever
 </section>
 
 <section class="chapter" id="sorgente">
-  <h2 class="ch">How to write a source file</h2>
-  <p>Each line has up to four fields, separated by spaces: <b>label</b>, <b>instruction</b>, <b>operands</b>, <b>comment</b>.</p>
-  <pre class="code">loop   inc @n             ; N = N + 1</pre>
+  <h2 class="ch">How to write a line</h2>
+  <p>A GPL Editor line has a number and up to four fields, separated by spaces: <b>label</b>, <b>instruction</b>, <b>operands</b>, <b>comment</b>.</p>
+  <pre class="code">140 LOOP INC @N              ; N = N + 1</pre>
   <div class="cols">
     <div>
-      <p>The <b>label</b> (<code>loop</code>) is a name of your choice, written from the first column: it stands for the line's address and is used as a branch target. Lines without a label start with a space. Instructions can be written in upper or lower case. Operands are separated by commas; the comment starts with <code>;</code>.</p>
-      <p>You can write expressions with <code>+ - * /</code> and parentheses: <code>V@32*11+15</code> is row 11, column 15 of the screen. The assembler works left to right with no precedence, so <code>2+3*4</code> is 20: use parentheses.</p>
+      <p>The <b>number</b> goes from 1 to 32767 and sets the order of the lines, as in BASIC. A number on its own deletes the line.</p>
+      <p>The <b>label</b> (<code>LOOP</code>) is a name of your choice standing for the line's address: it is used as a branch target. The first 6 characters count: letters, digits and <code>_</code>, starting with a letter. A line without a label has a space after the number. A label cannot have the name of an instruction (<code>BACK</code>, <code>ALL</code>, <code>EXIT</code>...), unless you give it a colon: <code>WHERE: RTN</code>.</p>
+      <p>The <b>comment</b> goes after the operands, after a space; here we start it with <code>;</code>. An instruction without operands (<code>SCAN</code>, <code>RTN</code>, <code>FMT</code>) cannot have a comment on the same line. A line starting with <code>*</code> is all comment. Letters become upper case when you press ENTER, except those between quotes.</p>
+      <p>Operands can hold expressions with <code>+</code> and <code>-</code>: <code>V@&gt;0160+15</code> is row 11, column 15 of the screen. The editor does not know <code>*</code> and <code>/</code>: write the value already worked out.</p>
     </div>
     <div>
       <table>
         <tr><th>Written</th><th>Value</th><th>Notes</th></tr>
         <tr><td><code>65</code></td><td>65</td><td>Decimal</td></tr>
         <tr><td><code>&gt;41</code></td><td>65</td><td>Hexadecimal</td></tr>
-        <tr><td><code>:01000001</code></td><td>65</td><td>Binary</td></tr>
         <tr><td><code>'A'</code></td><td>65</td><td>Character code</td></tr>
         <tr><td><code>-1</code></td><td><code>&gt;FF</code></td><td>In a word <code>&gt;FFFF</code></td></tr>
       </table>
@@ -386,35 +455,14 @@ done   b done                  ; stays here forever
   <p>Directives are not TI instructions: they are orders to the assembler.</p>
   <div class="scroll"><table>
     <tr><th>Directive</th><th>Example</th><th>Effect</th></tr>
-    <tr><td><b>GROM</b></td><td><code>GROM &gt;6000</code></td><td>The GROM the following code goes in</td></tr>
-    <tr><td><b>AORG</b></td><td><code>AORG &gt;0100</code></td><td>Moves the code to an address inside the GROM</td></tr>
-    <tr><td><b>EQU</b></td><td><code>score EQU &gt;8304</code></td><td>Gives a number a name: from now on <code>@score</code> means <code>@&gt;8304</code></td></tr>
+    <tr><td><b>EQU</b></td><td><code>100 SCORE EQU &gt;8304</code></td><td>Gives a number a name: from now on <code>@SCORE</code> means <code>@&gt;8304</code></td></tr>
     <tr><td><b>BYTE</b></td><td><code>BYTE 1,2,&gt;FF</code></td><td>Inserts bytes</td></tr>
-    <tr><td><b>DATA</b></td><td><code>DATA &gt;1234,start</code></td><td>Inserts words</td></tr>
+    <tr><td><b>DATA</b></td><td><code>DATA &gt;1234,START</code></td><td>Inserts words</td></tr>
     <tr><td><b>TEXT</b></td><td><code>TEXT 'HELLO'</code></td><td>Inserts character codes</td></tr>
     <tr><td><b>STRI</b></td><td><code>STRI 'HELLO'</code></td><td>Like <code>TEXT</code>, preceded by the length</td></tr>
     <tr><td><b>BSS</b></td><td><code>BSS 10</code></td><td>Leaves 10 zero bytes</td></tr>
-    <tr><td><b>COPY</b></td><td><code>COPY 'other.gpl'</code></td><td>Includes another source file</td></tr>
-    <tr><td><b>END</b></td><td><code>END</code></td><td>End of the source</td></tr>
   </table></div>
-
-  <h3>The cartridge header</h3>
-  <div class="cols">
-    <div>
-      <p>For the TI to show the program in its menu, the GROM must start with a 16-byte header. The first byte is the <code>&gt;AA</code> signature, the second a version number of your choice; at <code>&gt;6006</code> is the address of the first menu entry. The other bytes stay zero.</p>
-      <p>Each entry holds the address of the next entry (0 if it is the last), the start address and the name. The TI lists the entries in the reverse order of the chain.</p>
-    </div>
-    <aside class="ex">
-      <h4>Example:</h4>
-<pre>       grom &gt;6000
-       data &gt;aa01,0,0,entry1,0,0,0,0
-entry1 data entry2,game1
-       stri 'FIRST GAME'
-entry2 data 0,game2
-       stri 'SECOND GAME'</pre>
-      <p class="r">--in the menu: 2 FOR SECOND GAME<br>--             3 FOR FIRST GAME</p>
-    </aside>
-  </div>
+  <p><code>EQU</code> is how you name your variables: put the <code>EQU</code> lines at the start of the program and then use the names. The system bytes already have names (<code>@KEY</code>, <code>@TIMER</code>...): the list is in the appendix <a href="#scratchpad">System variables</a>.</p>
 </section>
 </div>
 
@@ -433,10 +481,10 @@ DST <i>source</i>,<i>destination</i></p>
       <p><code>ST</code> copies a byte, <code>DST</code> a word. It is the most used GPL instruction: BASIC's <code>LET</code>.</p>
       <p>Whatever was in the destination is replaced; the source stays as it is.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       st 0,@&gt;8300</pre><p class="r">--N = 0</p>
-<pre>       st 'A',v@0</pre><p class="r">--an A at the top left</p>
-<pre>       dst 368,@&gt;8302</pre><p class="r">--&gt;8302 = &gt;01, &gt;8303 = &gt;70</p>
-<pre>       dst '00',v@30</pre><p class="r">--writes 00 at the top right</p>
+<pre>100  ST 0,@&gt;8300</pre><p class="r">--N = 0</p>
+<pre>100  ST 'A',V@0</pre><p class="r">--an A at the top left</p>
+<pre>100  DST 368,@&gt;8302</pre><p class="r">--&gt;8302 = &gt;01, &gt;8303 = &gt;70</p>
+<pre>100  DST &gt;3030,V@30</pre><p class="r">--writes 00 at the top right<br>  (&gt;30 is the code of '0')</p>
     </aside></div></div>
 
   <div class="entry" id="i-clr"><h3>CLR <small>DCLR</small></h3><p class="what">(Clear)</p>
@@ -444,8 +492,8 @@ DST <i>source</i>,<i>destination</i></p>
       <p class="fmt">CLR <i>destination</i></p>
       <p>Sets a byte (<code>CLR</code>) or a word (<code>DCLR</code>) to zero. <code>CLR @n</code> does the same as <code>ST 0,@n</code> but takes less room.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       clr @&gt;8379</pre><p class="r">--clears the TIMER counter</p>
-<pre>       dclr @pos</pre><p class="r">--POS = 0 (two bytes)</p>
+<pre>100  CLR @&gt;8379</pre><p class="r">--clears the TIMER counter</p>
+<pre>100  DCLR @POS</pre><p class="r">--POS = 0 (two bytes)</p>
     </aside></div></div>
 
   <div class="entry" id="i-ex"><h3>EX <small>DEX</small></h3><p class="what">(Exchange)</p>
@@ -453,9 +501,9 @@ DST <i>source</i>,<i>destination</i></p>
       <p class="fmt">EX <i>source</i>,<i>destination</i></p>
       <p>Swaps the contents of the two operands, with no need for a spare variable.</p>
     </div><aside class="ex"><h4>Example:</h4>
-<pre>       st 1,@&gt;8301
-       st 2,@&gt;8302
-       ex @&gt;8301,@&gt;8302</pre><p class="r">--now &gt;8301 is 2 and &gt;8302 is 1</p>
+<pre>100  ST 1,@&gt;8301
+110  ST 2,@&gt;8302
+120  EX @&gt;8301,@&gt;8302</pre><p class="r">--now &gt;8301 is 2 and &gt;8302 is 1</p>
     </aside></div></div>
 
   <div class="entry" id="i-move"><h3>MOVE</h3><p class="what">(copy a block of bytes)</p>
@@ -465,11 +513,11 @@ DST <i>source</i>,<i>destination</i></p>
       <p>It is the only instruction that reads from GROM (<code>G@</code>) and writes to the video chip's registers (<code>#</code>).</p>
       <p>The bytes are copied one at a time, from first to last. You can use this to fill an area: write the first byte, then copy the area onto itself shifted by one.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       move 8,g@heart,v@&gt;0c00</pre><p class="r">--defines the pattern of character 128</p>
-<pre>       move 5,g@text,v@32*5</pre><p class="r">--copies 5 letters to row 5</p>
-<pre>       move 1,g@color,#7</pre><p class="r">--writes VDP register 7</p>
-<pre>       st &gt;f0,v@&gt;0380
-       move 31,v@&gt;0380,v@&gt;0381</pre><p class="r">--32 equal bytes: every character<br>  white on transparent</p>
+<pre>100  MOVE 8,G@HEART,V@&gt;0C00</pre><p class="r">--defines the pattern of character 128</p>
+<pre>100  MOVE 5,G@TEXT,V@160</pre><p class="r">--copies 5 letters to row 5</p>
+<pre>100  MOVE 1,G@COLOR,#7</pre><p class="r">--writes VDP register 7</p>
+<pre>100  ST &gt;F0,V@&gt;0380
+110  MOVE 31,V@&gt;0380,V@&gt;0381</pre><p class="r">--32 equal bytes: every character<br>  white on transparent</p>
     </aside></div></div>
 </section>
 
@@ -483,10 +531,10 @@ DST <i>source</i>,<i>destination</i></p>
 SUB <i>source</i>,<i>destination</i></p>
       <p><code>ADD</code> adds the source to the destination, <code>SUB</code> takes it away. <code>DADD</code> and <code>DSUB</code> work on words.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       st 10,@&gt;8300
-       sub 3,@&gt;8300</pre><p class="r">--&gt;8300 is 7</p>
-<pre>       dadd 32,@pos</pre><p class="r">--one row down on the screen</p>
-<pre>       add '0',v@&gt;016f</pre><p class="r">--the digit 0-9 becomes its character</p>
+<pre>100  ST 10,@&gt;8300
+110  SUB 3,@&gt;8300</pre><p class="r">--&gt;8300 is 7</p>
+<pre>100  DADD 32,@POS</pre><p class="r">--one row down on the screen</p>
+<pre>100  ADD '0',V@&gt;016F</pre><p class="r">--the digit 0-9 becomes its character</p>
     </aside></div></div>
 
   <div class="entry" id="i-inc"><h3>INC <small>INCT DEC DECT</small></h3><p class="what">(plus or minus one or two)</p>
@@ -497,8 +545,8 @@ DEC <i>destination</i>      <span class="mono" style="font-weight:400">-1</span>
 DECT <i>destination</i>     <span class="mono" style="font-weight:400">-2</span></p>
       <p>Like <code>N=N+1</code> in BASIC. With the <code>D</code> (<code>DINC</code>, <code>DDEC</code>...) they work on a word. <code>INCT</code> is handy for stepping through a table of words.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       inc @n</pre><p class="r">--N = N + 1</p>
-<pre>       ddec @pos</pre><p class="r">--one column to the left</p>
+<pre>100  INC @N</pre><p class="r">--N = N + 1</p>
+<pre>100  DDEC @POS</pre><p class="r">--one column to the left</p>
     </aside></div></div>
 
   <div class="entry" id="i-mul"><h3>MUL <small>DIV</small></h3><p class="what">(multiply and divide)</p>
@@ -509,10 +557,10 @@ DIV <i>source</i>,<i>destination</i></p>
       <p><code>DIV</code> wants a dividend twice as big, already in the destination, and leaves quotient and remainder one after the other.</p>
       <p><code>DMUL</code> and <code>DDIV</code> do the same on words: product and dividend take four bytes, quotient and remainder a word each.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       st 20,@&gt;8320
-       mul 13,@&gt;8320</pre><p class="r">--&gt;8320-8321 = 260 (&gt;0104)</p>
-<pre>       dst 100,@&gt;8324
-       div 7,@&gt;8324</pre><p class="r">--&gt;8324 = 14 (quotient)<br>--&gt;8325 = 2 (remainder)</p>
+<pre>100  ST 20,@&gt;8320
+110  MUL 13,@&gt;8320</pre><p class="r">--&gt;8320-8321 = 260 (&gt;0104)</p>
+<pre>100  DST 100,@&gt;8324
+110  DIV 7,@&gt;8324</pre><p class="r">--&gt;8324 = 14 (quotient)<br>--&gt;8325 = 2 (remainder)</p>
     </aside></div></div>
 
   <div class="entry" id="i-abs"><h3>NEG <small>ABS</small></h3><p class="what">(the sign)</p>
@@ -522,9 +570,9 @@ ABS <i>destination</i></p>
       <p><code>NEG</code> changes the sign, <code>ABS</code> gives the absolute value.</p>
       <p>GPL does not know whether a number is "signed": a byte <code>&gt;FB</code> is 251 or -5 depending on how you use it. The comparisons make the difference: <code>CH</code> reads numbers as unsigned, <code>CGT</code> as signed.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       st 5,@n
-       neg @n</pre><p class="r">--N = -5 (&gt;FB)</p>
-<pre>       abs @n</pre><p class="r">--N = 5</p>
+<pre>100  ST 5,@N
+110  NEG @N</pre><p class="r">--N = -5 (&gt;FB)</p>
+<pre>100  ABS @N</pre><p class="r">--N = 5</p>
     </aside></div></div>
 </section>
 
@@ -540,11 +588,11 @@ XOR <i>source</i>,<i>destination</i>
 INV <i>destination</i></p>
       <p><code>AND</code> keeps only the bits set in both, <code>OR</code> sets the bits that are set in the source, <code>XOR</code> flips them. <code>INV</code> flips every bit of the destination.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       st &gt;3c,@n
-       and &gt;0f,@n</pre><p class="r">--N = &gt;0C: the low digit is left</p>
-<pre>       or &gt;f0,v@&gt;0390</pre><p class="r">--white foreground for characters<br>  128-135</p>
-<pre>       st &gt;0f,@n
-       inv @n</pre><p class="r">--N = &gt;F0</p>
+<pre>100  ST &gt;3C,@N
+110  AND &gt;0F,@N</pre><p class="r">--N = &gt;0C: the low digit is left</p>
+<pre>100  OR &gt;F0,V@&gt;0390</pre><p class="r">--white foreground for characters<br>  128-135</p>
+<pre>100  ST &gt;0F,@N
+110  INV @N</pre><p class="r">--N = &gt;F0</p>
     </aside></div></div>
 
   <div class="entry" id="i-sll"><h3>SLL <small>SRL SRA SRC</small></h3><p class="what">(shifting bits)</p>
@@ -556,12 +604,12 @@ SRC <i>count</i>,<i>destination</i></p>
       <p><code>SLL</code> shifts the bits left, <code>SRL</code> right; in both cases zeros come in. <code>SRA</code> shifts right keeping the sign, <code>SRC</code> rotates: the bits leaving on the right come back on the left.</p>
       <p>Shifting left by 1 multiplies by 2, by 5 multiplies by 32. It is the quick way from a screen row to its address.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       st 3,@n
-       sll 2,@n</pre><p class="r">--N = 12</p>
-<pre>       clr @pos
-       st @row,@pos+1
-       dsll 5,@pos
-       add @column,@pos+1</pre><p class="r">--POS = row * 32 + column</p>
+<pre>100  ST 3,@N
+110  SLL 2,@N</pre><p class="r">--N = 12</p>
+<pre>100  CLR @POS
+110  ST @ROW,@POS+1
+120  DSLL 5,@POS
+130  ADD @COLUMN,@POS+1</pre><p class="r">--POS = row * 32 + column</p>
     </aside></div></div>
 </section>
 
@@ -598,18 +646,21 @@ BR <i>label</i></p>
       <p><code>BS</code> and <code>BR</code> only reach labels in the same GROM (8 KB); <code>B</code> goes anywhere.</p>
       <div class="note"><b>Watch out.</b> Many instructions clear COND, for example <code>ADD</code>, <code>INC</code> and <code>RTN</code>; others, like <code>ST</code> and <code>MOVE</code>, leave it alone. The safe rule: the conditional branch goes <b>right after</b> the comparison.</div>
     </div><aside class="ex"><h4>IF N=5 THEN ... ELSE ...</h4>
-<pre>       ceq 5,@n
-       br other
-       ...            ; THEN part
-       b after
-other  ...            ; ELSE part
-after  ...</pre>
+<pre>100  CEQ 5,@N
+110  BR OTHER
+    ...   (THEN part)
+120  B AFTER
+130 OTHER
+    ...   (ELSE part)
+140 AFTER
+    ...</pre>
       <h4>FOR N=0 TO 9 ... NEXT N</h4>
-<pre>       clr @n
-loop   ...            ; body
-       inc @n
-       ceq 10,@n
-       br loop</pre><p class="r">--repeats with N from 0 to 9</p>
+<pre>100  CLR @N
+110 LOOP
+    ...   (body)
+120  INC @N
+130  CEQ 10,@N
+140  BR LOOP</pre><p class="r">--repeats with N from 0 to 9</p>
     </aside></div></div>
 
   <div class="entry" id="i-case"><h3>CASE <small>DCASE</small></h3><p class="what">(multiple choice)</p>
@@ -618,10 +669,10 @@ loop   ...            ; body
       <p>BASIC's <code>ON N GOTO</code>, but counting from zero. After <code>CASE</code> comes a list of <code>BR</code>s: if the destination is 0 the first runs, if it is 1 the second, and so on. <code>CASE</code> clears COND, so these <code>BR</code>s always branch.</p>
       <p>There is no check: if the destination goes past the entries, the program runs into the bytes that follow.</p>
     </div><aside class="ex"><h4>Example:</h4>
-<pre>       case @choice
-       br zero
-       br one
-       br two</pre><p class="r">--CHOICE = 2: branches to TWO</p>
+<pre>100  CASE @CHOICE
+110  BR ZERO
+120  BR ONE
+130  BR TWO</pre><p class="r">--CHOICE = 2: branches to TWO</p>
     </aside></div></div>
 </section>
 
@@ -636,17 +687,17 @@ RTNC</p>
       <p><code>RTNC</code> returns leaving COND as it is: use it when the subroutine must answer yes or no. The last instruction before <code>RTNC</code> is a comparison, and the caller uses <code>BS</code> or <code>BR</code> straight away.</p>
       <p>Return addresses are kept on a small stack in the scratchpad: a subroutine may call another, but avoid long chains and never leave a subroutine with <code>B</code>.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       call pause
-       ...
-pause  clr @&gt;8379
-wait   ch 29,@&gt;8379
-       br wait
-       rtn</pre><p class="r">--waits half a second</p>
-<pre>       call wall
-       bs stop
-       ...
-wall   ceq '#',v@0(@pos)
-       rtnc</pre><p class="r">--branches to STOP if there is a #</p>
+<pre>100  CALL PAUSE
+    ...
+110 PAUSE CLR @&gt;8379
+120 WAIT CH 29,@&gt;8379
+130  BR WAIT
+140  RTN</pre><p class="r">--waits half a second</p>
+<pre>100  CALL WALL
+110  BS STOP
+    ...
+120 WALL CEQ '#',V@0(@POS)
+130  RTNC</pre><p class="r">--branches to STOP if there is a #</p>
     </aside></div></div>
 </section>
 
@@ -656,7 +707,7 @@ wall   ceq '#',v@0(@pos)
     <p>The screen has 24 rows and 32 columns, numbered from 0. Each square is a byte of VDP RAM, starting at <code>&gt;0000</code>:</p>
     <p class="formula">address = row × 32 + column</p>
     <p>To write a character, just put its code in the right byte. The red square in the grid is row 11, column 15: 11 × 32 + 15 = 367, that is <code>V@&gt;016F</code>.</p>
-    <div class="note"><b>Two differences from BASIC.</b> TI BASIC adds 96 to every character before writing it: in GPL the ASCII code is written as it is. And when a cartridge starts, only characters 32 to 95 are defined: space, digits, punctuation and capitals. Lower case letters have to be drawn by you.</div>
+    <div class="note"><b>A difference from BASIC.</b> TI BASIC adds 96 to every character before writing it: in GPL the ASCII code is written as it is. Before RUN the editor loads BASIC's characters, 32 to 127, lower case included, black on a transparent background; characters from 128 up are free for your own drawings.</div>
   </div><figure><svg class="grid" viewBox="0 0 606 454" role="img" aria-label="Griglia dello schermo, 32 colonne per 24 righe"><rect x="26" y="18" width="576" height="432" class="g-bg"/><rect x="26" y="216" width="576" height="18" class="g-row"/><rect x="296" y="18" width="18" height="432" class="g-col"/><rect x="296" y="216" width="18" height="18" class="g-hit"/><line x1="26" y1="18" x2="26" y2="450"/><line x1="44" y1="18" x2="44" y2="450"/><line x1="62" y1="18" x2="62" y2="450"/><line x1="80" y1="18" x2="80" y2="450"/><line x1="98" y1="18" x2="98" y2="450"/><line x1="116" y1="18" x2="116" y2="450"/><line x1="134" y1="18" x2="134" y2="450"/><line x1="152" y1="18" x2="152" y2="450"/><line x1="170" y1="18" x2="170" y2="450"/><line x1="188" y1="18" x2="188" y2="450"/><line x1="206" y1="18" x2="206" y2="450"/><line x1="224" y1="18" x2="224" y2="450"/><line x1="242" y1="18" x2="242" y2="450"/><line x1="260" y1="18" x2="260" y2="450"/><line x1="278" y1="18" x2="278" y2="450"/><line x1="296" y1="18" x2="296" y2="450"/><line x1="314" y1="18" x2="314" y2="450"/><line x1="332" y1="18" x2="332" y2="450"/><line x1="350" y1="18" x2="350" y2="450"/><line x1="368" y1="18" x2="368" y2="450"/><line x1="386" y1="18" x2="386" y2="450"/><line x1="404" y1="18" x2="404" y2="450"/><line x1="422" y1="18" x2="422" y2="450"/><line x1="440" y1="18" x2="440" y2="450"/><line x1="458" y1="18" x2="458" y2="450"/><line x1="476" y1="18" x2="476" y2="450"/><line x1="494" y1="18" x2="494" y2="450"/><line x1="512" y1="18" x2="512" y2="450"/><line x1="530" y1="18" x2="530" y2="450"/><line x1="548" y1="18" x2="548" y2="450"/><line x1="566" y1="18" x2="566" y2="450"/><line x1="584" y1="18" x2="584" y2="450"/><line x1="602" y1="18" x2="602" y2="450"/><line x1="26" y1="18" x2="602" y2="18"/><line x1="26" y1="36" x2="602" y2="36"/><line x1="26" y1="54" x2="602" y2="54"/><line x1="26" y1="72" x2="602" y2="72"/><line x1="26" y1="90" x2="602" y2="90"/><line x1="26" y1="108" x2="602" y2="108"/><line x1="26" y1="126" x2="602" y2="126"/><line x1="26" y1="144" x2="602" y2="144"/><line x1="26" y1="162" x2="602" y2="162"/><line x1="26" y1="180" x2="602" y2="180"/><line x1="26" y1="198" x2="602" y2="198"/><line x1="26" y1="216" x2="602" y2="216"/><line x1="26" y1="234" x2="602" y2="234"/><line x1="26" y1="252" x2="602" y2="252"/><line x1="26" y1="270" x2="602" y2="270"/><line x1="26" y1="288" x2="602" y2="288"/><line x1="26" y1="306" x2="602" y2="306"/><line x1="26" y1="324" x2="602" y2="324"/><line x1="26" y1="342" x2="602" y2="342"/><line x1="26" y1="360" x2="602" y2="360"/><line x1="26" y1="378" x2="602" y2="378"/><line x1="26" y1="396" x2="602" y2="396"/><line x1="26" y1="414" x2="602" y2="414"/><line x1="26" y1="432" x2="602" y2="432"/><line x1="26" y1="450" x2="602" y2="450"/><text x="35" y="13" class="g-n">0</text><text x="53" y="13" class="g-n">1</text><text x="71" y="13" class="g-n">2</text><text x="89" y="13" class="g-n">3</text><text x="107" y="13" class="g-n">4</text><text x="125" y="13" class="g-n">5</text><text x="143" y="13" class="g-n">6</text><text x="161" y="13" class="g-n">7</text><text x="179" y="13" class="g-n">8</text><text x="197" y="13" class="g-n">9</text><text x="215" y="13" class="g-n">10</text><text x="233" y="13" class="g-n">11</text><text x="251" y="13" class="g-n">12</text><text x="269" y="13" class="g-n">13</text><text x="287" y="13" class="g-n">14</text><text x="305" y="13" class="g-n">15</text><text x="323" y="13" class="g-n">16</text><text x="341" y="13" class="g-n">17</text><text x="359" y="13" class="g-n">18</text><text x="377" y="13" class="g-n">19</text><text x="395" y="13" class="g-n">20</text><text x="413" y="13" class="g-n">21</text><text x="431" y="13" class="g-n">22</text><text x="449" y="13" class="g-n">23</text><text x="467" y="13" class="g-n">24</text><text x="485" y="13" class="g-n">25</text><text x="503" y="13" class="g-n">26</text><text x="521" y="13" class="g-n">27</text><text x="539" y="13" class="g-n">28</text><text x="557" y="13" class="g-n">29</text><text x="575" y="13" class="g-n">30</text><text x="593" y="13" class="g-n">31</text><text x="21" y="31" class="g-n" text-anchor="end">0</text><text x="21" y="49" class="g-n" text-anchor="end">1</text><text x="21" y="67" class="g-n" text-anchor="end">2</text><text x="21" y="85" class="g-n" text-anchor="end">3</text><text x="21" y="103" class="g-n" text-anchor="end">4</text><text x="21" y="121" class="g-n" text-anchor="end">5</text><text x="21" y="139" class="g-n" text-anchor="end">6</text><text x="21" y="157" class="g-n" text-anchor="end">7</text><text x="21" y="175" class="g-n" text-anchor="end">8</text><text x="21" y="193" class="g-n" text-anchor="end">9</text><text x="21" y="211" class="g-n" text-anchor="end">10</text><text x="21" y="229" class="g-n" text-anchor="end">11</text><text x="21" y="247" class="g-n" text-anchor="end">12</text><text x="21" y="265" class="g-n" text-anchor="end">13</text><text x="21" y="283" class="g-n" text-anchor="end">14</text><text x="21" y="301" class="g-n" text-anchor="end">15</text><text x="21" y="319" class="g-n" text-anchor="end">16</text><text x="21" y="337" class="g-n" text-anchor="end">17</text><text x="21" y="355" class="g-n" text-anchor="end">18</text><text x="21" y="373" class="g-n" text-anchor="end">19</text><text x="21" y="391" class="g-n" text-anchor="end">20</text><text x="21" y="409" class="g-n" text-anchor="end">21</text><text x="21" y="427" class="g-n" text-anchor="end">22</text><text x="21" y="445" class="g-n" text-anchor="end">23</text></svg><figcaption>The 768 squares of the screen: rows 0-23, columns 0-31.</figcaption></figure></div>
 
   <div class="entry" id="i-all"><h3>ALL</h3><p class="what">(fill the screen)</p>
@@ -664,20 +715,20 @@ wall   ceq '#',v@0(@pos)
       <p class="fmt">ALL <i>character</i></p>
       <p>Writes <i>character</i> into all 768 squares. <code>ALL 32</code> is GPL's <code>CALL CLEAR</code>.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       all 32</pre><p class="r">--clear screen</p>
-<pre>       all '*'</pre><p class="r">--screen full of asterisks</p>
+<pre>100  ALL 32</pre><p class="r">--clear screen</p>
+<pre>100  ALL '*'</pre><p class="r">--screen full of asterisks</p>
     </aside></div></div>
 
   <div class="entry" id="i-back"><h3>BACK</h3><p class="what">(background color)</p>
     <div class="cols"><div>
       <p class="fmt">BACK <i>color</i></p>
       <p>Sets the video chip's background color. <i>color</i> is a <a href="#colori">VDP code</a> from 0 to 15: the BASIC code minus 1.</p>
-      <p>Unlike <code>CALL SCREEN</code>, on its own it only colors the border: the characters have a background of their own, cyan, which covers the rest. To color the whole screen, make the characters' background transparent, as in the example.</p>
+      <p>In the editor the characters have a transparent background, so <code>BACK</code> colors the whole screen, like <code>CALL SCREEN</code>. In a cartridge made directly with xga99 the characters start with a cyan background, which covers everything but the border: there you first make the background transparent in the color table, as lines 110 and 120 of the example do.</p>
     </div><aside class="ex"><h4>Example:</h4>
-<pre>       back 6
-       st &gt;f0,v@&gt;0380
-       move 31,v@&gt;0380,v@&gt;0381</pre><p class="r">--dark red screen,<br>  white letters</p>
-      <figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAADCElEQVR42u3a0QqCMBSAYV+wm5699ym6EEKq7WxnmusTvgsTREf9ueFyu17uAP9oMQiAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggIIAGAhBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABATQIgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggACe3HP79lnp+Lq/3WqPf9p67yFy/pHXX3NvPfeOAHJwAGtCFD1XZgAzztN6/ZnjiwAigNMHEAHkhwJYO0VtjUHv9C8yBR4RwNL0NrqE4HspgHgCnOYJMBo4ERRAdg7g649TAMdMgWuvRQAFkB0D+G7KK4Bj1gBL+wIogEz2GkxkDa31NZiM12wy1gBb/kCsAQoggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCAigQQAEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABATQQgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAAAIIIIAAAggggAACCCCAAAIIIIAA5/EAr/8DMiDRAPgAAAAASUVORK5CYII=" alt="Dark red screen with WHITE LETTERS" width="320" height="240"></figure>
+<pre>100  BACK 6
+110  ST &gt;F0,V@&gt;0380
+120  MOVE 31,V@&gt;0380,V@&gt;0381</pre><p class="r">--dark red screen,<br>  white characters</p>
+      <figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAC9ElEQVR42u3ZSw6CMBRAUTbIhLW7HwyDTgwfX/sIFA7JiVEEsTE31A6faZwB3mgwCIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCAggAYCEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBAQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEBNAiAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIYL+WreV5ea1se/vW3nO0P3r92Z+fvf/oGv0mBZDOAvhviGqOywjgmeeJHlc7vgggAvj4ACKAXBDA38foFLUlIC1TwOgU+IwARv4CMAUWQDoLoDvA9u+ddR0IIALY5RR46w5RAAWQG0UwcxU4OoWsWQXOWGXOmgJnr6IjgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaBEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQEECDAAgggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAtzHF5yJ0eMc/7igAAAAAElFTkSuQmCC" alt="Dark red screen with WHITE LETTERS" width="320" height="240"></figure>
     </aside></div></div>
 </section>
 
@@ -701,26 +752,26 @@ wall   ceq '#',v@0(@pos)
       <tr><td><code>FOR times</code> ... <code>FEND</code></td><td>Repeats the commands up to the <code>FEND</code></td></tr>
     </table>
   </div><aside class="ex"><h4>Example:</h4>
-<pre>       fmt
-       row 0
-       col 0
-       hchar 32,'*'
-       row 1
-       col 0
-       vchar 22,'*'
-       row 8
-       for 3
-       col 12
-       htext 'GPL!'
-       row+ 2
-       fend
-       fend</pre><p class="r">--the first FEND closes the FOR,<br>  the second the FMT block</p>
-    <figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAEX0lEQVR42u3cMY7rOgwFUK4t+99Jatdxk8qQDVluTPIUB/iB8Jt54xvOpeD4fLcfQEfhhwAIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAKkCMCIGP63c+fO65+bAP8/mKsfjnPnzuuetw3A4w/GZ5997vPZBOgb0LlzE6AOUEfi3LkO0BYYQAACCECArh0gkDhkdIDPt8BA7hC0BV64BwjUCT73AE2AYAIUgDpA0AEKQAABCCAAAXSAgA7QFhiwBXYPEHAP0AQImAB1gIAO0BYYQAACCEAAHSDg+bYFBjzf7gECnm8TIGAC1BEAOkAAW2AAAQggAHWAgA7QFhiwBXYPEHAP0AQImAB1gIAOEMAWGEAAAghAHSDoAAWgLTDYArsH6B4guAdoAvRLAyZAHSCgA7QFBhCAAAIQQAcI6ABtgQFbYPcAAfcATYCACVAHCHi+bYEBBCCAAAQEoI4A0AHaEgG2wO4JAe4B+oYATIA6QEAHCGALTL0/T0Z/phzPRt/gM9/qJnsEIK/+82T2T5ZRSApABKAOsEQA3glIAYgO0BZYAApAbIHdA8z+7Xz276EDxD1AE6AOcDHc/Nv6PTMB6gDbBiB+x3SApLwGc/f/X/0zGQQggAAE0AECOkBbYMAW2D1AwD1AEyBgAtQBAjpAW2AAAYj3AYIAxPsAQQeI12Hh+bYFRgDi+XYPEO8DxD1A3xAC0PsAMQHqCASg9wGiA8Q1mM37ALEFBhCAAAJQBwjoAG2BAVtg9wAB9wBNgIAJUAcI6AABbIHxPkA/awQg3gcIAlAH6HVY6AAFoC2wAMQW2D1AQeh9gLgHaALE+wAxAeoA8T5AdIC2wHgfIAhAAAEIoAMEdIC2wIAtsHuAgHuAJkDA860DBDzftsAAAhBAAAICUEcA6ABtiQBbYPeEAPcATYCACVAHCOgAAWyBAQQggADUAQI6QFtgwBbYPUAQfO4BmgBBEJoAdYCgAxSAAAIQQAAC6AABHaAtMGAL7B4g4B6gCRAwAeoAAR2gLTCAAAQQgAA6QMDzbQsMeL7dAwQ83yZAwASoIwB0gAC2wAACEEAA6gABHaAtMGAL7B4g4B6gCRAwAeoAAR0ggC0wgAAEEIA6QNABCkBbYLAFFoDuAYJ7gCZAwQcmQB2gEAQdoC0wgAAEEIAAOkBAB2gLDNgCuwcIuAdoAgRMgDpAwPNtCwwgAAEEIIAOENAB2hIBtsDuCQHuAfqGAEyAOkBABwhgCwwgAAEEoA4Q0AHaAgO2wO4BAu4BmgABE6AOEHSAOkAAAQggAAF0gGcdgXPnzuuemwAntkTOnTuve+4eoM8++9zuswnQN6Bz5yZAHaCOxLlzHaAtMIAABBCAAAIQQAACCEAAAQggAAEEIIAABBCAAAIQQAACAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCPAyO5keowd0K/usAAAAAElFTkSuQmCC" alt="A frame of asterisks with GPL! three times" width="320" height="240"></figure>
+<pre>100  FMT
+110  ROW 0
+120  COL 0
+130  HCHAR 32,'*'
+140  ROW 1
+150  COL 0
+160  VCHAR 22,'*'
+170  ROW 8
+180  FOR 3
+190  COL 12
+200  HTEXT 'GPL!'
+210  ROW+ 2
+220  FEND
+230  FEND</pre><p class="r">--the first FEND closes the FOR,<br>  the second the FMT block</p>
+    <figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAESklEQVR42u3cMa7qQAwFUK8t+98JdeogSlAieUgT26c4+sV0vJ+LuR4lttd+AEwUPgRAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhCgTABGxNe/zp07n3NuAkx8OM6dO+97PjYAPx/ML+fOnc84NwH6BnTu3ASoA9SROHeuA7QFBhCAAAIQYGoHCBQOGh3g/S0wUD8EBeDiPUCgdvC5B2gCBBOgCVAHCDpAAQggAAEEIIAO0B8GdIC2wIAtsHuAgHuAJkDABKgDBHSAtsAAAhBAAALoAAHPty0w4Pl2DxDwfJsAAROgjgDQAQLYAgMIQAABqAMEdIC2wIAtsHuAgHuAJkDABKgDBHSAALbAAAIQQADqAEEHKABtgcEWWAC6BwjuAZoATYBgAtQBCkHQAdoCAwhAAAEIoAMEdIC2wIAtsHuAgHuAJkDABKgDBHSAtsAAAhBAAALoAAEdoC0RYAvsnhDgHqBvCMAEqCMAdIAAtsAAApDWRXX2bOVnjXoDAagDLFdOnwWiAEQHaAssAAUgtsDuAXb5dvYTGPcAfUOM/mZenfAEICZAHaAABB0g1X+m/NMRZn7iCEpMgAACEEAA6gBBB2gCFH5gC+weoCAE9wBNgIAJUAcI6ABtgQEEIIAAxPsAQQeI12GhA7QFRgBiC+weIN4HiOfbBMjmfYB4vnWAeB8gnm9bYLwPEP/vfQiAAAQQgDoCQAdoSwTYArsHCLgHaAIETIA6QEAHCGALDCAA8T5AHS8CUAfodVgCEB2gLbAA9PfFFtg9QO8D9HmrV9wD9IB4HyAmQAGoA/Q+QHSAAhDvAwQBCCAAAXSAgA7QFhiwBXYPEHAP0AQImAB1gIAO0BYYQAACCEAAHSDg+bYFBjzf7gEC7gH6hgBMgDoCQAcIYAsMIAABBKAOENAB2gIDtsDuAQLuAZoAAROgDhDQAQLYAgMIQAABqAMEHaAAtAUGW2D3AN0DBPcATYCACVAHCOgAbYEBBCCAAATQAQI6QFtgwBbYPUDAPUATIOD51gECnm9bYAABCCAAAQGoIwB0gLZEgC2we0KAe4AmQMAEqAMEdIAAtsAAAhBAAOoAAR2gLTBgC+weIAg+9wBNgGACNAHqAEEHKAABBCCAAATQAfrDgA7QFhiwBXYPEHAP0AQImAB1gIAO0BYYQAACCEAAHSDg+bYFBjzf7gECnm8TIGAC1BEAOkAAW2AAAQggAHWAgA7QFhiwBXYPEHAP0AQImAB1gIAOEMAWGEAAAgjAOx2Bc+fO+56bABMfjnPnzvueuwd4cU/IuXPnfc9NgL4BnTs3AeoAdSTOnesAbYEBBCCAAAQQgAACEEAAAghAAAEIIAABBCCAAAQQgIAA9CEAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCPAgbxu+wwRrxo+PAAAAAElFTkSuQmCC" alt="A frame of asterisks with GPL! three times" width="320" height="240"></figure>
     <p class="r" style="margin-top:8px">--complete program: FRAME</p>
-<pre>       fmt
-       bias 1
-       htext 'HAL'
-       fend</pre><p class="r">--writes IBM</p>
+<pre>100  FMT
+110  BIAS 1
+120  HTEXT 'HAL'
+130  FEND</pre><p class="r">--writes IBM</p>
   </aside></div>
 
   <h3>Writing numbers</h3>
@@ -728,18 +779,18 @@ wall   ceq '#',v@0(@pos)
     <p>GPL has no <code>PRINT</code> for numbers: a number has to be turned into digits. For a digit from 0 to 9, just add the code of <code>'0'</code>, that is 48.</p>
     <p>For a bigger number, divide by 10 over and over and write the remainders, from right to left. The example alongside writes a byte (0-255) as three digits.</p>
   </div><aside class="ex"><h4>Example:</h4>
-<pre>       clr @&gt;8330
-       st @n,@&gt;8331
-       div 10,@&gt;8330
-       add '0',@&gt;8331
-       st @&gt;8331,v@102
-       st @&gt;8330,@&gt;8331
-       clr @&gt;8330
-       div 10,@&gt;8330
-       add '0',@&gt;8331
-       st @&gt;8331,v@101
-       add '0',@&gt;8330
-       st @&gt;8330,v@100</pre><p class="r">--N = 237: 237 appears on row 3</p>
+<pre>100  CLR @&gt;8330
+110  ST @N,@&gt;8331
+120  DIV 10,@&gt;8330
+130  ADD '0',@&gt;8331
+140  ST @&gt;8331,V@102
+150  ST @&gt;8330,@&gt;8331
+160  CLR @&gt;8330
+170  DIV 10,@&gt;8330
+180  ADD '0',@&gt;8331
+190  ST @&gt;8331,V@101
+200  ADD '0',@&gt;8330
+210  ST @&gt;8330,V@100</pre><p class="r">--N = 237: 237 appears on row 3</p>
   </aside></div>
 </section>
 
@@ -753,16 +804,16 @@ wall   ceq '#',v@0(@pos)
       <p>To know whether a key is <b>held down</b>, as in a game, look at KEY instead of COND: it stays different from <code>&gt;FF</code> while the key is down.</p>
       <p><b class="sans">Joysticks.</b> In modes 1 and 2, <code>&gt;8376</code> (JOYY) is 4 for up, -4 for down, 0 in the middle; <code>&gt;8377</code> (JOYX) 4 for right and -4 for left. FIRE gives KEY = 18. These are the same values as <code>CALL JOYST</code>.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       st 5,@&gt;8374
-wait   scan
-       br wait
-       ceq 'Q',@&gt;8375
-       bs quit</pre><p class="r">--waits for a key; Q quits</p>
-<pre>       st 1,@&gt;8374
-       scan
-       cgt 0,@&gt;8377
-       bs right</pre><p class="r">--joystick 1 pushed right?</p>
-      <figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAACjklEQVR42u3UsQ0AIAwDQc/G/ptQpw4LIFqKXHELWNZn7WqAiWIEQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEBBAQwACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIICAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggIIBGAAQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQSQvwdLrmyDADI2inZAABFAEEDEDwQQ8QMBRPxAABE/EEAEEAQQQAABBBBAAAEEEEAAAQQQQAABBBAQQCMAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggIAAGgEQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQR4O/acxz1PvBD+AAAAAElFTkSuQmCC" alt="Key 7 shown in the middle of the screen" width="320" height="240"></figure>
+<pre>100  ST 5,@&gt;8374
+110 WAIT SCAN
+120  BR WAIT
+130  CEQ 'Q',@&gt;8375
+140  BS QUIT</pre><p class="r">--waits for a key; Q quits</p>
+<pre>100  ST 1,@&gt;8374
+110  SCAN
+120  CGT 0,@&gt;8377
+130  BS RIGHT</pre><p class="r">--joystick 1 pushed right?</p>
+      <figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAACjUlEQVR42u3UoREAIBADwdRG/52gXz8FYHCIX7ENZDKXtasBJooRAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQEAADQEIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaARBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAHk28mSi10QQMYG0Q4IIOIHAoj4gQAifiCACCAIIAIIAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaARBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEBNAIgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAjw6JjDLgQ5De/IAAAAASUVORK5CYII=" alt="Key 7 shown in the middle of the screen" width="320" height="240"></figure>
       <p class="r" style="margin-top:8px">--complete program: KEYS</p>
     </aside></div></div>
 
@@ -771,10 +822,10 @@ wait   scan
       <p class="fmt">RAND [<i>maximum</i>]</p>
       <p>Puts a random number between 0 and <i>maximum</i>, both included, at <code>&gt;8378</code> (RANDOM). Without an operand the maximum is 255.</p>
     </div><aside class="ex"><h4>Examples:</h4>
-<pre>       rand 5
-       inc @&gt;8378</pre><p class="r">--rolls a die: 1-6</p>
-<pre>       rand 23
-       st @&gt;8378,@row</pre><p class="r">--a random row</p>
+<pre>100  RAND 5
+110  INC @&gt;8378</pre><p class="r">--rolls a die: 1-6</p>
+<pre>100  RAND 23
+110  ST @&gt;8378,@ROW</pre><p class="r">--a random row</p>
     </aside></div></div>
 
   <h3>Time</h3>
@@ -782,10 +833,10 @@ wait   scan
     <p>There is no instruction to wait. The byte at <code>&gt;8379</code> (TIMER) goes up by 1 on every video frame: sixty times a second, fifty on European TIs. For a pause, clear it and wait until it reaches the value you want.</p>
     <p>An empty counting loop works too, but how long it lasts depends on the speed of the interpreter: TIMER is more accurate.</p>
   </div><aside class="ex"><h4>Example:</h4>
-<pre>pause  clr @&gt;8379
-wait   ch 29,@&gt;8379
-       br wait
-       rtn</pre><p class="r">--30 ticks: half a second</p>
+<pre>100 PAUSE CLR @&gt;8379
+110 WAIT CH 29,@&gt;8379
+120  BR WAIT
+130  RTN</pre><p class="r">--30 ticks: half a second</p>
   </aside></div>
 </section>
 
@@ -801,12 +852,12 @@ wait   ch 29,@&gt;8379
     <p class="formula">color = &gt;0380 + code / 8</p>
     <p>Color codes are the video chip's, one less than BASIC's: dark red, 7 in BASIC, is 6 in GPL. The table is in the <a href="#colori">appendix</a>.</p>
   </div><aside class="ex"><h4>CALL CHAR(128,"6CFEFEFE7C381000")</h4>
-<pre>       move 8,g@heart,v@&gt;0c00
-       ...
-heart  byte &gt;6c,&gt;fe,&gt;fe,&gt;fe
-       byte &gt;7c,&gt;38,&gt;10,&gt;00</pre><p class="r">--&gt;0800 + 128 * 8 = &gt;0C00</p>
+<pre>100  MOVE 8,G@HEART,V@&gt;0C00
+    ...
+110 HEART BYTE &gt;6C,&gt;FE,&gt;FE,&gt;FE
+120  BYTE &gt;7C,&gt;38,&gt;10,&gt;00</pre><p class="r">--&gt;0800 + 128 * 8 = &gt;0C00</p>
     <h4>CALL COLOR(13,7,1)</h4>
-<pre>       st &gt;60,v@&gt;0390</pre><p class="r">--characters 128-135:<br>  dark red on transparent</p>
+<pre>100  ST &gt;60,V@&gt;0390</pre><p class="r">--characters 128-135:<br>  dark red on transparent</p>
     <figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAACrElEQVR42u3UIQrAMBBFwZwtviZnzy2qq1uIDLHdLGTEwMJ3K16p9/MCnKh4AiCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggIoEcAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAngAIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIYIDermG+7faIHQHcHr8Vu/3vHQEUQLsAIoACaBdABDBBBO32qB0BTBVBuz16RwBTRNBu37UjgAACCCCAAAIIIIAAAggIoEcAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAngAIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAugRgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIHCwD6iXEhBQ9muSAAAAAElFTkSuQmCC" alt="A row of red hearts" width="320" height="240"></figure>
     <p class="r" style="margin-top:8px">--complete program: CHARACTER</p>
   </aside></div>
@@ -827,18 +878,18 @@ heart  byte &gt;6c,&gt;fe,&gt;fe,&gt;fe
     <p><b class="sans">Big sprites.</b> VDP register 1 is <code>&gt;E0</code> at start. With <code>&gt;E1</code> sprites are magnified twice; with <code>&gt;E2</code> they are 16×16 dots and the pattern takes 4 consecutive characters, with a number that is a multiple of 4; <code>&gt;E3</code> does both. Write it with <code>MOVE 1,G@value,#1</code>.</p>
     <p><b class="sans">Collisions.</b> When two sprites touch, the video chip sets bit <code>&gt;20</code> of its status, which the interpreter copies to <code>&gt;837B</code> (VDPSTT). For finer cases there is <code>COINC</code>, which compares the shapes of two objects against a table: an advanced subject.</p>
   </div><aside class="ex"><h4>Example:</h4>
-<pre>       move 8,g@ball,v@&gt;0400
-       move 5,g@attr,v@&gt;0300
-       move 4,g@speed,v@&gt;0780
-       st 1,@&gt;837a
-       ...
-ball   byte &gt;3c,&gt;7e,&gt;ff,&gt;ff
-       byte &gt;ff,&gt;ff,&gt;7e,&gt;3c
-attr   byte 95,0,&gt;80,&gt;06,&gt;d0
-speed  byte 0,16,0,0</pre><p class="r">--a red ball crosses<br>  the screen from the left</p>
-    <figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAClklEQVR42u3aoREAIAwEwdSGx1A7XaDRQWPQzGTFNvDiTBJt7QSoKIwACCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgJoCEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEBNAIgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAhgAEEEAAAQQQQACBhzn6xSYCCCXjJ4ICCKXjJ4ICCAJoIwEEAUQAQQARQHAEQQDBGwwCCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggIAAGgEQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABvnMAupe/a9pfSJUAAAAASUVORK5CYII=" alt="A red ball halfway across the screen" width="320" height="240"></figure>
-<pre style="margin-top:14px">       clog &gt;20,@&gt;837b
-       br crash</pre><p class="r">--branches if two sprites touch</p>
+<pre>100  MOVE 8,G@BALL,V@&gt;0400
+110  MOVE 5,G@ATTR,V@&gt;0300
+120  MOVE 4,G@SPEED,V@&gt;0780
+130  ST 1,@&gt;837A
+    ...
+140 BALL BYTE &gt;3C,&gt;7E,&gt;FF,&gt;FF
+150  BYTE &gt;FF,&gt;FF,&gt;7E,&gt;3C
+160 ATTR BYTE 95,0,&gt;80,&gt;06,&gt;D0
+170 SPEED BYTE 0,16,0,0</pre><p class="r">--a red ball crosses<br>  the screen from the left</p>
+    <figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAClklEQVR42u3aoQEAIAhFQWazW5zdLcxmzEaTgQu3wA+vQLS1E6CiMAIggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIICKAhAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQCMAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaAhBAAAEEEEAAAeSjOfrFJiCAJeMngiCApeMngiCAAmgjEEABBARQAAEBdAQBBNAbDCCAAAIIIICAABoBEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBAQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQE0AiAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggwLMDZYG/a5WHYmoAAAAASUVORK5CYII=" alt="A red ball halfway across the screen" width="320" height="240"></figure>
+<pre style="margin-top:14px">100  CLOG &gt;20,@&gt;837B
+110  BR CRASH</pre><p class="r">--branches if two sprites touch</p>
   </aside></div>
 </section>
 
@@ -852,14 +903,14 @@ I/O 1,@<i>pointer</i></p>
       <p><i>pointer</i> is a word in RAM holding the address of the list. With 0 the list is in the program (GROM), with 1 in VDP RAM. A new <code>I/O</code> stops the list being played.</p>
       <p>Each block of the list has three parts: a byte with <b>how many</b> bytes to send, <b>the bytes</b> for the chip, a <b>duration</b> byte in sixtieths of a second. A block with duration 0 ends the list. A block starting with 0 followed by a word jumps to another list: if it is the same list, the music repeats forever.</p>
     </div><aside class="ex"><h4>Example:</h4>
-<pre>       dst notes,@&gt;8300
-       i/o 0,@&gt;8300
-       ...
-notes  byte 3,&gt;8b,&gt;1a,&gt;92,20
-       byte 2,&gt;8c,&gt;17,20
-       byte 2,&gt;83,&gt;15,20
-       byte 1,&gt;9f,0</pre><p class="r">--plays C D E, then silence</p>
-<pre>hush   byte 4,&gt;9f,&gt;bf,&gt;df,&gt;ff,0</pre><p class="r">--a list that silences everything</p>
+<pre>100  DST NOTES,@&gt;8300
+110  I/O 0,@&gt;8300
+    ...
+120 NOTES BYTE 3,&gt;8B,&gt;1A,&gt;92,20
+130  BYTE 2,&gt;8C,&gt;17,20
+140  BYTE 2,&gt;83,&gt;15,20
+150  BYTE 1,&gt;9F,0</pre><p class="r">--plays C D E, then silence</p>
+<pre>100 HUSH BYTE 4,&gt;9F,&gt;BF,&gt;DF,&gt;FF,0</pre><p class="r">--a list that silences everything</p>
     </aside></div></div>
 
   <h3>The bytes for the sound chip</h3>
@@ -886,24 +937,24 @@ notes  byte 3,&gt;8b,&gt;1a,&gt;92,20
   <div class="entry" id="i-exit"><h3>EXIT</h3><p class="what">(back to the title screen)</p>
     <div class="cols"><div>
       <p class="fmt">EXIT</p>
-      <p>Restarts the TI and shows the title screen, like FCTN = (QUIT). It is the clean way to end a program: GPL's <code>BYE</code>.</p>
+      <p>Restarts the TI and shows the title screen, like FCTN = (QUIT): GPL's <code>BYE</code>. In the editor a program usually ends with <code>RTN</code>; after <code>EXIT</code>, choose GPL EDITOR again from the menu and the program is still there, in the 32K memory.</p>
     </div><aside class="ex"><h4>Example:</h4>
-<pre>       ceq 'Q',@&gt;8375
-       bs quit
-       ...
-quit   exit</pre><p class="r">--Q goes back to the title</p></aside></div></div>
+<pre>100  CEQ 'Q',@&gt;8375
+110  BS QUIT
+    ...
+120 QUIT EXIT</pre><p class="r">--Q goes back to the title</p></aside></div></div>
 
   <div class="entry" id="i-fetch"><h3>FETCH</h3><p class="what">(read a parameter after the CALL)</p>
     <div class="cols"><div>
       <p class="fmt">FETCH <i>destination</i></p>
       <p>Inside a subroutine, reads the byte that follows the <code>CALL</code> and makes the return carry on after it. It passes a parameter written right after the call.</p>
     </div><aside class="ex"><h4>Example:</h4>
-<pre>       call play
-       byte 3
-       ...
-play   fetch @&gt;8301
-       ...
-       rtn</pre><p class="r">--&gt;8301 = 3; the return<br>  skips the byte</p></aside></div></div>
+<pre>100  CALL PLAY
+110  BYTE 3
+    ...
+120 PLAY FETCH @&gt;8301
+    ...
+130  RTN</pre><p class="r">--&gt;8301 = 3; the return<br>  skips the byte</p></aside></div></div>
 
   <div class="entry" id="i-push"><h3>PUSH</h3><p class="what">(data stack)</p>
     <div class="cols"><div>
@@ -935,9 +986,9 @@ play   fetch @&gt;8301
     <tr><td><code>FOR</code> ... <code>NEXT</code></td><td><code>INC</code>, <code>CEQ</code>, <code>BR</code></td><td><a href="#i-b">See B, BS, BR</a></td></tr>
     <tr><td><code>ON N GOTO</code></td><td><code>CASE @n</code> + the <code>BR</code>s</td><td>Counts from 0</td></tr>
     <tr><td><code>GOSUB</code> / <code>RETURN</code></td><td><code>CALL</code> / <code>RTN</code></td><td></td></tr>
-    <tr><td><code>END</code></td><td><code>EXIT</code></td><td>Or <code>done B done</code></td></tr>
+    <tr><td><code>END</code></td><td><code>RTN</code></td><td>Back to the editor</td></tr>
     <tr><td><code>CALL CLEAR</code></td><td><code>ALL 32</code></td><td></td></tr>
-    <tr><td><code>CALL SCREEN(c)</code></td><td><code>BACK c-1</code> + transparent colors</td><td><a href="#i-back">See BACK</a></td></tr>
+    <tr><td><code>CALL SCREEN(c)</code></td><td><code>BACK c-1</code></td><td><a href="#i-back">See BACK</a></td></tr>
     <tr><td><code>CALL HCHAR(r,c,k,n)</code></td><td><code>FMT</code> <code>ROW r-1</code> <code>COL c-1</code> <code>HCHAR n,k</code> <code>FEND</code></td><td>Rows and columns from 0</td></tr>
     <tr><td><code>DISPLAY AT</code></td><td><code>FMT</code> <code>ROW</code> <code>COL</code> <code>HTEXT</code> <code>FEND</code></td><td>No scrolling</td></tr>
     <tr><td><code>CALL GCHAR(r,c,v)</code></td><td><code>ST V@pos,@v</code></td><td>pos = row × 32 + column</td></tr>
@@ -947,7 +998,7 @@ play   fetch @&gt;8301
     <tr><td><code>CALL JOYST(1,X,Y)</code></td><td><code>ST 1,@&gt;8374</code> <code>SCAN</code></td><td>X at <code>&gt;8377</code>, Y at <code>&gt;8376</code></td></tr>
     <tr><td><code>INT(RND*10)</code></td><td><code>RAND 9</code></td><td>Result at <code>&gt;8378</code></td></tr>
     <tr><td><code>CALL SOUND</code></td><td>Sound list + <code>I/O 0</code></td><td><a href="#suono">See Sound</a></td></tr>
-    <tr><td><code>REM</code></td><td><code>*</code> at the start of a line, <code>;</code> after</td><td></td></tr>
+    <tr><td><code>REM</code></td><td><code>*</code> at the start of a line</td><td>Or after the operands</td></tr>
   </tbody></table></div>
   <p>What GPL does not have: numbers with fractions, variable-length strings, <code>INPUT</code>, <code>PRINT</code> for a number, error messages. They can be built, with the work TI BASIC does behind the scenes.</p>
 </section>
@@ -955,199 +1006,173 @@ play   fetch @&gt;8301
 
 <!-- ============================ PART III ============================ -->
 <div class="part p3" id="parte3"><p>Part III</p><h1>Programs and appendices</h1>
-  <p class="blurb">Nine complete cartridges to copy and try, the tables to keep at hand and the tools to assemble with.</p></div>
+  <p class="blurb">Nine complete programs to type and try, the tables to keep at hand and the tools.</p></div>
 
 <div class="page p3">
 <section class="chapter" id="programmi">
   <h2 class="ch">Nine complete programs</h2>
-  <p>Each program is a complete cartridge: copy it into a file, assemble it (see <a href="#strumenti">The tools</a>) and choose it from the TI menu.</p>
-  <div class="prog"><h3>COLORS</h3><div><p>A red screen with white letters: the complete <code>CALL SCREEN</code>, border and character background.</p><pre class="code">* COLORS - like CALL SCREEN and CALL COLOR
-       grom &gt;6000
-       data &gt;aa01,0,0,menu,0,0,0,0
-menu   data 0,start
-       stri &#x27;COLORS&#x27;
-start  all 32
-       back 6                  ; dark red border (VDP 6)
-       st &gt;f0,v@&gt;0380          ; white on transparent
-       move 31,v@&gt;0380,v@&gt;0381 ; copied to all 32 sets
-       fmt
-       row 11
-       col 9
-       htext &#x27;WHITE LETTERS&#x27;
-       fend
-done   b done
-       end</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAADCElEQVR42u3a0QqCMBSAYV+wm5699ym6EEKq7WxnmusTvgsTREf9ueFyu17uAP9oMQiAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggIIAGAhBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABATQIgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggACe3HP79lnp+Lq/3WqPf9p67yFy/pHXX3NvPfeOAHJwAGtCFD1XZgAzztN6/ZnjiwAigNMHEAHkhwJYO0VtjUHv9C8yBR4RwNL0NrqE4HspgHgCnOYJMBo4ERRAdg7g649TAMdMgWuvRQAFkB0D+G7KK4Bj1gBL+wIogEz2GkxkDa31NZiM12wy1gBb/kCsAQoggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCAigQQAEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABATQQgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAAAIIIIAAAggggAACCCCAAAIIIIAA5/EAr/8DMiDRAPgAAAAASUVORK5CYII=" alt="Red screen with white letters" width="320" height="240"></figure></div>
-  <div class="prog"><h3>FRAME</h3><div><p>A frame of asterisks and three captions, all with the FMT sublanguage.</p><pre class="code">* FRAME - HCHAR, VCHAR and FOR in an FMT block
-       grom &gt;6000
-       data &gt;aa01,0,0,menu,0,0,0,0
-menu   data 0,start
-       stri &#x27;FRAME&#x27;
-start  all 32
-       fmt
-       row 0
-       col 0
-       hchar 32,&#x27;*&#x27;            ; top row
-       row 23
-       col 0
-       hchar 32,&#x27;*&#x27;            ; bottom row
-       row 1
-       col 0
-       vchar 22,&#x27;*&#x27;            ; left column
-       row 1
-       col 31
-       vchar 22,&#x27;*&#x27;            ; right column
-       row 8
-       for 3                   ; three times
-       col 12
-       htext &#x27;GPL!&#x27;
-       row+ 2
-       fend
-       fend
-done   b done
-       end</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAEX0lEQVR42u3cMY7rOgwFUK4t+99Jatdxk8qQDVluTPIUB/iB8Jt54xvOpeD4fLcfQEfhhwAIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAKkCMCIGP63c+fO65+bAP8/mKsfjnPnzuuetw3A4w/GZ5997vPZBOgb0LlzE6AOUEfi3LkO0BYYQAACCECArh0gkDhkdIDPt8BA7hC0BV64BwjUCT73AE2AYAIUgDpA0AEKQAABCCAAAXSAgA7QFhiwBXYPEHAP0AQImAB1gIAO0BYYQAACCEAAHSDg+bYFBjzf7gECnm8TIGAC1BEAOkAAW2AAAQggAHWAgA7QFhiwBXYPEHAP0AQImAB1gIAOEMAWGEAAAghAHSDoAAWgLTDYArsH6B4guAdoAvRLAyZAHSCgA7QFBhCAAAIQQAcI6ABtgQFbYPcAAfcATYCACVAHCHi+bYEBBCCAAAQEoI4A0AHaEgG2wO4JAe4B+oYATIA6QEAHCGALTL0/T0Z/phzPRt/gM9/qJnsEIK/+82T2T5ZRSApABKAOsEQA3glIAYgO0BZYAApAbIHdA8z+7Xz276EDxD1AE6AOcDHc/Nv6PTMB6gDbBiB+x3SApLwGc/f/X/0zGQQggAAE0AECOkBbYMAW2D1AwD1AEyBgAtQBAjpAW2AAAYj3AYIAxPsAQQeI12Hh+bYFRgDi+XYPEO8DxD1A3xAC0PsAMQHqCASg9wGiA8Q1mM37ALEFBhCAAAJQBwjoAG2BAVtg9wAB9wBNgIAJUAcI6AABbIHxPkA/awQg3gcIAlAH6HVY6AAFoC2wAMQW2D1AQeh9gLgHaALE+wAxAeoA8T5AdIC2wHgfIAhAAAEIoAMEdIC2wIAtsHuAgHuAJkDA860DBDzftsAAAhBAAAICUEcA6ABtiQBbYPeEAPcATYCACVAHCOgAAWyBAQQggADUAQI6QFtgwBbYPUAQfO4BmgBBEJoAdYCgAxSAAAIQQAAC6AABHaAtMGAL7B4g4B6gCRAwAeoAAR2gLTCAAAQQgAA6QMDzbQsMeL7dAwQ83yZAwASoIwB0gAC2wAACEEAA6gABHaAtMGAL7B4g4B6gCRAwAeoAAR0ggC0wgAAEEIA6QNABCkBbYLAFFoDuAYJ7gCZAwQcmQB2gEAQdoC0wgAAEEIAAOkBAB2gLDNgCuwcIuAdoAgRMgDpAwPNtCwwgAAEEIIAOENAB2hIBtsDuCQHuAfqGAEyAOkBABwhgCwwgAAEEoA4Q0AHaAgO2wO4BAu4BmgABE6AOEHSAOkAAAQggAAF0gGcdgXPnzuuemwAntkTOnTuve+4eoM8++9zuswnQN6Bz5yZAHaCOxLlzHaAtMIAABBCAAAIQQAACCEAAAQggAAEEIIAABBCAAAIQQAACAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCPAyO5keowd0K/usAAAAAElFTkSuQmCC" alt="Frame of asterisks" width="320" height="240"></figure></div>
-  <div class="prog"><h3>COUNT</h3><div><p>Counts from 0 to 9 in the middle of the screen, pausing half a second between numbers.</p><pre class="code">* COUNT - a loop from 0 to 9 with a half-second pause
-       grom &gt;6000
-       data &gt;aa01,0,0,menu,0,0,0,0
-menu   data 0,start
-       stri &#x27;COUNT&#x27;
-n      equ &gt;8300               ; our variable
-start  all 32
-       clr @n                  ; N = 0
-loop   st @n,v@&gt;016f           ; digit at row 11, column 15
-       add &#x27;0&#x27;,v@&gt;016f         ; from number to character
-       call pause
-       inc @n                  ; N = N + 1
-       ceq 10,@n               ; N = 10 ?
-       br loop                 ; no: again
-done   b done
-* subroutine: waits 30 sixtieths of a second
-pause  clr @&gt;8379              ; clears TIMER
-wait   ch 29,@&gt;8379            ; TIMER &gt; 29 ?
-       br wait                 ; no: keep waiting
-       rtn
-       end</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAClklEQVR42u3aIQpAIRRE0Vmb+9+J2azZJhgE3wmnGAe5yOen9TEBKooRAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQEAADQEIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaARBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBA3l+yZGMTBJAy8Ts5AwFEAEEAEUAQQD78BiiACCBehSCACCAIIH6DAQEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQE0AiCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCAggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAFcWb6i2LUZH7F8AAAAASUVORK5CYII=" alt="The digit 9 in the middle of the screen" width="320" height="240"></figure></div>
-  <div class="prog"><h3>KEYS</h3><div><p>Shows every key pressed in the middle of the screen. Q goes back to the title screen.</p><pre class="code">* KEYS - reads the keyboard; Q goes back to the title screen
-       grom &gt;6000
-       data &gt;aa01,0,0,menu,0,0,0,0
-menu   data 0,start
-       stri &#x27;KEYS&#x27;
-start  all 32
-       st 5,@&gt;8374             ; BASIC keyboard mode
-wait   scan                    ; is there a new key?
-       br wait                 ; no
-       ceq &#x27;Q&#x27;,@&gt;8375
-       bs quit
-       st @&gt;8375,v@&gt;016f       ; shows the key in the middle
-       b wait
-quit   exit
-       end</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAACjklEQVR42u3UsQ0AIAwDQc/G/ptQpw4LIFqKXHELWNZn7WqAiWIEQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEBBAQwACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIICAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggIIBGAAQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQSQvwdLrmyDADI2inZAABFAEEDEDwQQ8QMBRPxAABE/EEAEEAQQQAABBBBAAAEEEEAAAQQQQAABBBAQQCMAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggIAAGgEQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQR4O/acxz1PvBD+AAAAAElFTkSuQmCC" alt="The key pressed in the middle" width="320" height="240"></figure></div>
-  <div class="prog"><h3>STARS</h3><div><p>Fills the screen with asterisks at random places.</p><pre class="code">* STARS - asterisks at random places
-       grom &gt;6000
-       data &gt;aa01,0,0,menu,0,0,0,0
-menu   data 0,start
-       stri &#x27;STARS&#x27;
-pos    equ &gt;8300               ; a word: &gt;8300-8301
-start  all 32
-star   rand 23                 ; row 0-23
-       clr @pos
-       st @&gt;8378,@pos+1        ; POS = row
-       dsll 5,@pos             ; POS = row * 32
-       rand 31                 ; column 0-31
-       add @&gt;8378,@pos+1       ; POS = row * 32 + column
-       st &#x27;*&#x27;,v@0(@pos)        ; writes into the screen table
-       b star
-       end</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAF5ElEQVR42u3dQU7kMBAFUJ+N+98k6143YouQgmRCueq/xZNmhEDEcX9KZcdZH9frDZBoGQRAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhAgIgDXWj/+O+Ymhl8/xFeAXx/85A9/+vVDZAB+/+CnBUH69YMK0Adf8IEeoB6gEASrwAACEEAAAugB0u3+7X4dn0+rwLS+f7tfx+fTPkDa3b/d/+PzqQJEBYjPpx4geoD4fFoFBhCAgAAEEIB6CK7P9ffqgbq/ARXg9FU+p9m4/smr3FaB7fOzj9H1//k+SPdXBagCcv0qQPdXD1APzPXrAbq/VoEBBCCAAASY2QN8usdQ3cPQI6t9VtizyHPn57JK1mMVyypp7WkxTqOZOT+XfVJn72OyT672vEDnEc6enypAFaAKUAWoAtQD1APUA9QD1AMEsAoMIAABBKAehutPfBbWO0cEoFUs1x99Goq3zglA+5hcf9x5eN47LABVQK5fBSj4BKAemOvXAxSCAhBAAAIIQAABqIf4/8+igh6zABx9Wo1VSOwyEIBx5xXah4Z9pgJQBSj4UAEKQD1AIYgeoAAEEIAAAhCgXwBOf6dH9e+vh+j+mh+HV4DT3+pW/ftbRXZ/zY8DA3D6e32rf3/7CN1f80MFqAIUfO6v+aEHqAcoBN1f88MqMOCPj0EABCCAAMSzlnqwSe9cEYA4bePyVrXkt+4JQJy3dnmvbtp7lwWgQVBh+P1UgAIQPSY9KD1AAQggAAEEIIAABD02PTgBCFZZrcIKQLDP0D48AQgqLBWgAAQ9Nj1AAQggAAEEIIAA1GMxvi/vlDE/BKBVNuP74a2C5ocAtM/K+HqvtPkhAP2FNr4qQPNDAOrRGF89QPNDAAIIQAABCCAAO/SIdr+e3sM6fXz1OAVg/CrV3c/f/Xr6Kubp42uVWwBG7lO6+/m7/4/fp3X4+NrnKAD9BVUBqgBVgAJQD0UPUA9QD1AAAghAAAEIIAAhrQflWWIBCNGrkE6TEYAQtw/NeYICEFSAgk8Agh6gEBSAAAIQQAACCEDPYq52368HZ3y6jr8AHHIaR/X3W4U1Ph3HXwA2P4+t+vvtwzM+rd8rbRKoAFWAqADRA9QDNL/1AAGsAgMIQAABSGSPSg8NAUj0KqVVVAQgcfvU7KNDAKICFHwIQPQAhSACEEAAAghAAAGoB6eH5llj4+NZYKuwVlGdNmN8nAbjPLTcfXTOGzQ+zgP0F0oFqMIxPipAPUA9QD0u4yMAAQQggAAEEIB6fHpYemwIQKu8VjGtsiIA7fPL3cdmnx0CUAWoAlQBIgD1APUA9QARgAACEEAAAkwMwLsejh4PeJZ7dAV4t4pnlQ+c5jMuAO/2cdnnBc5zVAEKPlAB6gEKQdADtAoMIAABBCCAAMx61taz0Gf3mKvHL/lZawEYctqK03DO3mVQPX6pp+0IwOHn7TkP8ex9ptXjl37eogBUAaoAVYAqQPQA9QD1APUAAawCAwhAAAGIHotnSc1fAYhVtstpIuavAMQ+q7f38pq/AhAVoArQ/BWA6AHqAZq/AhBAAAIIQAABSKdnQfXwzB8ByOhVNm/dM38EIHH7rLx32fwRgKgAVYDmjwBED1AP0PwRgAACEEAAAghA0npIekx6hAKQ6FVEq4xWiQUgcfvI7DOzT1AAogL0wVEBCkD0AH2I9AAFIIAABBCAAAJw3rOwYH4LwOjTUMD8FoBx5+GB+S0A/YUE81sA6pGA+S0AAQQggAAEEIB4Vjeph/X0/fGstgB0o8JPazn9+p6+P07rEYCC78o7r+/063v6/jivUQCiAlABqgAFoB6gHqAeoB6gAAQQgAACEEAA4llSEIA4TQQEIM6TAwGIChAEIHqAIAABAQggAAEEIIAABBCAAAIQQAACCEAAAQggAAEEIIAABBCAAAIQQAACCEAAAQggAAEEIIAABBCAAAIQQAACCECAX/kEgLUWQn7ncFAAAAAASUVORK5CYII=" alt="Asterisks scattered over the screen" width="320" height="240"></figure></div>
-  <div class="prog"><h3>CHARACTER</h3><div><p>Defines a red heart and writes a row of them: <code>CALL CHAR</code> and <code>CALL COLOR</code> in GPL.</p><pre class="code">* CHARACTER - like CALL CHAR and CALL COLOR
-       grom &gt;6000
-       data &gt;aa01,0,0,menu,0,0,0,0
-menu   data 0,start
-       stri &#x27;CHARACTER&#x27;
-start  all 32
-       move 8,g@heart,v@&gt;0c00  ; character &gt;80: &gt;0800 + &gt;80*8
-       st &gt;60,v@&gt;0390          ; set &gt;80-87: red on transparent
-       fmt
-       row 11
-       col 6
-       hchar 20,&gt;80
-       fend
-done   b done
-heart  byte &gt;6c,&gt;fe,&gt;fe,&gt;fe,&gt;7c,&gt;38,&gt;10,&gt;00
-       end</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAACrElEQVR42u3UIQrAMBBFwZwtviZnzy2qq1uIDLHdLGTEwMJ3K16p9/MCnKh4AiCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggIoEcAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAngAIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIYIDermG+7faIHQHcHr8Vu/3vHQEUQLsAIoACaBdABDBBBO32qB0BTBVBuz16RwBTRNBu37UjgAACCCCAAAIIIIAAAggIoEcAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAngAIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAugRgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIHCwD6iXEhBQ9muSAAAAAElFTkSuQmCC" alt="A row of red hearts" width="320" height="240"></figure></div>
-  <div class="prog"><h3>MELODY</h3><div><p>Plays C D E F G with a sound list, while the program is free to do other things.</p><pre class="code">* MELODY - C D E F G with a sound list
-       grom &gt;6000
-       data &gt;aa01,0,0,menu,0,0,0,0
-menu   data 0,start
-       stri &#x27;MELODY&#x27;
-start  all 32
-       dst notes,@&gt;8300        ; address of the list
-       i/o 0,@&gt;8300            ; 0 = list in GROM
-done   b done
-* each block: how many bytes, the bytes for the chip, duration
-notes  byte 3,&gt;8b,&gt;1a,&gt;92,20   ; C  262 Hz
-       byte 2,&gt;8c,&gt;17,20       ; D  294 Hz
-       byte 2,&gt;83,&gt;15,20       ; E  330 Hz
-       byte 2,&gt;81,&gt;14,20       ; F  349 Hz
-       byte 2,&gt;8d,&gt;11,40       ; G  392 Hz
-       byte 1,&gt;9f,0            ; silence, end of list
-       end</pre></div><div></div></div>
-  <div class="prog"><h3>SPRITE</h3><div><p>A red ball crosses the screen, moved by the interpreter.</p><pre class="code">* SPRITE - a ball crossing the screen
-       grom &gt;6000
-       data &gt;aa01,0,0,menu,0,0,0,0
-menu   data 0,start
-       stri &#x27;SPRITE&#x27;
-start  all 32
-       move 8,g@ball,v@&gt;0400   ; sprite pattern (no. &gt;80)
-       move 5,g@attr,v@&gt;0300   ; position, pattern, color
-       move 4,g@speed,v@&gt;0780  ; velocity
-       st 1,@&gt;837a             ; one sprite in motion
-done   b done
-ball   byte &gt;3c,&gt;7e,&gt;ff,&gt;ff,&gt;ff,&gt;ff,&gt;7e,&gt;3c
-attr   byte 95,0,&gt;80,&gt;06,&gt;d0   ; Y, X, pattern, color; &gt;D0 = end
-speed  byte 0,16,0,0           ; Y vel., X vel., 2 system bytes
-       end</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAClklEQVR42u3aoREAIAwEwdSGx1A7XaDRQWPQzGTFNvDiTBJt7QSoKIwACCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgJoCEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEBNAIgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAhgAEEEAAAQQQQACBhzn6xSYCCCXjJ4ICCKXjJ4ICCAJoIwEEAUQAQQARQHAEQQDBGwwCCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggIAAGgEQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABvnMAupe/a9pfSJUAAAAASUVORK5CYII=" alt="Red ball halfway across the screen" width="320" height="240"></figure></div>
-  <div class="prog"><h3>WALKER</h3><div><p>Move the @ with E, S, D, X, like the arrow keys; Q to quit. It brings together keyboard, comparisons, screen positions and arithmetic on words.</p><pre class="code">* WALKER - move the @ with E S D X; Q to quit
-       grom &gt;6000
-       data &gt;aa01,0,0,menu,0,0,0,0
-menu   data 0,start
-       stri &#x27;WALKER&#x27;
-pos    equ &gt;8300               ; position on the screen (word)
-start  all 32
-       back 2
-       st 5,@&gt;8374
-       dst 368,@pos            ; row 11, column 16
-show   st &#x27;@&#x27;,v@0(@pos)
-getkey scan
-       br getkey
-       st 32,v@0(@pos)         ; erases the @
-       ceq &#x27;E&#x27;,@&gt;8375
-       bs up
-       ceq &#x27;X&#x27;,@&gt;8375
-       bs down
-       ceq &#x27;S&#x27;,@&gt;8375
-       bs left
-       ceq &#x27;D&#x27;,@&gt;8375
-       bs right
-       ceq &#x27;Q&#x27;,@&gt;8375
-       bs quit
-       b show
-up     dch 31,@pos             ; not on the top row?
-       br show
-       dsub 32,@pos
-       b show
-down   dch 735,@pos            ; not on the bottom row?
-       bs show
-       dadd 32,@pos
-       b show
-left   dceq 0,@pos
-       bs show
-       ddec @pos
-       b show
-right  dceq 767,@pos
-       bs show
-       dinc @pos
-       b show
-quit   exit
-       end</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAADkklEQVR42u3ZoRGAMBBE0W2FVlI9vaDRoEEhSfaJZyJvbv5kkmz7uAAaxRAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAgAkDOI4TKCWAlgAEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQJaW5MFMBFAAqYnflzMEUABZOoBugQIogFQG8B1CsxFAAaTyBmguAiiA1L4BIoACSO0vsCgKoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggIoAACAiiAgAAKICCAAggCKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICKICAAAogIIACCAigAAICaAlAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEBAAAUQEEABBARQAAEBFEAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEBFAAAQEUQEAABRAQQAEEARRAQAAFEBBAAQQEUAABARRAQAAFEBBAAQQEUAABARRAQAAFEBDA3wcQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQAABBBBAAAEEEEAAAQQQQAABBBBAgIncbrV58/GMojUAAAAASUVORK5CYII=" alt="The at sign on the green screen" width="320" height="240"></figure></div>
+  <p>Type each program into the GPL Editor and give <code>RUN</code>. They all wait for a key before going back to the editor with <code>RTN</code>. Each one can also become a cartridge: see <a href="#editorpc">Editor or PC: what changes</a>.</p>
+  <div class="prog"><h3>COLORS</h3><div><p>A red screen with white letters: <code>CALL SCREEN</code> and <code>CALL COLOR</code> in GPL.</p><pre class="code">100 * COLORS - LIKE CALL SCREEN AND CALL COLOR
+110 START ALL 32
+120  BACK 6                    ; DARK RED SCREEN
+130  ST &gt;F0,V@&gt;0380            ; WHITE ON TRANSPARENT
+140  MOVE 31,V@&gt;0380,V@&gt;0381   ; COPIED TO ALL 32 SETS
+150  FMT
+160  ROW 11
+170  COL 9
+180  HTEXT &#x27;WHITE LETTERS&#x27;
+190  FEND
+200 WAIT SCAN
+210  BR WAIT
+220  RTN</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAC9ElEQVR42u3ZSw6CMBRAUTbIhLW7HwyDTgwfX/sIFA7JiVEEsTE31A6faZwB3mgwCIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCAggAYCEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBAQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEBNAiAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIYL+WreV5ea1se/vW3nO0P3r92Z+fvf/oGv0mBZDOAvhviGqOywjgmeeJHlc7vgggAvj4ACKAXBDA38foFLUlIC1TwOgU+IwARv4CMAUWQDoLoDvA9u+ddR0IIALY5RR46w5RAAWQG0UwcxU4OoWsWQXOWGXOmgJnr6IjgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaBEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQEECDAAgggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAtzHF5yJ0eMc/7igAAAAAElFTkSuQmCC" alt="Red screen with white letters" width="320" height="240"></figure></div>
+  <div class="prog"><h3>FRAME</h3><div><p>A frame of asterisks and three captions, all with the FMT sublanguage.</p><pre class="code">100 * FRAME - HCHAR, VCHAR AND FOR IN AN FMT BLOCK
+110 START ALL 32
+120  FMT
+130  ROW 0
+140  COL 0
+150  HCHAR 32,&#x27;*&#x27;              ; TOP ROW
+160  ROW 23
+170  COL 0
+180  HCHAR 32,&#x27;*&#x27;              ; BOTTOM ROW
+190  ROW 1
+200  COL 0
+210  VCHAR 22,&#x27;*&#x27;              ; LEFT COLUMN
+220  ROW 1
+230  COL 31
+240  VCHAR 22,&#x27;*&#x27;              ; RIGHT COLUMN
+250  ROW 8
+260  FOR 3                     ; THREE TIMES
+270  COL 12
+280  HTEXT &#x27;GPL!&#x27;
+290  ROW+ 2
+300  FEND
+310  FEND
+320 WAIT SCAN
+330  BR WAIT
+340  RTN</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAESklEQVR42u3cMa7qQAwFUK8t+98JdeogSlAieUgT26c4+sV0vJ+LuR4lttd+AEwUPgRAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhCgTABGxNe/zp07n3NuAkx8OM6dO+97PjYAPx/ML+fOnc84NwH6BnTu3ASoA9SROHeuA7QFBhCAAAIQYGoHCBQOGh3g/S0wUD8EBeDiPUCgdvC5B2gCBBOgCVAHCDpAAQggAAEEIIAO0B8GdIC2wIAtsHuAgHuAJkDABKgDBHSAtsAAAhBAAALoAAHPty0w4Pl2DxDwfJsAAROgjgDQAQLYAgMIQAABqAMEdIC2wIAtsHuAgHuAJkDABKgDBHSAALbAAAIQQADqAEEHKABtgcEWWAC6BwjuAZoATYBgAtQBCkHQAdoCAwhAAAEIoAMEdIC2wIAtsHuAgHuAJkDABKgDBHSAtsAAAhBAAALoAAEdoC0RYAvsnhDgHqBvCMAEqCMAdIAAtsAAApDWRXX2bOVnjXoDAagDLFdOnwWiAEQHaAssAAUgtsDuAXb5dvYTGPcAfUOM/mZenfAEICZAHaAABB0g1X+m/NMRZn7iCEpMgAACEEAA6gBBB2gCFH5gC+weoCAE9wBNgIAJUAcI6ABtgQEEIIAAxPsAQQeI12GhA7QFRgBiC+weIN4HiOfbBMjmfYB4vnWAeB8gnm9bYLwPEP/vfQiAAAQQgDoCQAdoSwTYArsHCLgHaAIETIA6QEAHCGALDCAA8T5AHS8CUAfodVgCEB2gLbAA9PfFFtg9QO8D9HmrV9wD9IB4HyAmQAGoA/Q+QHSAAhDvAwQBCCAAAXSAgA7QFhiwBXYPEHAP0AQImAB1gIAO0BYYQAACCEAAHSDg+bYFBjzf7gEC7gH6hgBMgDoCQAcIYAsMIAABBKAOENAB2gIDtsDuAQLuAZoAAROgDhDQAQLYAgMIQAABqAMEHaAAtAUGW2D3AN0DBPcATYCACVAHCOgAbYEBBCCAAATQAQI6QFtgwBbYPUDAPUATIOD51gECnm9bYAABCCAAAQGoIwB0gLZEgC2we0KAe4AmQMAEqAMEdIAAtsAAAhBAAOoAAR2gLTBgC+weIAg+9wBNgGACNAHqAEEHKAABBCCAAATQAfrDgA7QFhiwBXYPEHAP0AQImAB1gIAO0BYYQAACCEAAHSDg+bYFBjzf7gECnm8TIGAC1BEAOkAAW2AAAQggAHWAgA7QFhiwBXYPEHAP0AQImAB1gIAOEMAWGEAAAgjAOx2Bc+fO+56bABMfjnPnzvueuwd4cU/IuXPnfc9NgL4BnTs3AeoAdSTOnesAbYEBBCCAAAQQgAACEEAAAghAAAEIIAABBCCAAAQQgIAA9CEAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCPAgbxu+wwRrxo+PAAAAAElFTkSuQmCC" alt="Frame of asterisks" width="320" height="240"></figure></div>
+  <div class="prog"><h3>COUNT</h3><div><p>Counts from 0 to 9 in the middle of the screen, pausing half a second between numbers.</p><pre class="code">100 * COUNT - 0 TO 9 WITH A HALF-SECOND PAUSE
+110 N EQU &gt;8300                ; OUR VARIABLE
+120 START ALL 32
+130  CLR @N                    ; N = 0
+140 LOOP ST @N,V@&gt;016F         ; DIGIT AT ROW 11, COLUMN 15
+150  ADD &#x27;0&#x27;,V@&gt;016F           ; FROM NUMBER TO CHARACTER
+160  CALL PAUSE
+170  INC @N                    ; N = N + 1
+180  CEQ 10,@N                 ; N = 10 ?
+190  BR LOOP                   ; NO: AGAIN
+200  RTN
+210 * SUBROUTINE: 30 SIXTIETHS OF A SECOND
+220 PAUSE CLR @TIMER
+230 WAIT CH 29,@TIMER          ; TIMER &gt; 29 ?
+240  BR WAIT
+250  RTN</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAClklEQVR42u3XIQoAIBREwT2b97+J2azNaBPBP2GCdZGHpvUxASqKEQABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEBAAA0BCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggIAAGgEQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAAB5OlFSzZ7IICUit/pDAKIAIIA8vsXWAARQLwIQQARPxBACnyBbYEAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCAggIYABBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQEAAjQAIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAmgIQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAW5aWzLC+cE6csYAAAAASUVORK5CYII=" alt="The digit 9 in the middle of the screen" width="320" height="240"></figure></div>
+  <div class="prog"><h3>KEYS</h3><div><p>Shows every key pressed in the middle of the screen. Q goes back to the editor.</p><pre class="code">100 * KEYS - SHOWS THE KEYS; Q GOES BACK TO THE EDITOR
+110 START ALL 32
+120  ST 5,@KEYBRD              ; KEYBOARD AS IN BASIC
+130 WAIT SCAN
+140  BR WAIT
+150  CEQ &#x27;Q&#x27;,@KEY
+160  BS DONE
+170  ST @KEY,V@&gt;016F           ; THE KEY IN THE MIDDLE
+180  B WAIT
+190 DONE RTN</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAACjUlEQVR42u3UoREAIBADwdRG/52gXz8FYHCIX7ENZDKXtasBJooRAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQEAADQEIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaARBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAHk28mSi10QQMYG0Q4IIOIHAoj4gQAifiCACCAIIAIIAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaARBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEBNAIgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAjw6JjDLgQ5De/IAAAAASUVORK5CYII=" alt="The key pressed in the middle" width="320" height="240"></figure></div>
+  <div class="prog"><h3>STARS</h3><div><p>Fills the screen with asterisks at random places, until you press a key.</p><pre class="code">100 * STARS - RANDOM ASTERISKS UNTIL A KEY
+110 POS EQU &gt;8300              ; A WORD: &gt;8300-8301
+120 START ALL 32
+130 STAR RAND 23               ; ROW 0-23
+140  CLR @POS
+150  ST @RANDOM,@POS+1         ; POS = ROW
+160  DSLL 5,@POS               ; POS = ROW TIMES 32
+170  RAND 31                   ; COLUMN 0-31
+180  ADD @RANDOM,@POS+1        ; PLUS THE COLUMN
+190  ST &#x27;*&#x27;,V@0(@POS)          ; INTO THE SCREEN TABLE
+200  SCAN
+210  BR STAR                   ; NO KEY: AGAIN
+220  RTN</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAGW0lEQVR42u3dMW7jMBAFUJ7N979JatVOHSNICoEazvxXPGyxcGLR9M9gSFHr9XW9ARItgwAIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAAIIQAABCCAAAQQggAAEEIAAAhBAAALEBOBa68e/T7+++/WDABwSglWv7379IACbfvE/Pfn67tcPAlAFqAIEAagHqAcIAhBAAAIIQAABqAc2bXx2j9/d31/9/s3PmddvFThwElaN393fX/3+zc95128fYMjE+2t8do/f3d9f/f7Nz7nXrwL0F1gFaH6qAPUY9AD1AM1PPUAAq8AAAhBAAOohuL7U6z+9R+rzDagAp4eDVcLsVdzuq9xWge2jcn0Dr//0fZI+XxWgCsj1qwB9vnqAemCuXw/Q52sVGEAAAghAgJk9wOoejR7h2Z//7mfG+Hx6Xv9ymkmfVSyrxLWnxUxfpU2cn8t5dufvY7JPsPa8wOn79JLnpwpQBagCVAGqAPUA9QD1APUA9QABrAIDCEAAAaiH4fqn9njNDwFoMKziRa/ymx8C0HNz7eM6bp+jfZgIQH/hVYAqQASgHo8eoPmBAAQQgAACEMAzQeb1sPSg0GN2Gkzr97f7NBLw/fVc4HHnFdqHhn2mKkAVoOBDBagHqAfoy4QeoFVgAAEIIAAB+gXg9Gd6VL9/PcTZ90KbHwMqwDX8qW7V71/4zT4Nx/xoGoDTn+tb/f7tI5x9HqL5oQJUAfoLrwI0P/QA9QD1ePQAzQ+rwAACEEAAAghAPT73guoxIgCt8jrNxyqzAMQ+P8/Vzd1nKABRAapAVIACED1APSg9QAEIIAABBCCAAMzsseih6LGZPwIwepXN5LXKav4IwLh9VvZR2Wdn/ghAFaCJq8IyfwSgHqCJo8dm/ghAAAEIIAABBKAeix6bHrD5IQCtshlfuwDMDwFon5XxtQ/U/BCA/gIZXxWg+SEA9SCMrx6g+SEAAQQggAAEEIBTekR3/z+9h3X6+OpxCkCnxfzz8+/+f/oq5unja5VbADov8Jeff/f/0/exnT6+9jkKQH9BVYAqQBWgANRD0QPUA9QDFIAAAhBAAAIIQPSg0npQ7iUWgFhFj16FFH4CEPso4/ahOU9QAKKCUQEKPgGIHpYeoPkkAAEEIIAABBCAemD9Xq8Hlz0+Xe/FFoCDVkGrX28VNnt8Op7GIwAH7IOrfr19eNnj0/k8RgGoAlQBogJED1AP0PzWAwSwCgwgAAEEILk9Kj00BCDRq5TCDwFI3D41++gQgKgABR8CED1AnxcCEEAAAghAAAH4fA/q9Hth03to7jU2Pu4F3rwKefppKOkLCE6bMT4qwA370E4/Dy99H53zBo2P8wBVgCpAFY7xUQHqAeoBuj7jIwABBCCAAAQQgHp8r7BnkuixIQCbr7Kl//z094cAjNxnlf7z098fAlAF6OerABGAeoB6gHqACEAAAQggAAEE4In3AuNeZPLGz2kwOI2G2PFzHiDOIyR2/FSAqGBQAeoBooeFHiCAVWAAAQggAOl7L6tnnpzdY64ev9R7rQVg0Gk2y1Pvjt5lUD1+iaftCMCA8ww99/jsfabV45d83qIAVAGqAFWAKkD0APUA9QD1AAGsAgMIQAABiB7L1B6he4XdC4xVtuhVYuHnNBjss4o7T855gc4DRAWoAhR8KkD0APUAzVc9QACrwAACEEAAkncvqB6Z+SMAiT4NxJfL/BGAjNtn5bnL5o8ARAWoAjR/BCB6gHpM5o8ABBCAAAIQQACS1kPq/swKn6/xE4C0XgX25TV+ApC4fYD2uRk/AYgK0BfX+AlA9AB9XsZPAAIIQAABCNAxAPWY0IO7PFMmuQK0yohV2MtTBdMC0D4z7MO7PFdaBagCRAWoAtQD1ANED1AP0CowgAAEEIAAAlAPKajH0/2ZKbt7eHp8AtBpLcMnf/en5u1exRV+AtB5fQP3eXV/bvLufXz2+QlAFaAKUAUo+ASgHqAeoB6g74sABBCAAAIQQAC6l9j1mZ8+fwHoNBnXZ35Gf/4C0HmCb+fJmZ+pn78AVCG5PvNTBYgemR6g+akHCGAVGEAAAghAAAEIIAABBCCAAAQQgAACEEAAAghAAAEIIAABBCCAAAQQgAACEEAAAghAAAEIIAABBCCAAAQQgAAfvgGSNa/UMNanGAAAAABJRU5ErkJggg==" alt="Asterisks scattered over the screen" width="320" height="240"></figure></div>
+  <div class="prog"><h3>CHARACTER</h3><div><p>Defines a red heart and writes a row of them: <code>CALL CHAR</code> and <code>CALL COLOR</code> in GPL.</p><pre class="code">100 * CHARACTER - LIKE CALL CHAR AND CALL COLOR
+110 START ALL 32
+120  MOVE 8,G@HEART,V@&gt;0C00    ; CHARACTER 128
+130  ST &gt;60,V@&gt;0390            ; RED ON TRANSPARENT
+140  FMT
+150  ROW 11
+160  COL 6
+170  HCHAR 20,128
+180  FEND
+190 WAIT SCAN
+200  BR WAIT
+210  RTN
+220 HEART BYTE &gt;6C,&gt;FE,&gt;FE,&gt;FE,&gt;7C,&gt;38,&gt;10,&gt;00</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAACrElEQVR42u3UIQrAMBBFwZwtviZnzy2qq1uIDLHdLGTEwMJ3K16p9/MCnKh4AiCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggIoEcAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAngAIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIYIDermG+7faIHQHcHr8Vu/3vHQEUQLsAIoACaBdABDBBBO32qB0BTBVBuz16RwBTRNBu37UjgAACCCCAAAIIIIAAAggIoEcAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCAngAIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAugRgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIHCwD6iXEhBQ9muSAAAAAElFTkSuQmCC" alt="A row of red hearts" width="320" height="240"></figure></div>
+  <div class="prog"><h3>MELODY</h3><div><p>Plays C D E F G with a sound list, while the program waits for a key.</p><pre class="code">100 * MELODY - C D E F G WITH A SOUND LIST
+110 START ALL 32
+120  FMT
+130  ROW 11
+140  COL 11
+150  HTEXT &#x27;C D E F G&#x27;
+160  FEND
+170  DST NOTES,@&gt;8300          ; ADDRESS OF THE LIST
+180  I/O 0,@&gt;8300              ; 0 = LIST IN THE PROGRAM
+190 WAIT SCAN
+200  BR WAIT
+210  RTN
+220 * BLOCK: HOW MANY BYTES, THE BYTES FOR THE CHIP, DURATION
+230 NOTES BYTE 3,&gt;8B,&gt;1A,&gt;92,20 ; C  262 HZ
+240  BYTE 2,&gt;8C,&gt;17,20         ; D  294 HZ
+250  BYTE 2,&gt;83,&gt;15,20         ; E  330 HZ
+260  BYTE 2,&gt;81,&gt;14,20         ; F  349 HZ
+270  BYTE 2,&gt;8D,&gt;11,40         ; G  392 HZ
+280  BYTE 1,&gt;9F,0              ; SILENCE, END</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAACxElEQVR42u3ZMQ6FIBBAwT2b97+JtbV2liTARoI7xRQWEF3zX74ax3ndABWFIQACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIICAABoEIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCAgggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAICaAiAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIYPEbHfGaWZuxvneP2fUZ14AAsnH8Wse9e4wELPP8v16PAPKjAM7uIYAIIAK46BF69Nw9AiOAAlj+H6AAIoDeAQogfhuG4CvwDl+BV14/AggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAmgIgAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIICCABgEIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAggggAACCCCAAAIIIIAAAggggAACCLCPB0ayOFdd5zR7AAAAAElFTkSuQmCC" alt="C D E F G written in the middle of the screen" width="320" height="240"></figure></div>
+  <div class="prog"><h3>SPRITE</h3><div><p>A red ball crosses the screen, moved by the interpreter.</p><pre class="code">100 * SPRITE - A BALL CROSSING THE SCREEN
+110 START ALL 32
+120  MOVE 8,G@BALL,V@&gt;0400     ; PATTERN 128
+130  MOVE 5,G@ATTR,V@&gt;0300     ; POSITION, PATTERN, COLOR
+140  MOVE 4,G@SPEED,V@&gt;0780    ; VELOCITY
+150  ST 1,@MOTION              ; ONE SPRITE IN MOTION
+160 WAIT SCAN
+170  BR WAIT
+180  CLR @MOTION                ; STOPS THE MOTION
+190  ST &gt;D0,V@&gt;0300            ; NO SPRITES
+200  RTN
+210 BALL BYTE &gt;3C,&gt;7E,&gt;FF,&gt;FF,&gt;FF,&gt;FF,&gt;7E,&gt;3C
+220 ATTR BYTE 95,0,128,&gt;06,&gt;D0 ; Y, X, PATTERN, COLOR; END
+230 SPEED BYTE 0,16,0,0        ; Y VEL., X VEL., 2 FOR THE SYSTEM</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAAClklEQVR42u3aoQEAIAhFQWazW5zdLcxmzEaTgQu3wA+vQLS1E6CiMAIggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIICKAhAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQCMAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaAhBAAAEEEEAAAeSjOfrFJiCAJeMngiCApeMngiCAAmgjEEABBARQAAEBdAQBBNAbDCCAAAIIIICAABoBEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBAQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQE0AiAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgggwLMDZYG/a5WHYmoAAAAASUVORK5CYII=" alt="Red ball halfway across the screen" width="320" height="240"></figure></div>
+  <div class="prog"><h3>WALKER</h3><div><p>Move the @ with E, S, D, X, like the arrow keys; Q goes back to the editor. It brings together keyboard, comparisons, screen positions and arithmetic on words.</p><pre class="code">100 * WALKER - MOVE THE @ WITH E S D X; Q TO END
+110 POS EQU &gt;8300              ; POSITION ON THE SCREEN
+120 START ALL 32
+130  BACK 2                    ; GREEN SCREEN
+140  ST 5,@KEYBRD
+150  DST 368,@POS              ; ROW 11, COLUMN 16
+160 DRAW ST &#x27;@&#x27;,V@0(@POS)
+170 GETKEY SCAN
+180  BR GETKEY
+190  ST 32,V@0(@POS)           ; ERASES THE @
+200  CEQ &#x27;E&#x27;,@KEY
+210  BS UP
+220  CEQ &#x27;X&#x27;,@KEY
+230  BS DOWN
+240  CEQ &#x27;S&#x27;,@KEY
+250  BS LEFT
+260  CEQ &#x27;D&#x27;,@KEY
+270  BS RIGHT
+280  CEQ &#x27;Q&#x27;,@KEY
+290  BS DONE
+300  B DRAW
+310 UP DCH 31,@POS             ; NOT ON THE TOP ROW?
+320  BR DRAW
+330  DSUB 32,@POS
+340  B DRAW
+350 DOWN DCH 735,@POS          ; ON THE BOTTOM ROW?
+360  BS DRAW
+370  DADD 32,@POS
+380  B DRAW
+390 LEFT DCEQ 0,@POS
+400  BS DRAW
+410  DDEC @POS
+420  B DRAW
+430 RIGHT DCEQ 767,@POS
+440  BS DRAW
+450  DINC @POS
+460  B DRAW
+470 DONE RTN</pre></div><figure class="tv"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUAAAADwCAYAAABxLb1rAAACnUlEQVR42u3ZoQ0AIRREwW2FVqiersAhMRjCHzHi7Ia8kCNt9AlQUYwACCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAgJoCEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBAQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEBNAIgAACCCCAAAIIIIAAAggggAACCCCAAAIIIDx00JPNHgggpeJ3+kYA4fsAugUigJQOoBsgAogboF0QQCr+AwQBxCswzoURAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQEAADQEIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAgAAaARBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQQQAABBBBAAAEEEEAAAQQE0BCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIIAAAggggAACCCCAAAIIIMC1Bf7gRqyRc4V6AAAAAElFTkSuQmCC" alt="The at sign on the green screen" width="320" height="240"></figure></div>
 </section>
 
 <section class="chapter" id="colori">
@@ -1193,7 +1218,7 @@ quit   exit
 
 <section class="chapter" id="scratchpad">
   <h2 class="ch">System variables</h2>
-  <p>xga99 already knows these names: you can write <code>@KEY</code> instead of <code>@&gt;8375</code>, <code>@TIMER</code> instead of <code>@&gt;8379</code>.</p>
+  <p>The GPL Editor and xga99 already know these names: you can write <code>@KEY</code> instead of <code>@&gt;8375</code>, <code>@TIMER</code> instead of <code>@&gt;8379</code>. The editor also knows the names of the VDP tables (<code>SCREEN</code>, <code>COLTAB</code>, <code>PATTAB</code>, <code>SPRATT</code>, <code>SPRMOT</code>, <code>SPRPAT</code>), which xga99 does not: <code>mkcart.py</code> and <code>listing.py</code> add the <code>EQU</code> lines needed.</p>
   <div class="scroll"><table>
     <tr><th>Address</th><th>Name</th><th>Contents</th></tr>
     <tr><td><code>&gt;8374</code></td><td><b>KEYBRD</b></td><td>Keyboard mode for <code>SCAN</code></td></tr>
@@ -1268,54 +1293,54 @@ quit   exit
 </section>
 
 <section class="chapter" id="strumenti">
-  <h2 class="ch">The tools: assembling and running</h2>
+  <h2 class="ch">The tools</h2>
   <div class="cols"><div>
-    <h3 style="margin-top:4px">Installing xga99</h3>
-    <p>xga99 is part of <b>xdt99</b>, a set of TI-99/4A tools written in Python. So you need Python 3 (from python.org, or already there on Linux and macOS). Download xdt99 from <a href="https://github.com/endlos99/xdt99">github.com/endlos99/xdt99</a> and unpack it: <code>xga99.py</code> is in the top folder.</p>
-    <h3>Assembling</h3>
-    <p>At the command prompt, in your file's folder:</p>
+    <h3 style="margin-top:4px">The GPL Editor</h3>
+    <p>The <code>GPLEDG.BIN</code> file is in the <code>dist</code> folder of the <a href="https://github.com/fablug-wq/gpl_editor_ti99">gpl_editor_ti99</a> repository, together with the <code>EXAMPLES.DSK</code> disk holding a few sample programs.</p>
+    <p><b class="sans">On the TI.</b> You need the 32K expansion and a FinalGROM 99: copy <code>GPLEDG.BIN</code> to the SD card. The cartridge loads the editor into GRAM, where the editor then writes your programs. <code>SAVE</code> and <code>OLD</code> need a disk system.</p>
+    <p><b class="sans">In an emulator.</b> In js99er, load <code>GPLEDG.BIN</code> as a cartridge and turn on "GRAM enabled" in the options. Without GRAM the editor writes <code>* NO GRAM: RUN NEEDS GRAM</code>: you can type and save, but not run.</p>
+    <p>All the editor's commands (<code>LIST</code>, <code>EDIT</code>, <code>NUM</code>, <code>RES</code>, <code>CODE</code>, <code>SAVE</code>...) are explained in its manual, <code>docs/MANUAL.md</code> in the repository.</p>
+  </div><div>
+    <h3 style="margin-top:4px">On a PC: xga99</h3>
+    <p>xga99 is part of <b>xdt99</b>, a set of TI-99/4A tools written in Python. So you need Python 3 (from python.org, or already there on Linux and macOS). Download xdt99 from <a href="https://github.com/endlos99/xdt99">github.com/endlos99/xdt99</a>: <code>xga99.py</code> is in the top folder. At the command prompt, in your file's folder:</p>
 <pre class="code">python3 xga99.py hello.gpl -o HELLOG.bin</pre>
-    <p>Out comes <code>HELLOG.bin</code>. The final <code>G</code> in the name tells Classic99, js99er and FinalGROM 99 that the file holds GROM. If there is a mistake, xga99 prints the line number and the reason, and makes no file.</p>
+    <p>Out comes <code>HELLOG.bin</code>. The final <code>G</code> in the name tells Classic99, js99er and FinalGROM 99 that the file holds GROM. If there is a mistake, xga99 prints the line number and the reason.</p>
     <table>
       <tr><th>Option</th><th>Effect</th></tr>
       <tr><td><code>-o NAMEG.bin</code></td><td>Name of the file made</td></tr>
       <tr><td><code>-L hello.lst</code></td><td>Listing with the address and bytes of every line</td></tr>
       <tr><td><code>-c</code></td><td>Makes an <code>.rpk</code> cartridge for MAME, adding the header if missing</td></tr>
-      <tr><td><code>-n "NAME"</code></td><td>The name in the menu, with <code>-c</code></td></tr>
     </table>
-  </div><div>
-    <h3 style="margin-top:4px">Running</h3>
-    <p><b class="sans">Classic99.</b> Cartridge menu, User, Open, and choose the <code>...G.bin</code> file.</p>
-    <p><b class="sans">js99er.</b> In the browser, at js99er.net: open the cartridge file with the load button.</p>
-    <p><b class="sans">MAME.</b> <code>mame ti99_4a -cart hello.rpk</code>, with the file made by <code>xga99.py -c</code>.</p>
-    <p><b class="sans">FinalGROM 99.</b> Copy <code>HELLOG.bin</code> to the SD card: the cartridge loads it into GRAM and the program shows up in the menu like a real cartridge.</p>
-    <h3>Commands to remember</h3>
-<pre class="code">python3 xga99.py prog.gpl -o PROGG.bin
-python3 xga99.py prog.gpl -o PROGG.bin -L prog.lst
-python3 xga99.py -c prog.gpl -n "MY GAME"</pre>
   </div></div>
+  <h3>Commands to remember</h3>
+<pre class="code">python3 tools/mkcart.py PROG "MY GAME" -o PROGG.BIN
+python3 tools/listing.py unnumber PROG &gt; prog.gpl
+python3 tools/listing.py number prog.gpl &gt; PROG
+python3 xga99.py prog.gpl -o PROGG.bin -L prog.lst</pre>
+    <p>The first three are in the <code>tools</code> folder of the GPL Editor's repository; mkcart uses xga99, which it looks for in <code>tools/ext/xdt99</code> (<code>tools/setup.sh</code> downloads it).</p>
 </section>
 
 <section class="chapter" id="errori">
   <h2 class="ch">Common mistakes</h2>
-  <p>GPL has no messages like <code>* BAD VALUE</code>: a mistake usually locks up the TI or fills the screen with odd symbols. These are the most common slips.</p>
+  <p>The editor checks every line when you press ENTER and refuses the wrong ones; RUN finds other mistakes. But a GPL program that goes wrong while running gives no messages like <code>* BAD VALUE</code>: it usually locks up the TI or fills the screen with odd symbols. These are the most common slips.</p>
   <div class="scroll"><table class="stack">
     <thead><tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody>
-    <tr><td>The TI locks up at the end of the program</td><td>No final loop: the interpreter runs the data that follows</td><td>End with <code>done B done</code> or <code>EXIT</code></td></tr>
+    <tr><td><code>* INCORRECT STATEMENT</code> on a line with a comment</td><td>A comment after an instruction with no operands (<code>SCAN</code>, <code>RTN</code>, <code>FMT</code>...)</td><td>Put the comment on a line starting with <code>*</code></td></tr>
+    <tr><td><code>* INCORRECT STATEMENT</code> with a <code>*</code> in the operands</td><td>The editor does not know <code>*</code> and <code>/</code> in expressions</td><td>Write the value: <code>V@160</code> instead of <code>V@32*5</code></td></tr>
+    <tr><td>A label taken for an instruction</td><td>The label has the name of an instruction, such as <code>BACK</code> or <code>EXIT</code></td><td>Another name, or a colon: <code>BACK:</code></td></tr>
+    <tr><td>The TI locks up at the end of the program</td><td>No <code>RTN</code>: the interpreter runs the data that follows</td><td>End with <code>RTN</code>; if the TI is stuck, FCTN = (QUIT) and choose GPL EDITOR again</td></tr>
     <tr><td>A condition never works, or always does</td><td>Between the comparison and <code>BS</code>/<code>BR</code> there is an instruction that clears COND</td><td>Branch right after the comparison</td></tr>
-    <tr><td>Wrong characters on the screen</td><td>You added 96 as in BASIC, or used lower case</td><td>ASCII code as it is; draw the lower case letters</td></tr>
-    <tr><td>The color only changes the border</td><td><code>BACK</code> does not touch the characters' background</td><td>Transparent background in the color table</td></tr>
+    <tr><td>Wrong characters on the screen</td><td>You added 96 as in BASIC</td><td>Write the ASCII code as it is</td></tr>
     <tr><td>Colors off by one</td><td>BASIC codes used in GPL</td><td>Subtract 1</td></tr>
     <tr><td><code>MOVE</code> copies nonsense</td><td>Label without <code>G@</code></td><td>Write <code>G@label</code></td></tr>
     <tr><td>A counter goes haywire</td><td>Byte and word mixed up, or an index stepped with <code>INC</code></td><td><code>DINC</code>, <code>DST</code>, <code>DADD</code> for words and indexes</td></tr>
     <tr><td>The sprite does not show, or too many do</td><td>No <code>&gt;D0</code> after the last sprite</td><td>Add <code>&gt;D0</code> to the attributes</td></tr>
     <tr><td>The sprite has a random shape</td><td>Pattern below <code>&gt;80</code>: it reads the screen</td><td>Patterns <code>&gt;80</code> to <code>&gt;EF</code></td></tr>
-    <tr><td><code>Unknown symbol</code> error on a comment</td><td>Comment with <code>*</code> after the operands</td><td>After an instruction use <code>;</code></td></tr>
     <tr><td>Everything off by one row or column</td><td>Counting from 1 as in BASIC</td><td>GPL counts from 0</td></tr>
     <tr><td>Odd behaviour after a while</td><td>Variables at system addresses</td><td>Variables between <code>&gt;8300</code> and <code>&gt;8349</code></td></tr>
-    <tr><td><code>@KEY</code> or <code>@TIMER</code> reads the wrong byte</td><td>One of your labels has a system name, such as <code>KEY</code>, <code>TIMER</code> or <code>MOTION</code>: xga99 silently uses your label</td><td>Choose another name</td></tr>
+    <tr><td><code>@KEY</code> or <code>@TIMER</code> reads the wrong byte</td><td>One of your labels or <code>EQU</code> lines has a system name: yours wins</td><td>Choose another name</td></tr>
   </tbody></table></div>
-  <p>To find a mistake, have the program write the suspect variables in a corner of the screen, or watch the scratchpad in the emulator's debugger while the program runs.</p>
+  <p>To find a mistake, have the program write the suspect variables in a corner of the screen. In the editor, <code>CODE</code> shows the bytes of every line and <code>SHOW</code> the value of an expression, for example <code>SHOW START</code> after a RUN.</p>
 </section>
 
 <section class="chapter" id="glossario">
@@ -1328,12 +1353,14 @@ python3 xga99.py -c prog.gpl -n "MY GAME"</pre>
     <tr><td><b>Label</b></td><td>A name standing for a program address or, with <code>EQU</code>, any number</td></tr>
     <tr><td><b>FMT</b></td><td>The sublanguage for writing on the screen</td></tr>
     <tr><td><b>GPL</b></td><td>Graphics Programming Language, the TI-99/4A's interpreted language</td></tr>
+    <tr><td><b>GPL Editor</b></td><td>The editor for writing and running GPL on the TI, in numbered lines like BASIC</td></tr>
     <tr><td><b>GRAM</b></td><td>Memory that behaves like a GROM but can be written (FinalGROM 99, GRAM Kracker)</td></tr>
     <tr><td><b>GROM</b></td><td>Graphics ROM, the memory holding GPL programs</td></tr>
     <tr><td><b>Index</b></td><td>A scratchpad word added to an address: <code>V@0(@pos)</code></td></tr>
     <tr><td><b>Interpreter</b></td><td>The program in the console ROM that runs GPL</td></tr>
     <tr><td><b>Header</b></td><td>The first bytes of a cartridge GROM, read by the TI to build its menu</td></tr>
     <tr><td><b>Sound list</b></td><td>A series of commands for the sound chip, played in the background</td></tr>
+    <tr><td><b>mkcart</b></td><td>The tool that turns an editor listing into a cartridge</td></tr>
     <tr><td><b>Word</b></td><td>Two consecutive bytes, a value from 0 to 65535</td></tr>
     <tr><td><b>Scratchpad</b></td><td>The CPU's 256 bytes of fast RAM, <code>&gt;8300</code> to <code>&gt;83FF</code></td></tr>
     <tr><td><b>Sprite</b></td><td>A figure moving over the screen, handled by the video chip</td></tr>
@@ -1341,7 +1368,7 @@ python3 xga99.py -c prog.gpl -n "MY GAME"</pre>
     <tr><td><b>xga99</b></td><td>The GPL assembler of the xdt99 package</td></tr>
   </tbody></table></div>
   <footer>
-    <p><b>Sources.</b> The <a href="https://github.com/endlos99/xdt99/blob/master/doc/MANUAL.md">xdt99 manual</a> for xga99's syntax; the <a href="https://github.com/endlos99/xdt99/blob/master/examples/gahello.gpl">gahello.gpl</a> example for FMT, sprites and sound; TI's <i>User's Reference Guide</i> for the TI-99/4A (Texas Instruments, 1981) as the model. Every instruction and every program was checked by running it on js99er with the console's original ROM and GROMs.</p>
+    <p><b>Sources.</b> The GPL Editor's manual (<code>docs/MANUAL.md</code>) for the editor and mkcart; the <a href="https://github.com/endlos99/xdt99/blob/master/doc/MANUAL.md">xdt99 manual</a> for xga99's syntax; the <a href="https://github.com/endlos99/xdt99/blob/master/examples/gahello.gpl">gahello.gpl</a> example for FMT, sprites and sound; TI's <i>User's Reference Guide</i> for the TI-99/4A (Texas Instruments, 1981) as the model. Every instruction and every program was checked by running it in the GPL Editor on js99er, with the console's original ROM and GROMs.</p>
   </footer>
 </section>
 </div>
