@@ -1,0 +1,17 @@
+* MELODIA - DO RE MI FA SOL con una lista di suoni
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'MELODIA'
+start  all 32
+       dst note,@>8300         ; indirizzo della lista
+       i/o 0,@>8300            ; 0 = lista in GROM
+fine   b fine
+* ogni blocco: quanti byte, i byte per il chip, durata
+note   byte 3,>8b,>1a,>92,20   ; DO  262 Hz
+       byte 2,>8c,>17,20       ; RE  294 Hz
+       byte 2,>83,>15,20       ; MI  330 Hz
+       byte 2,>81,>14,20       ; FA  349 Hz
+       byte 2,>8d,>11,40       ; SOL 392 Hz
+       byte 1,>9f,0            ; silenzio, fine lista
+       end

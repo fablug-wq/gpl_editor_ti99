@@ -1,0 +1,43 @@
+* OMINO - muovi la @ con E S D X; Q per uscire
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'OMINO'
+pos    equ >8300               ; posizione sullo schermo (parola)
+start  all 32
+       back 2
+       st 5,@>8374
+       dst 368,@pos            ; riga 11, colonna 16
+mostra st '@',v@0(@pos)
+tasto  scan
+       br tasto
+       st 32,v@0(@pos)         ; cancella la @
+       ceq 'E',@>8375
+       bs su
+       ceq 'X',@>8375
+       bs giu
+       ceq 'S',@>8375
+       bs sin
+       ceq 'D',@>8375
+       bs des
+       ceq 'Q',@>8375
+       bs esci
+       b mostra
+su     dch 31,@pos             ; non in prima riga?
+       br mostra
+       dsub 32,@pos
+       b mostra
+giu    dch 735,@pos            ; non in ultima riga?
+       bs mostra
+       dadd 32,@pos
+       b mostra
+sin    dceq 0,@pos
+       bs mostra
+       ddec @pos
+       b mostra
+des    dceq 767,@pos
+       bs mostra
+       dinc @pos
+       b mostra
+esci   exit
+       end

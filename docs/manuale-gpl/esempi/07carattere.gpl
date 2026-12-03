@@ -1,0 +1,16 @@
+* CARATTERE - come CALL CHAR e CALL COLOR
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'CARATTERE'
+start  all 32
+       move 8,g@cuore,v@>0c00  ; carattere >80: >0800 + >80*8
+       st >60,v@>0390          ; gruppo >80-87: rosso su trasp.
+       fmt
+       row 11
+       col 6
+       hchar 20,>80
+       fend
+fine   b fine
+cuore  byte >6c,>fe,>fe,>fe,>7c,>38,>10,>00
+       end

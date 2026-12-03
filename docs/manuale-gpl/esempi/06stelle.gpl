@@ -1,0 +1,16 @@
+* STELLE - asterischi in posizioni casuali
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'STELLE'
+pos    equ >8300               ; parola: >8300-8301
+start  all 32
+stella rand 23                 ; riga 0-23
+       clr @pos
+       st @>8378,@pos+1        ; POS = riga
+       dsll 5,@pos             ; POS = riga * 32
+       rand 31                 ; colonna 0-31
+       add @>8378,@pos+1       ; POS = riga * 32 + colonna
+       st '*',v@0(@pos)        ; scrive nella tabella schermo
+       b stella
+       end

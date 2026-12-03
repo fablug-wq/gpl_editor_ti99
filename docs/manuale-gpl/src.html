@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPL – Guida di riferimento</title>
+<style>
+/* VOICE: a 1981 home-computer reference manual, friendly and exact
+   IDEA: the printed TI-99/4A guide - bold grotesque titles, two columns, "Esempi:" on the right
+   PICTURE: pixel lettering drawn with the console's own character set, real screen captures
+   COLOUR and TYPE: paper white, ink black, the TMS9918A palette as accents; Archivo, Source Serif 4, IBM Plex Mono
+   LAYOUT: cover, quick guide, three parts; each entry text left, examples right, stacked on phones */
+{{FONTS}}
+:root{color-scheme:light;--paper:#fbfaf6;--ink:#141414;--mute:#5d5d5a;--rule:#141414;--soft:#ecebe5;
+  --c1:#000;--c2:#21c842;--c3:#5edc78;--c4:#5455ed;--c5:#7d76fc;--c6:#d4524d;--c7:#42ebf5;--c8:#fc5554;
+  --c9:#ff7978;--c10:#d4c154;--c11:#e6ce80;--c12:#21b03b;--c13:#c95bba;--c14:#cccccc;--c15:#fff;
+  --acc:var(--c4)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;background:#d9d8d2}
+body{margin:0;color:var(--ink);font:400 17px/1.55 'Source Serif 4',Georgia,serif;overflow-x:clip}
+a{color:inherit}
+.sheet{max-width:1080px;margin:0 auto;background:var(--paper);box-shadow:0 0 0 1px #0001,0 10px 40px #0002}
+.page{padding:clamp(28px,5vw,72px) clamp(18px,6vw,84px)}
+h1,h2,h3,h4,.sans,nav,table,.fmt,.quick{font-family:Archivo,Helvetica,Arial,sans-serif}
+code,pre,.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+code{font-size:.86em;background:var(--soft);padding:.05em .3em;border-radius:3px;white-space:nowrap}
+p{margin:0 0 .8em}
+
+/* cover */
+.cover{background:#161616;color:#f4f2ea;padding:clamp(28px,6vw,80px) clamp(18px,6vw,84px) 0;position:relative;overflow:hidden}
+.cover .brand{font:700 14px/1 Archivo,sans-serif;letter-spacing:.02em;color:#bdbab0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cover .title{margin:clamp(36px,8vw,96px) 0 0;position:relative;width:fit-content;max-width:100%}
+.cover .title svg{display:block;max-width:100%;height:auto}
+.cover .title .sh{position:absolute;left:0;top:0}
+.cover h1{font:800 italic clamp(40px,7.4vw,84px)/1 Archivo,sans-serif;margin:28px 0 10px;letter-spacing:-.01em}
+.cover .lead{font:400 clamp(18px,2.2vw,23px)/1.4 'Source Serif 4',serif;max-width:34em;color:#d8d5cb;margin:0}
+.cover .silver{margin:clamp(36px,7vw,80px) calc(-1*clamp(18px,6vw,84px)) 0;height:clamp(56px,9vw,96px);
+  background:linear-gradient(#d7d6d0,#a9a8a2 55%,#8d8c86);display:flex;align-items:center;padding:0 clamp(18px,6vw,84px);gap:6px}
+.cover .silver span{flex:1;height:38%;border-radius:2px;box-shadow:inset 0 -2px 0 #0003}
+.cover .silver b{font:800 14px Archivo,sans-serif;color:#2b2b28;margin-left:14px;white-space:nowrap}
+
+/* quick guide + contents */
+.quick h2,.toc h2{font:800 clamp(28px,4vw,40px)/1.05 Archivo,sans-serif;margin:0 0 18px;border-top:4px solid var(--rule);padding-top:12px}
+.quick ul{list-style:none;margin:0;padding:0;columns:4 150px;column-gap:28px;font-size:15px}
+.quick li{break-inside:avoid;padding:2px 0;border-bottom:1px dotted #0003;display:flex;justify-content:space-between;gap:8px}
+.quick li a{text-decoration:none;font-weight:700}
+.quick li span{color:var(--mute);font-size:13px;white-space:nowrap}
+.toc ol{margin:0;padding:0;list-style:none;columns:2 300px;column-gap:40px}
+.toc li{break-inside:avoid;margin:0 0 14px}
+.toc li>a{font:800 18px Archivo,sans-serif;text-decoration:none}
+.toc li ul{list-style:none;padding:0;margin:4px 0 0;font-size:15px;color:var(--mute)}
+.toc li ul a{text-decoration:none}
+
+/* parts and chapters */
+.part{background:var(--acc);color:#fff;padding:clamp(36px,6vw,72px) clamp(18px,6vw,84px)}
+.part p{font:700 16px Archivo,sans-serif;margin:0 0 6px;opacity:.85}
+.part h1{font:800 clamp(38px,6vw,64px)/1 Archivo,sans-serif;margin:0}
+.part .blurb{font:400 19px/1.45 'Source Serif 4',serif;max-width:36em;margin:18px 0 0;opacity:.95}
+.p1{--acc:var(--c4)}.p2{--acc:var(--c6)}.p3{--acc:var(--c12)}
+h2.ch{font:800 clamp(30px,4.6vw,46px)/1.05 Archivo,sans-serif;margin:0 0 22px;padding-top:14px;border-top:5px solid var(--acc)}
+h3{font:800 24px/1.15 Archivo,sans-serif;margin:34px 0 10px}
+h4{font:800 15px Archivo,sans-serif;margin:0 0 8px}
+section.chapter{padding-bottom:12px}
+
+/* instruction entry, TI style */
+.entry{border-top:1.5px solid var(--rule);margin:40px 0 0;padding-top:12px}
+.entry>h3{font:800 clamp(28px,3.6vw,38px)/1 Archivo,sans-serif;margin:0}
+.entry>h3 small{font-weight:700;font-size:.62em;color:var(--mute);margin-left:.3em}
+.entry .what{font:700 15px Archivo,sans-serif;margin:4px 0 16px}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3.5vw,44px)}
+.fmt{font-style:normal;font-weight:700;font-size:15.5px;background:var(--soft);border-left:4px solid var(--acc);padding:8px 12px;margin:0 0 14px;white-space:pre-wrap;font-family:'IBM Plex Mono',monospace}
+.fmt i{font-family:'Source Serif 4',serif;font-weight:400;font-size:1.08em}
+.ex h4{font-size:16px}
+pre{overflow-x:auto;margin:0 0 14px}
+.ex pre{font-size:14px;line-height:1.5;margin:0 0 4px}
+.ex .r{font:400 14px/1.45 'IBM Plex Mono',monospace;color:var(--mute);margin:0 0 16px;padding-left:7ch}
+pre.code{font-size:14px;line-height:1.5;background:#fff;border:1px solid #0002;border-left:4px solid var(--acc);padding:12px 14px}
+.note{border:2px solid var(--ink);padding:12px 16px;margin:18px 0;background:#fff}
+.note b:first-child{font-family:Archivo,sans-serif}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0 20px}
+th{font-weight:800;text-align:left;border-bottom:2px solid var(--ink);padding:6px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid #0002;padding:6px 10px 6px 0;vertical-align:top}
+td code,th code{white-space:nowrap}
+.formula{font:500 17px 'IBM Plex Mono',monospace;text-align:center;padding:12px;margin:8px 0 16px;border-top:1px solid #0003;border-bottom:1px solid #0003}
+
+/* pictures */
+figure{margin:0}
+.tv{background:#2a2a28;padding:10px;border-radius:10px;box-shadow:inset 0 0 0 2px #0006;width:fit-content;max-width:100%}
+.tv img{display:block;width:320px;max-width:100%;height:auto;image-rendering:pixelated;border-radius:4px}
+figcaption{font:400 14px/1.4 Archivo,sans-serif;color:var(--mute);margin-top:8px}
+.grid{width:100%;max-width:620px;height:auto;display:block;font:600 9px Archivo,sans-serif}
+.grid line{stroke:#0003;stroke-width:.6}.grid .g-bg{fill:#fff}.grid .g-row{fill:#5455ed22}.grid .g-col{fill:#5455ed22}.grid .g-hit{fill:var(--c6)}
+.grid .g-n{fill:#555;text-anchor:middle}
+.vmap .row{display:grid;grid-template-columns:8.5em 7.5em minmax(0,1fr);gap:10px;align-items:center;font:400 14.5px Archivo,sans-serif;padding:5px 0;border-bottom:1px solid #0002}
+.vmap .bar{height:14px;background:var(--acc);border-radius:2px;min-width:3px}
+.vmap .row.free .bar{background:repeating-linear-gradient(135deg,#21b03b 0 6px,#5edc78 6px 12px)}
+.sw{display:inline-block;width:1.6em;height:1.1em;border:1px solid #0004;vertical-align:-.2em;border-radius:2px}
+.sw.t{background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/8px 8px}
+.prog{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:start;margin:10px 0 30px}
+.prog h3{grid-column:1/-1;margin:20px 0 0;border-top:1.5px solid var(--rule);padding-top:12px}
+.firstrun{display:grid;grid-template-columns:minmax(0,1.2fr) auto;gap:28px;align-items:start}
+.cond{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:700 15px Archivo,sans-serif;margin:8px 0 18px}
+.cond span{border:2px solid var(--ink);padding:8px 12px;background:#fff}
+.cond i{font-style:normal;font-size:20px}
+nav.bar{position:sticky;top:0;z-index:5;background:#161616;color:#eee;font:700 14px Archivo,sans-serif}
+nav.bar .scroll{display:flex;gap:4px;white-space:nowrap;padding:8px clamp(10px,3vw,40px);max-width:1080px;margin:0 auto}
+nav.bar a{text-decoration:none;padding:6px 10px;border-radius:4px;flex:none}
+nav.bar a:hover,nav.bar a:focus-visible{background:#ffffff22;outline:none}
+footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
+@media(max-width:760px){.cols,.prog,.firstrun{grid-template-columns:minmax(0,1fr)}body{font-size:16px}
+  .vmap .row{grid-template-columns:minmax(0,1fr) auto;}.vmap .bar{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #0002}
+  .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font:700 12px Archivo,sans-serif;color:var(--mute)}.stack td:empty{display:none}}
+@media print{
+  @page{size:A4;margin:16mm 15mm 18mm;
+    @bottom-left{content:"Guida di riferimento GPL";font:700 9pt Archivo,sans-serif;color:#555}
+    @bottom-right{content:counter(page);font:700 9pt Archivo,sans-serif}}
+  @page:first{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+  html{background:none}body{font-size:10.5pt}
+  .sheet{box-shadow:none;max-width:none;background:none}
+  nav.bar{display:none}
+  .page{padding:0}
+  .cover{height:297mm;padding:22mm 18mm 0;display:flex;flex-direction:column;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cover .silver{margin:auto -18mm 0}
+  .cover h1{font-size:54pt}
+  .part{break-before:page;margin:0;padding:22mm 14mm 18mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .part + .page h2.ch:first-child{margin-top:12mm}
+  .chapter{break-before:page;padding-bottom:0}
+  .chapter>:last-child,.cols>div>:last-child,.ex>:last-child{margin-bottom:0}
+  .part + .page .chapter:first-child{break-before:auto}
+  .quick,.toc{break-before:page}
+  .entry,.prog,.note,figure,table,pre,.formula,.vmap{break-inside:avoid}
+  h2,h3,h4{break-after:avoid}
+  .keep{break-inside:avoid}
+  table.stack{break-inside:auto}tr{break-inside:avoid}
+  .cols{grid-template-columns:1.15fr 1fr}
+  .prog{grid-template-columns:minmax(0,1fr) 58mm;gap:6mm}
+  .prog pre.code,.firstrun pre.code{font-size:7.6pt;overflow:visible;white-space:pre}
+  .tv{padding:2.2mm;border-radius:2.5mm}.tv img{width:100%}
+  .ex .tv,.prog .tv,.firstrun .tv{width:58mm}
+  .firstrun{grid-template-columns:minmax(0,1fr) 58mm}
+  pre.code,.ex pre{font-size:8.6pt}
+  table{font-size:9.5pt}
+  td,th{padding-top:3.5px;padding-bottom:3.5px}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<header class="cover">
+  <div class="brand"><span>TI-99/4A · Graphics Programming Language</span><span>Per chi comincia</span></div>
+  <div class="title">
+    {{PIX:GPL:22:#d4524d:sh}}
+    <div style="position:relative;left:-9px;top:-9px">{{PIX:GPL:22:#f4f2ea}}</div>
+  </div>
+  <h1>Guida di riferimento</h1>
+  <p class="lead">Il linguaggio con cui è scritto il cuore del TI-99/4A, spiegato come il manuale del TI BASIC: le memorie, ogni istruzione con i suoi esempi, nove cartucce complete da provare.</p>
+  <div class="silver" aria-hidden="true">
+    <span style="background:var(--c1)"></span><span style="background:var(--c2)"></span><span style="background:var(--c3)"></span><span style="background:var(--c4)"></span><span style="background:var(--c5)"></span><span style="background:var(--c6)"></span><span style="background:var(--c7)"></span><span style="background:var(--c8)"></span><span style="background:var(--c9)"></span><span style="background:var(--c10)"></span><span style="background:var(--c11)"></span><span style="background:var(--c12)"></span><span style="background:var(--c13)"></span><span style="background:var(--c14)"></span><span style="background:var(--c15)"></span>
+    <b>TMS9918A</b>
+  </div>
+</header>
+
+<nav class="bar" aria-label="Sezioni"><div class="scroll">
+  <a href="#rapida">Guida rapida</a><a href="#parte1">I · Informazioni generali</a><a href="#parte2">II · Riferimento</a><a href="#basic">Dal BASIC</a><a href="#parte3">III · Programmi e appendici</a><a href="#strumenti">Strumenti</a>
+</div></nav>
+
+<div class="page quick" id="rapida">
+  <h2>Guida rapida al GPL</h2>
+  <ul>
+    <li><a href="#i-abs">ABS</a><span>Aritmetica</span></li>
+    <li><a href="#i-add">ADD</a><span>Aritmetica</span></li>
+    <li><a href="#i-all">ALL</a><span>Schermo</span></li>
+    <li><a href="#i-and">AND</a><span>Logica</span></li>
+    <li><a href="#i-b">B</a><span>Salti</span></li>
+    <li><a href="#i-back">BACK</a><span>Schermo</span></li>
+    <li><a href="#i-b">BR</a><span>Salti</span></li>
+    <li><a href="#i-b">BS</a><span>Salti</span></li>
+    <li><a href="#i-call">CALL</a><span>Sottoprogrammi</span></li>
+    <li><a href="#i-cmp">CARRY</a><span>Confronti</span></li>
+    <li><a href="#i-case">CASE</a><span>Salti</span></li>
+    <li><a href="#i-cmp">CEQ</a><span>Confronti</span></li>
+    <li><a href="#i-cmp">CGE</a><span>Confronti</span></li>
+    <li><a href="#i-cmp">CGT</a><span>Confronti</span></li>
+    <li><a href="#i-cmp">CH</a><span>Confronti</span></li>
+    <li><a href="#i-cmp">CHE</a><span>Confronti</span></li>
+    <li><a href="#i-cmp">CLOG</a><span>Confronti</span></li>
+    <li><a href="#i-clr">CLR</a><span>Dati</span></li>
+    <li><a href="#sprite">COINC</a><span>Sprite</span></li>
+    <li><a href="#i-cmp">CZ</a><span>Confronti</span></li>
+    <li><a href="#i-inc">DEC</a><span>Aritmetica</span></li>
+    <li><a href="#i-inc">DECT</a><span>Aritmetica</span></li>
+    <li><a href="#i-mul">DIV</a><span>Aritmetica</span></li>
+    <li><a href="#i-ex">EX</a><span>Dati</span></li>
+    <li><a href="#i-exit">EXIT</a><span>Altre</span></li>
+    <li><a href="#i-fetch">FETCH</a><span>Altre</span></li>
+    <li><a href="#fmt">FMT</a><span>Schermo</span></li>
+    <li><a href="#i-cmp">GT</a><span>Confronti</span></li>
+    <li><a href="#i-cmp">H</a><span>Confronti</span></li>
+    <li><a href="#i-io">I/O</a><span>Suono</span></li>
+    <li><a href="#i-inc">INC</a><span>Aritmetica</span></li>
+    <li><a href="#i-inc">INCT</a><span>Aritmetica</span></li>
+    <li><a href="#i-and">INV</a><span>Logica</span></li>
+    <li><a href="#i-move">MOVE</a><span>Dati</span></li>
+    <li><a href="#i-mul">MUL</a><span>Aritmetica</span></li>
+    <li><a href="#i-abs">NEG</a><span>Aritmetica</span></li>
+    <li><a href="#i-and">OR</a><span>Logica</span></li>
+    <li><a href="#i-cmp">OVF</a><span>Confronti</span></li>
+    <li><a href="#i-push">PUSH</a><span>Altre</span></li>
+    <li><a href="#i-rand">RAND</a><span>Casuali</span></li>
+    <li><a href="#i-call">RTN</a><span>Sottoprogrammi</span></li>
+    <li><a href="#i-call">RTNC</a><span>Sottoprogrammi</span></li>
+    <li><a href="#i-scan">SCAN</a><span>Tastiera</span></li>
+    <li><a href="#i-sll">SLL</a><span>Logica</span></li>
+    <li><a href="#i-sll">SRA</a><span>Logica</span></li>
+    <li><a href="#i-sll">SRC</a><span>Logica</span></li>
+    <li><a href="#i-sll">SRL</a><span>Logica</span></li>
+    <li><a href="#i-st">ST</a><span>Dati</span></li>
+    <li><a href="#i-add">SUB</a><span>Aritmetica</span></li>
+    <li><a href="#i-xml">XML</a><span>Altre</span></li>
+    <li><a href="#i-and">XOR</a><span>Logica</span></li>
+  </ul>
+  <p style="margin-top:18px;font-size:15px">Quasi tutte le istruzioni hanno una seconda forma con la <b>D</b> davanti (<code>DST</code>, <code>DADD</code>, <code>DCEQ</code>...) che lavora su una parola invece che su un byte.</p>
+</div>
+
+<div class="page toc" id="indice">
+  <h2>Indice</h2>
+  <ol>
+    <li><a href="#parte1">I. Informazioni generali</a>
+      <ul><li><a href="#intro">Introduzione</a></li><li><a href="#primo">Il primo programma</a></li><li><a href="#memorie">Le memorie del TI</a></li><li><a href="#operandi">Come si indica un operando</a></li><li><a href="#sorgente">Come si scrive un sorgente</a></li></ul></li>
+    <li><a href="#parte2">II. Sezione di riferimento</a>
+      <ul><li><a href="#dati">Trasferimento dati</a></li><li><a href="#aritmetica">Aritmetica</a></li><li><a href="#logica">Logica e scorrimento</a></li><li><a href="#confronti">Confronti e salti</a></li><li><a href="#sottoprogrammi">Sottoprogrammi</a></li><li><a href="#schermo">Lo schermo</a></li><li><a href="#fmt">Il sottolinguaggio FMT</a></li><li><a href="#tastiera">Tastiera, numeri casuali e tempo</a></li><li><a href="#caratteri">Caratteri e colori</a></li><li><a href="#sprite">Gli sprite</a></li><li><a href="#suono">Il suono</a></li><li><a href="#altre">Altre istruzioni</a></li><li><a href="#basic">Dal BASIC al GPL</a></li></ul></li>
+    <li><a href="#parte3">III. Programmi e appendici</a>
+      <ul><li><a href="#programmi">Nove programmi completi</a></li><li><a href="#colori">Codici dei colori</a></li><li><a href="#vdp">Mappa della VDP RAM</a></li><li><a href="#scratchpad">Variabili di sistema</a></li><li><a href="#stato">Il byte di stato</a></li><li><a href="#tasti">Codici dei tasti</a></li><li><a href="#note">Frequenze delle note</a></li><li><a href="#strumenti">Gli strumenti: assemblare ed eseguire</a></li><li><a href="#errori">Errori frequenti</a></li><li><a href="#glossario">Glossario</a></li></ul></li>
+  </ol>
+</div>
+
+<!-- ============================ PARTE I ============================ -->
+<div class="part p1" id="parte1"><p>Parte I</p><h1>Informazioni generali</h1>
+  <p class="blurb">Che cos'è il GPL, come nasce un programma, dove vivono i dati e come si scrive un sorgente.</p></div>
+
+<div class="page p1">
+<section class="chapter" id="intro">
+  <h2 class="ch">Introduzione</h2>
+  <div class="cols">
+    <div>
+      <p>Il <b>GPL</b> (Graphics Programming Language) è il linguaggio in cui Texas Instruments scrisse il cuore del TI-99/4A: lo schermo iniziale, il menu, le cartucce di sistema e lo stesso TI BASIC. Quando scrivete <code>PRINT</code> in BASIC, è un programma GPL che lo esegue.</p>
+      <p>Il GPL non gira direttamente sul processore TMS9900. Un <b>interprete</b> nella ROM della console legge il programma, un byte alla volta, da memorie speciali chiamate <b>GROM</b>, e ne esegue le istruzioni. Per questo il GPL è più lento dell'assembly, ma molto più compatto e più facile da imparare.</p>
+      <p>TI non pubblicò mai il GPL per il grande pubblico. Oggi lo si scrive sul computer con un assemblatore moderno, <b>xga99</b>, e lo si prova su un emulatore o su un TI vero con la cartuccia <b>FinalGROM 99</b>.</p>
+    </div>
+    <div>
+      <h4>Cosa vi serve</h4>
+      <ul>
+        <li>Un editor di testo, per scrivere i programmi.</li>
+        <li>L'assemblatore <b>xga99</b>, che traduce il testo in una cartuccia.</li>
+        <li>Un emulatore (Classic99, js99er, MAME) oppure un TI-99/4A con FinalGROM 99.</li>
+      </ul>
+      <p>Come installare e usare questi strumenti è spiegato in fondo, nell'appendice <a href="#strumenti">Gli strumenti</a>. Il resto del manuale parla solo di GPL.</p>
+    </div>
+  </div>
+
+  <h3>GPL e TI BASIC a confronto</h3>
+  <div class="scroll"><table>
+    <tr><th></th><th>TI BASIC</th><th>GPL</th></tr>
+    <tr><td><b>Dove si scrive</b></td><td>Sul TI, riga per riga</td><td>In un file di testo, sul computer</td></tr>
+    <tr><td><b>Come parte</b></td><td><code>RUN</code></td><td>Dal menu del TI, come una cartuccia</td></tr>
+    <tr><td><b>Variabili</b></td><td>Nomi come <code>A</code> o <code>NOME$</code></td><td>Indirizzi di memoria, con un'etichetta</td></tr>
+    <tr><td><b>Numeri</b></td><td>Decimali, con la virgola</td><td>Interi: byte (0-255) o parole (0-65535)</td></tr>
+    <tr><td><b>Schermo</b></td><td>Righe e colonne da 1</td><td>Righe e colonne da 0</td></tr>
+    <tr><td><b>Velocità</b></td><td>Lenta</td><td>Più veloce del BASIC, più lenta dell'assembly</td></tr>
+  </table></div>
+
+  <h3>Come usare questa guida</h3>
+  <p>La guida segue lo schema del <i>User's Reference Guide</i> del TI BASIC. La Parte I spiega le basi e porta al primo programma. La Parte II descrive le istruzioni per argomento: per ognuna trovate il <b>formato</b>, una spiegazione e, a destra, gli <b>esempi</b> con il loro risultato. La Parte III raccoglie programmi completi, tabelle e codici.</p>
+  <p>Nei formati, le parole in <i>corsivo</i> vanno sostituite con valori vostri e le parti tra <code>[ ]</code> sono facoltative. I numeri esadecimali hanno il prefisso <code>&gt;</code>, come nei manuali TI: <code>&gt;20</code> vale 32. Tutti gli esempi sono stati eseguiti su un TI-99/4A emulato, con le ROM e le GROM originali della console.</p>
+</section>
+
+<section class="chapter" id="primo">
+  <h2 class="ch">Il primo programma</h2>
+  <p>CIAO pulisce lo schermo, scrive CIAO MONDO! al centro e si ferma. Scrivetelo in un file chiamato <code>ciao.gpl</code>.</p>
+  <div class="firstrun">
+    {{PROG:01ciao}}
+    <figure>{{SHOT:01ciao:Lo schermo del TI con la scritta CIAO MONDO!}}<figcaption>Il risultato: scegliete <b>2 FOR CIAO GPL</b> dal menu.</figcaption></figure>
+  </div>
+  <p>Assemblate il file con xga99: ne esce <code>CIAOG.bin</code>, il contenuto di una GROM di cartuccia (i comandi esatti sono nell'appendice <a href="#strumenti">Gli strumenti</a>). Caricatelo nell'emulatore come cartuccia, oppure copiatelo sulla scheda della FinalGROM 99. Accendete il TI, premete un tasto e scegliete <b>2 FOR CIAO GPL</b>. Per tornare al menu premete FCTN = (QUIT).</p>
+
+  <h3>Riga per riga</h3>
+  <p>Le righe che iniziano con <code>*</code> sono commenti; un commento dopo un'istruzione inizia con <code>;</code>. Le altre fanno questo:</p>
+  <div class="scroll"><table>
+    <tr><th style="width:11em">Riga</th><th>Che cosa fa</th></tr>
+    <tr><td><code>grom &gt;6000</code></td><td>Il codice andrà nella GROM 3, quella delle cartucce, che inizia a <code>&gt;6000</code>.</td></tr>
+    <tr><td>le due <code>data</code></td><td>L'<b>intestazione</b>: il primo byte <code>&gt;AA</code> dice al TI che qui c'è una cartuccia; <code>menu</code> indica dove inizia l'elenco dei programmi.</td></tr>
+    <tr><td><code>menu</code> e <code>stri</code></td><td>La voce del menu: la voce successiva (0 = nessuna), l'indirizzo di partenza <code>start</code>, il nome. <code>stri</code> aggiunge da solo la lunghezza del nome.</td></tr>
+    <tr><td><code>all 32</code></td><td>Riempie lo schermo con il carattere 32, lo spazio: è il <code>CALL CLEAR</code> del GPL.</td></tr>
+    <tr><td><code>fmt</code> ... <code>fend</code></td><td>Scrive sullo schermo: <code>row</code> e <code>col</code> scelgono riga e colonna, <code>htext</code> scrive in orizzontale.</td></tr>
+    <tr><td><code>fine b fine</code></td><td>Salta a sé stesso: il programma resta fermo. Il GPL non ha un <code>END</code> che lo arresta: senza questa riga l'interprete proseguirebbe nei byte che seguono.</td></tr>
+    <tr><td><code>end</code></td><td>Chiude il sorgente. Serve all'assemblatore, non al TI.</td></tr>
+  </table></div>
+</section>
+
+<section class="chapter" id="memorie">
+  <h2 class="ch">Le memorie del TI</h2>
+  <p>In GPL non ci sono variabili con un nome: si lavora direttamente sulle memorie del TI, indicando ogni volta <i>quale</i> memoria e <i>a che indirizzo</i>. Le memorie sono tre.</p>
+  <div class="scroll"><table>
+    <tr><th>Memoria</th><th>Indirizzi</th><th>A cosa serve</th><th>Si scrive</th></tr>
+    <tr><td><b>GROM</b> (o GRAM)</td><td><code>&gt;0000</code>-<code>&gt;FFFF</code></td><td>Il programma GPL e i suoi dati fissi</td><td><code>G@</code></td></tr>
+    <tr><td><b>VDP RAM</b></td><td><code>&gt;0000</code>-<code>&gt;3FFF</code> (16 KB)</td><td>Schermo, forme dei caratteri, colori, sprite</td><td><code>V@</code></td></tr>
+    <tr><td><b>RAM della CPU</b></td><td><code>&gt;8300</code>-<code>&gt;83FF</code> (256 byte)</td><td>Le vostre variabili e quelle del sistema</td><td><code>@</code></td></tr>
+  </table></div>
+  <div class="cols">
+    <div>
+      <p><b class="sans">GROM.</b> Sono otto, ognuna con 8 KB di indirizzi. La GROM 0 (<code>&gt;0000</code>) contiene lo schermo iniziale e le routine di sistema, le GROM 1 e 2 il TI BASIC, le GROM da 3 a 7 (<code>&gt;6000</code>-<code>&gt;FFFF</code>) le cartucce: il vostro programma va qui. Una GROM si può solo leggere; la GRAM, come quella della FinalGROM 99, si comporta allo stesso modo ma si può anche scrivere.</p>
+      <p><b class="sans">VDP RAM.</b> È la memoria del chip video TMS9918A. Tutto ciò che vedete sullo schermo sta qui: scrivete un byte nel posto giusto e appare un carattere. La mappa completa è in <a href="#vdp">appendice</a>.</p>
+    </div>
+    <div>
+      <p><b class="sans">RAM della CPU.</b> Sono solo 256 byte, detti <b>scratchpad</b>, e l'interprete ne usa molti per sé. Per le vostre variabili usate gli indirizzi da <code>&gt;8300</code> a <code>&gt;833F</code>, che il sistema non tocca finché non chiamate le routine di calcolo del BASIC. Da <code>&gt;8370</code> in su ci sono variabili di sistema utili, come il tasto premuto o il numero casuale (<a href="#scratchpad">appendice</a>).</p>
+      <p><b class="sans">Byte e parole.</b> Ogni indirizzo contiene un byte (0-255). Due byte vicini formano una <b>parola</b> (0-65535), con il primo byte come parte alta. Le istruzioni senza <code>D</code> lavorano su un byte, quelle con la <code>D</code> su una parola: <code>DST 5,@&gt;8300</code> scrive <code>&gt;00</code> in <code>&gt;8300</code> e <code>&gt;05</code> in <code>&gt;8301</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="chapter" id="operandi">
+  <h2 class="ch">Come si indica un operando</h2>
+  <p>Un operando dice dove prendere o dove mettere un valore. Prima viene sempre l'<b>origine</b>, poi la <b>destinazione</b>: <code>ST 65,@&gt;8300</code> significa «metti 65 in <code>&gt;8300</code>».</p>
+  <div class="scroll"><table>
+    <tr><th>Modo</th><th>Si scrive</th><th>Esempio</th><th>Significato</th></tr>
+    <tr><td><b>Immediato</b></td><td>un numero</td><td><code>ST 65,@&gt;8300</code></td><td>Il valore 65 stesso (solo come origine)</td></tr>
+    <tr><td><b>RAM</b></td><td><code>@indirizzo</code></td><td><code>ST 65,@&gt;8300</code></td><td>Il byte in <code>&gt;8300</code></td></tr>
+    <tr><td><b>VDP</b></td><td><code>V@indirizzo</code></td><td><code>ST 65,V@&gt;0000</code></td><td>Il byte di VDP <code>&gt;0000</code>: una A in alto a sinistra</td></tr>
+    <tr><td><b>Indicizzato</b></td><td><code>V@ind(@indice)</code></td><td><code>ST 65,V@&gt;0100(@&gt;8304)</code></td><td><code>&gt;0100</code> più la parola in <code>&gt;8304</code>; funziona anche con <code>@</code></td></tr>
+    <tr><td><b>VDP indiretto</b></td><td><code>V*indirizzo</code></td><td><code>ST 65,V*&gt;8302</code></td><td>Il byte di VDP all'indirizzo scritto nella parola <code>&gt;8302</code></td></tr>
+    <tr><td><b>RAM indiretto</b></td><td><code>*indirizzo</code></td><td><code>ST 65,*&gt;8302</code></td><td>Il byte di scratchpad indicato dal byte in <code>&gt;8302</code>, contando da <code>&gt;8300</code></td></tr>
+    <tr><td><b>GROM</b></td><td><code>G@indirizzo</code></td><td><code>MOVE 8,G@forma,V@&gt;0C00</code></td><td>Un dato del programma (solo con <code>MOVE</code>)</td></tr>
+    <tr><td><b>Registro VDP</b></td><td><code>#numero</code></td><td><code>MOVE 1,G@val,#7</code></td><td>Un registro del chip video (solo con <code>MOVE</code>)</td></tr>
+  </table></div>
+  <div class="note"><b>Da ricordare.</b> L'indice è sempre una parola e deve stare nella scratchpad. Le etichette sono solo numeri: per leggere un dato del programma scrivete <code>G@forma</code>, per leggere una variabile <code>@pos</code>. Nell'indiretto RAM il puntatore è un solo byte (<code>&gt;10</code> indica <code>&gt;8310</code>); nell'indiretto VDP è una parola con l'indirizzo completo.</div>
+</section>
+
+<section class="chapter" id="sorgente">
+  <h2 class="ch">Come si scrive un sorgente</h2>
+  <p>Ogni riga ha fino a quattro campi, separati da spazi: <b>etichetta</b>, <b>istruzione</b>, <b>operandi</b>, <b>commento</b>.</p>
+  <pre class="code">ciclo  inc @n             ; N = N + 1</pre>
+  <div class="cols">
+    <div>
+      <p>L'<b>etichetta</b> (<code>ciclo</code>) è un nome a vostra scelta, scritto dalla prima colonna: vale l'indirizzo della riga e serve come destinazione dei salti. Le righe senza etichetta iniziano con uno spazio. Le istruzioni si possono scrivere in maiuscolo o in minuscolo. Gli operandi sono separati da virgole; il commento inizia con <code>;</code>.</p>
+      <p>Si possono scrivere espressioni con <code>+ - * /</code> e parentesi: <code>V@32*11+15</code> è la riga 11, colonna 15 dello schermo. L'assemblatore calcola da sinistra a destra senza precedenze, quindi <code>2+3*4</code> vale 20: usate le parentesi.</p>
+    </div>
+    <div>
+      <table>
+        <tr><th>Si scrive</th><th>Vale</th><th>Note</th></tr>
+        <tr><td><code>65</code></td><td>65</td><td>Decimale</td></tr>
+        <tr><td><code>&gt;41</code></td><td>65</td><td>Esadecimale</td></tr>
+        <tr><td><code>:01000001</code></td><td>65</td><td>Binario</td></tr>
+        <tr><td><code>'A'</code></td><td>65</td><td>Codice del carattere</td></tr>
+        <tr><td><code>-1</code></td><td><code>&gt;FF</code></td><td>In una parola <code>&gt;FFFF</code></td></tr>
+      </table>
+    </div>
+  </div>
+  <h3>Direttive</h3>
+  <p>Le direttive non sono istruzioni del TI: sono ordini all'assemblatore.</p>
+  <div class="scroll"><table>
+    <tr><th>Direttiva</th><th>Esempio</th><th>Effetto</th></tr>
+    <tr><td><b>GROM</b></td><td><code>GROM &gt;6000</code></td><td>La GROM in cui va il codice che segue</td></tr>
+    <tr><td><b>AORG</b></td><td><code>AORG &gt;0100</code></td><td>Sposta il codice a un indirizzo dentro la GROM</td></tr>
+    <tr><td><b>EQU</b></td><td><code>punti EQU &gt;8304</code></td><td>Dà un nome a un numero: da qui in poi <code>@punti</code> vale <code>@&gt;8304</code></td></tr>
+    <tr><td><b>BYTE</b></td><td><code>BYTE 1,2,&gt;FF</code></td><td>Inserisce dei byte</td></tr>
+    <tr><td><b>DATA</b></td><td><code>DATA &gt;1234,start</code></td><td>Inserisce delle parole</td></tr>
+    <tr><td><b>TEXT</b></td><td><code>TEXT 'CIAO'</code></td><td>Inserisce i codici dei caratteri</td></tr>
+    <tr><td><b>STRI</b></td><td><code>STRI 'CIAO'</code></td><td>Come <code>TEXT</code>, preceduto dalla lunghezza</td></tr>
+    <tr><td><b>BSS</b></td><td><code>BSS 10</code></td><td>Lascia 10 byte a zero</td></tr>
+    <tr><td><b>COPY</b></td><td><code>COPY 'altro.gpl'</code></td><td>Include un altro file sorgente</td></tr>
+    <tr><td><b>END</b></td><td><code>END</code></td><td>Fine del sorgente</td></tr>
+  </table></div>
+
+  <h3>L'intestazione della cartuccia</h3>
+  <div class="cols">
+    <div>
+      <p>Perché il TI veda il programma nel menu, la GROM deve iniziare con un'intestazione di 16 byte. Il primo è la firma <code>&gt;AA</code>, il secondo un numero di versione libero; a <code>&gt;6006</code> c'è l'indirizzo della prima voce del menu. Gli altri byte restano a zero.</p>
+      <p>Ogni voce è formata dall'indirizzo della voce successiva (0 se è l'ultima), dall'indirizzo di partenza e dal nome. Il TI mostra le voci in ordine inverso rispetto alla catena.</p>
+    </div>
+    <aside class="ex">
+      <h4>Esempio:</h4>
+<pre>       grom &gt;6000
+       data &gt;aa01,0,0,voce1,0,0,0,0
+voce1  data voce2,gioco1
+       stri 'PRIMO GIOCO'
+voce2  data 0,gioco2
+       stri 'SECONDO GIOCO'</pre>
+      <p class="r">--nel menu: 2 FOR SECONDO GIOCO<br>--          3 FOR PRIMO GIOCO</p>
+    </aside>
+  </div>
+</section>
+</div>
+
+<!-- ============================ PARTE II ============================ -->
+<div class="part p2" id="parte2"><p>Parte II</p><h1>Sezione di riferimento</h1>
+  <p class="blurb">Le istruzioni del GPL, raggruppate per argomento. Ogni voce ha il formato, la spiegazione e, a destra, gli esempi con il loro risultato.</p></div>
+
+<div class="page p2">
+<section class="chapter" id="dati">
+  <h2 class="ch">Trasferimento dati</h2>
+
+  <div class="entry" id="i-st"><h3>ST <small>DST</small></h3><p class="what">(Store: copia un valore)</p>
+    <div class="cols"><div>
+      <p class="fmt">ST <i>origine</i>,<i>destinazione</i>
+DST <i>origine</i>,<i>destinazione</i></p>
+      <p><code>ST</code> copia un byte, <code>DST</code> una parola. È l'istruzione più usata del GPL: corrisponde a <code>LET</code> del BASIC.</p>
+      <p>Il valore che c'era nella destinazione viene sostituito; l'origine resta com'è.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       st 0,@&gt;8300</pre><p class="r">--N = 0</p>
+<pre>       st 'A',v@0</pre><p class="r">--una A in alto a sinistra</p>
+<pre>       dst 368,@&gt;8302</pre><p class="r">--&gt;8302 = &gt;01, &gt;8303 = &gt;70</p>
+<pre>       dst '00',v@30</pre><p class="r">--scrive 00 in alto a destra</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-clr"><h3>CLR <small>DCLR</small></h3><p class="what">(Clear: azzera)</p>
+    <div class="cols"><div>
+      <p class="fmt">CLR <i>destinazione</i></p>
+      <p>Mette a zero un byte (<code>CLR</code>) o una parola (<code>DCLR</code>). <code>CLR @n</code> fa lo stesso di <code>ST 0,@n</code> ma occupa meno spazio.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       clr @&gt;8379</pre><p class="r">--azzera il contatore TIMER</p>
+<pre>       dclr @pos</pre><p class="r">--POS = 0 (due byte)</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-ex"><h3>EX <small>DEX</small></h3><p class="what">(Exchange: scambia)</p>
+    <div class="cols"><div>
+      <p class="fmt">EX <i>origine</i>,<i>destinazione</i></p>
+      <p>Scambia il contenuto dei due operandi, senza bisogno di una variabile d'appoggio.</p>
+    </div><aside class="ex"><h4>Esempio:</h4>
+<pre>       st 1,@&gt;8301
+       st 2,@&gt;8302
+       ex @&gt;8301,@&gt;8302</pre><p class="r">--ora &gt;8301 vale 2 e &gt;8302 vale 1</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-move"><h3>MOVE</h3><p class="what">(copia un blocco di byte)</p>
+    <div class="cols"><div>
+      <p class="fmt">MOVE <i>quanti</i>,<i>origine</i>,<i>destinazione</i></p>
+      <p>Copia <i>quanti</i> byte da una memoria all'altra: GROM, VDP, RAM o registri VDP. <i>quanti</i> può essere un numero oppure una parola in memoria.</p>
+      <p>È l'unica istruzione che legge dalla GROM (<code>G@</code>) e che scrive nei registri del chip video (<code>#</code>).</p>
+      <p>I byte vengono copiati uno alla volta, dal primo all'ultimo. Si può sfruttarlo per riempire una zona: si scrive il primo byte, poi si copia la zona su sé stessa spostata di uno.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       move 8,g@cuore,v@&gt;0c00</pre><p class="r">--definisce la forma del carattere 128</p>
+<pre>       move 5,g@testo,v@32*5</pre><p class="r">--copia 5 lettere in riga 5</p>
+<pre>       move 1,g@colore,#7</pre><p class="r">--scrive il registro VDP 7</p>
+<pre>       st &gt;f0,v@&gt;0380
+       move 31,v@&gt;0380,v@&gt;0381</pre><p class="r">--32 byte uguali: tutti i caratteri<br>  bianchi su trasparente</p>
+    </aside></div></div>
+</section>
+
+<section class="chapter" id="aritmetica">
+  <h2 class="ch">Aritmetica</h2>
+  <p>Tutte le operazioni lavorano su numeri interi. Il risultato va nella destinazione, che viene sostituita.</p>
+
+  <div class="entry" id="i-add"><h3>ADD <small>SUB</small></h3><p class="what">(somma e sottrazione)</p>
+    <div class="cols"><div>
+      <p class="fmt">ADD <i>origine</i>,<i>destinazione</i>
+SUB <i>origine</i>,<i>destinazione</i></p>
+      <p><code>ADD</code> aggiunge l'origine alla destinazione, <code>SUB</code> la toglie. Con <code>DADD</code> e <code>DSUB</code> si lavora su parole.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       st 10,@&gt;8300
+       sub 3,@&gt;8300</pre><p class="r">--&gt;8300 vale 7</p>
+<pre>       dadd 32,@pos</pre><p class="r">--scende di una riga sullo schermo</p>
+<pre>       add '0',v@&gt;016f</pre><p class="r">--la cifra 0-9 diventa il suo carattere</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-inc"><h3>INC <small>INCT DEC DECT</small></h3><p class="what">(più o meno uno o due)</p>
+    <div class="cols"><div>
+      <p class="fmt">INC <i>destinazione</i>      <span class="mono" style="font-weight:400">+1</span>
+INCT <i>destinazione</i>     <span class="mono" style="font-weight:400">+2</span>
+DEC <i>destinazione</i>      <span class="mono" style="font-weight:400">-1</span>
+DECT <i>destinazione</i>     <span class="mono" style="font-weight:400">-2</span></p>
+      <p>Come <code>N=N+1</code> in BASIC. Con la <code>D</code> (<code>DINC</code>, <code>DDEC</code>...) agiscono su una parola. <code>INCT</code> è comodo per scorrere una tabella di parole.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       inc @n</pre><p class="r">--N = N + 1</p>
+<pre>       ddec @pos</pre><p class="r">--una colonna a sinistra</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-mul"><h3>MUL <small>DIV</small></h3><p class="what">(moltiplicazione e divisione)</p>
+    <div class="cols"><div>
+      <p class="fmt">MUL <i>origine</i>,<i>destinazione</i>
+DIV <i>origine</i>,<i>destinazione</i></p>
+      <p>Il risultato di <code>MUL</code> è grande il doppio: moltiplicando due byte si ottiene una parola, scritta a partire dalla destinazione.</p>
+      <p><code>DIV</code> vuole il dividendo grande il doppio, già nella destinazione, e lascia quoziente e resto uno dopo l'altro.</p>
+      <p>Con <code>DMUL</code> e <code>DDIV</code> lo stesso vale per le parole: prodotto e dividendo occupano quattro byte, quoziente e resto una parola ciascuno.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       st 20,@&gt;8320
+       mul 13,@&gt;8320</pre><p class="r">--&gt;8320-8321 = 260 (&gt;0104)</p>
+<pre>       dst 100,@&gt;8324
+       div 7,@&gt;8324</pre><p class="r">--&gt;8324 = 14 (quoziente)<br>--&gt;8325 = 2 (resto)</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-abs"><h3>NEG <small>ABS</small></h3><p class="what">(il segno)</p>
+    <div class="cols"><div>
+      <p class="fmt">NEG <i>destinazione</i>
+ABS <i>destinazione</i></p>
+      <p><code>NEG</code> cambia segno, <code>ABS</code> dà il valore assoluto.</p>
+      <p>Il GPL non sa se un numero è «con segno»: un byte <code>&gt;FB</code> vale 251 oppure -5 a seconda di come lo usate. Sono i confronti a fare la differenza: <code>CH</code> legge i numeri senza segno, <code>CGT</code> con il segno.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       st 5,@n
+       neg @n</pre><p class="r">--N = -5 (&gt;FB)</p>
+<pre>       abs @n</pre><p class="r">--N = 5</p>
+    </aside></div></div>
+</section>
+
+<section class="chapter" id="logica">
+  <h2 class="ch">Logica e scorrimento</h2>
+  <p>Queste istruzioni lavorano sui singoli bit. Servono per i colori (due numeri in un byte), le forme dei caratteri e le moltiplicazioni veloci.</p>
+
+  <div class="entry" id="i-and"><h3>AND <small>OR XOR INV</small></h3><p class="what">(operazioni sui bit)</p>
+    <div class="cols"><div>
+      <p class="fmt">AND <i>origine</i>,<i>destinazione</i>
+OR <i>origine</i>,<i>destinazione</i>
+XOR <i>origine</i>,<i>destinazione</i>
+INV <i>destinazione</i></p>
+      <p><code>AND</code> tiene solo i bit accesi in tutti e due, <code>OR</code> accende i bit accesi nell'origine, <code>XOR</code> li inverte. <code>INV</code> inverte tutti i bit della destinazione.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       st &gt;3c,@n
+       and &gt;0f,@n</pre><p class="r">--N = &gt;0C: resta la cifra bassa</p>
+<pre>       or &gt;f0,v@&gt;0390</pre><p class="r">--disegno bianco per i caratteri<br>  128-135</p>
+<pre>       st &gt;0f,@n
+       inv @n</pre><p class="r">--N = &gt;F0</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-sll"><h3>SLL <small>SRL SRA SRC</small></h3><p class="what">(scorrimento dei bit)</p>
+    <div class="cols"><div>
+      <p class="fmt">SLL <i>quanti</i>,<i>destinazione</i>
+SRL <i>quanti</i>,<i>destinazione</i>
+SRA <i>quanti</i>,<i>destinazione</i>
+SRC <i>quanti</i>,<i>destinazione</i></p>
+      <p><code>SLL</code> sposta i bit a sinistra, <code>SRL</code> a destra; in tutti e due i casi entrano zeri. <code>SRA</code> sposta a destra conservando il segno, <code>SRC</code> fa ruotare: i bit che escono a destra rientrano a sinistra.</p>
+      <p>Spostare a sinistra di 1 moltiplica per 2, di 5 moltiplica per 32. È il modo veloce di passare da una riga dello schermo al suo indirizzo.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       st 3,@n
+       sll 2,@n</pre><p class="r">--N = 12</p>
+<pre>       clr @pos
+       st @riga,@pos+1
+       dsll 5,@pos
+       add @colonna,@pos+1</pre><p class="r">--POS = riga * 32 + colonna</p>
+    </aside></div></div>
+</section>
+
+<section class="chapter" id="confronti">
+  <h2 class="ch">Confronti e salti</h2>
+  <div class="cols"><div>
+    <p>In GPL non esiste <code>IF ... THEN</code>. Una decisione si prende in due passi: un <b>confronto</b> accende o spegne un bit chiamato <b>COND</b>, poi un <b>salto</b> condizionato guarda quel bit.</p>
+    <p>COND fa parte del <a href="#stato">byte di stato</a>, all'indirizzo <code>&gt;837C</code>.</p>
+  </div><div>
+    <div class="cond"><span>CEQ 'Q',@KEY</span><i>→</i><span style="background:var(--c11)">COND acceso?</span><i>→</i><span>BS esci</span></div>
+  </div></div>
+
+  <div class="entry" id="i-cmp"><h3>CEQ <small>CH CHE CGT CGE CLOG CZ</small></h3><p class="what">(le istruzioni di confronto)</p>
+    <p>Ogni confronto si legge così: «la <i>destinazione</i> è ... rispetto all'<i>origine</i>?». Se la risposta è sì, COND si accende. Con la <code>D</code> (<code>DCEQ</code>, <code>DCH</code>...) si confrontano parole.</p>
+    <div class="scroll"><table>
+      <tr><th>Istruzione</th><th>Accende COND se...</th><th>Esempio</th></tr>
+      <tr><td><code>CEQ s,d</code></td><td>d è uguale a s</td><td><code>CEQ 10,@n</code>: N = 10?</td></tr>
+      <tr><td><code>CH s,d</code></td><td>d è maggiore di s, senza segno (0-255)</td><td><code>CH 29,@&gt;8379</code>: TIMER &gt; 29?</td></tr>
+      <tr><td><code>CHE s,d</code></td><td>d è maggiore o uguale a s, senza segno</td><td><code>CHE 'A',@&gt;8375</code></td></tr>
+      <tr><td><code>CGT s,d</code></td><td>d è maggiore di s, con segno (-128-127)</td><td><code>CGT 0,@dx</code>: DX positivo?</td></tr>
+      <tr><td><code>CGE s,d</code></td><td>d è maggiore o uguale a s, con segno</td><td><code>CGE 0,@dx</code></td></tr>
+      <tr><td><code>CLOG s,d</code></td><td>d e s non hanno bit accesi in comune</td><td><code>CLOG &gt;01,@n</code>: N è pari?</td></tr>
+      <tr><td><code>CZ d</code></td><td>d vale zero</td><td><code>CZ @vite</code></td></tr>
+    </table></div>
+    <p>Non c'è un «minore di»: si usa il contrario con il salto opposto. «Se N &lt; 10» diventa «se non N ≥ 10», cioè <code>CHE 10,@n</code> seguito da <code>BR</code>. Le istruzioni <code>H</code>, <code>GT</code>, <code>CARRY</code> e <code>OVF</code> copiano in COND un altro bit del byte di stato; servono di rado.</p>
+  </div>
+
+  <div class="entry" id="i-b"><h3>B <small>BS BR</small></h3><p class="what">(Branch: salta)</p>
+    <div class="cols"><div>
+      <p class="fmt">B <i>etichetta</i>
+BS <i>etichetta</i>
+BR <i>etichetta</i></p>
+      <p><code>B</code> salta sempre, come <code>GOTO</code>. <code>BS</code> salta se COND è acceso (Branch if Set), <code>BR</code> se è spento (Branch if Reset).</p>
+      <p><code>BS</code> e <code>BR</code> raggiungono solo etichette nella stessa GROM (8 KB); <code>B</code> va ovunque.</p>
+      <div class="note"><b>Attenzione.</b> Molte istruzioni spengono COND, per esempio <code>ADD</code>, <code>INC</code> e <code>RTN</code>; altre, come <code>ST</code> e <code>MOVE</code>, lo lasciano com'è. La regola sicura: il salto condizionato va <b>subito dopo</b> il confronto.</div>
+    </div><aside class="ex"><h4>IF N=5 THEN ... ELSE ...</h4>
+<pre>       ceq 5,@n
+       br altro
+       ...            ; parte THEN
+       b dopo
+altro  ...            ; parte ELSE
+dopo   ...</pre>
+      <h4>FOR N=0 TO 9 ... NEXT N</h4>
+<pre>       clr @n
+ciclo  ...            ; corpo
+       inc @n
+       ceq 10,@n
+       br ciclo</pre><p class="r">--ripete con N da 0 a 9</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-case"><h3>CASE <small>DCASE</small></h3><p class="what">(scelta multipla)</p>
+    <div class="cols"><div>
+      <p class="fmt">CASE <i>destinazione</i></p>
+      <p>Corrisponde a <code>ON N GOTO</code> del BASIC, ma conta da zero. Dopo <code>CASE</code> si scrive un elenco di <code>BR</code>: se la destinazione vale 0 si esegue il primo, se vale 1 il secondo, e così via. <code>CASE</code> spegne COND, quindi questi <code>BR</code> saltano sempre.</p>
+      <p>Non c'è controllo: se la destinazione supera le voci previste, il programma finisce nei byte che seguono.</p>
+    </div><aside class="ex"><h4>Esempio:</h4>
+<pre>       case @scelta
+       br zero
+       br uno
+       br due</pre><p class="r">--SCELTA = 2: salta a DUE</p>
+    </aside></div></div>
+</section>
+
+<section class="chapter" id="sottoprogrammi">
+  <h2 class="ch">Sottoprogrammi</h2>
+  <div class="entry" id="i-call"><h3>CALL <small>RTN RTNC</small></h3><p class="what">(come GOSUB e RETURN)</p>
+    <div class="cols"><div>
+      <p class="fmt">CALL <i>etichetta</i>
+RTN
+RTNC</p>
+      <p>Un sottoprogramma è un pezzo di programma che termina con <code>RTN</code>. <code>CALL</code> ci salta e ricorda da dove ripartire al ritorno. <code>RTN</code> spegne COND.</p>
+      <p><code>RTNC</code> torna lasciando COND com'è: serve quando il sottoprogramma deve rispondere sì o no. L'ultima istruzione prima di <code>RTNC</code> è un confronto, e chi ha chiamato usa subito <code>BS</code> o <code>BR</code>.</p>
+      <p>Gli indirizzi di ritorno stanno in una piccola pila nella scratchpad: un sottoprogramma può chiamarne un altro, ma evitate catene lunghe e non uscite mai da un sottoprogramma con <code>B</code>.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       call pausa
+       ...
+pausa  clr @&gt;8379
+attesa ch 29,@&gt;8379
+       br attesa
+       rtn</pre><p class="r">--aspetta mezzo secondo</p>
+<pre>       call muro
+       bs fermo
+       ...
+muro   ceq '#',v@0(@pos)
+       rtnc</pre><p class="r">--salta a FERMO se c'è un #</p>
+    </aside></div></div>
+</section>
+
+<section class="chapter" id="schermo">
+  <h2 class="ch">Lo schermo</h2>
+  <div class="cols"><div>
+    <p>Lo schermo ha 24 righe e 32 colonne, numerate da 0. Ogni casella è un byte della VDP RAM, a partire da <code>&gt;0000</code>:</p>
+    <p class="formula">indirizzo = riga × 32 + colonna</p>
+    <p>Per scrivere un carattere basta mettere il suo codice nel byte giusto. La casella rossa nella griglia è la riga 11, colonna 15: 11 × 32 + 15 = 367, cioè <code>V@&gt;016F</code>.</p>
+    <div class="note"><b>Due differenze dal BASIC.</b> Il TI BASIC aggiunge 96 a ogni carattere prima di scriverlo: in GPL il codice ASCII va scritto così com'è. E quando una cartuccia parte, sono definiti solo i caratteri da 32 a 95: spazio, cifre, punteggiatura e maiuscole. Le minuscole vanno disegnate da voi.</div>
+  </div><figure>{{GRID}}<figcaption>Le 768 caselle dello schermo: righe 0-23, colonne 0-31.</figcaption></figure></div>
+
+  <div class="entry" id="i-all"><h3>ALL</h3><p class="what">(riempie lo schermo)</p>
+    <div class="cols"><div>
+      <p class="fmt">ALL <i>carattere</i></p>
+      <p>Scrive <i>carattere</i> in tutte le 768 caselle. <code>ALL 32</code> è il <code>CALL CLEAR</code> del GPL.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       all 32</pre><p class="r">--schermo pulito</p>
+<pre>       all '*'</pre><p class="r">--schermo pieno di asterischi</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-back"><h3>BACK</h3><p class="what">(colore dello sfondo)</p>
+    <div class="cols"><div>
+      <p class="fmt">BACK <i>colore</i></p>
+      <p>Imposta il colore di sfondo del chip video. <i>colore</i> è un <a href="#colori">codice VDP</a> da 0 a 15: il codice del BASIC meno 1.</p>
+      <p>A differenza di <code>CALL SCREEN</code>, da solo colora solo il bordo: i caratteri hanno uno sfondo proprio, ciano, che copre il resto. Per colorare tutto lo schermo rendete trasparente lo sfondo dei caratteri, come nell'esempio.</p>
+    </div><aside class="ex"><h4>Esempio:</h4>
+<pre>       back 6
+       st &gt;f0,v@&gt;0380
+       move 31,v@&gt;0380,v@&gt;0381</pre><p class="r">--schermo rosso scuro,<br>  scritte bianche</p>
+      {{SHOT:02colori:Schermo rosso scuro con la scritta SCRITTE BIANCHE}}
+    </aside></div></div>
+</section>
+
+<section class="chapter" id="fmt">
+  <h2 class="ch">Il sottolinguaggio FMT</h2>
+  <div class="cols"><div>
+    <p><code>FMT</code> apre un piccolo linguaggio dedicato allo schermo, che si chiude con <code>FEND</code>. Dentro il blocco valgono solo questi comandi, che ricordano <code>DISPLAY AT</code>, <code>CALL HCHAR</code> e <code>CALL VCHAR</code>.</p>
+    <p>I numeri nei comandi sono costanti scritte nel programma. Dopo ogni scrittura la posizione avanza, come il carrello di una macchina da scrivere; riga e colonna correnti stanno in <code>&gt;837E</code> (YPT) e <code>&gt;837F</code> (XPT).</p>
+    <table>
+      <tr><th>Comando</th><th>Effetto</th></tr>
+      <tr><td><code>ROW riga</code></td><td>Va alla riga (0-23)</td></tr>
+      <tr><td><code>COL colonna</code></td><td>Va alla colonna (0-31)</td></tr>
+      <tr><td><code>ROW+ quante</code></td><td>Scende di <i>quante</i> righe</td></tr>
+      <tr><td><code>COL+ quante</code></td><td>Avanza di <i>quante</i> colonne</td></tr>
+      <tr><td><code>HTEXT 'testo'</code></td><td>Scrive il testo in orizzontale</td></tr>
+      <tr><td><code>VTEXT 'testo'</code></td><td>Scrive il testo in verticale</td></tr>
+      <tr><td><code>HCHAR quanti,car</code></td><td>Ripete un carattere in orizzontale</td></tr>
+      <tr><td><code>VCHAR quanti,car</code></td><td>Ripete un carattere in verticale</td></tr>
+      <tr><td><code>HSTR quanti,@ind</code></td><td>Scrive <i>quanti</i> byte presi dalla RAM della CPU</td></tr>
+      <tr><td><code>BIAS valore</code></td><td>Aggiunge <i>valore</i> a ogni carattere scritto dopo</td></tr>
+      <tr><td><code>FOR volte</code> ... <code>FEND</code></td><td>Ripete i comandi fino al <code>FEND</code></td></tr>
+    </table>
+  </div><aside class="ex"><h4>Esempio:</h4>
+<pre>       fmt
+       row 0
+       col 0
+       hchar 32,'*'
+       row 1
+       col 0
+       vchar 22,'*'
+       row 8
+       for 3
+       col 12
+       htext 'GPL!'
+       row+ 2
+       fend
+       fend</pre><p class="r">--il primo FEND chiude il FOR,<br>  il secondo il blocco FMT</p>
+    {{SHOT:03cornice:Una cornice di asterischi con tre scritte GPL!}}
+    <p class="r" style="margin-top:8px">--programma completo: CORNICE</p>
+<pre>       fmt
+       bias 1
+       htext 'HAL'
+       fend</pre><p class="r">--scrive IBM</p>
+  </aside></div>
+
+  <h3>Scrivere numeri</h3>
+  <div class="cols"><div>
+    <p>Il GPL non ha un <code>PRINT</code> per i numeri: un numero va trasformato in cifre. Per una cifra da 0 a 9 basta sommare il codice di <code>'0'</code>, cioè 48.</p>
+    <p>Per un numero più grande si divide ripetutamente per 10 e si scrivono i resti, da destra verso sinistra. L'esempio a fianco scrive un byte (0-255) in tre cifre.</p>
+  </div><aside class="ex"><h4>Esempio:</h4>
+<pre>       clr @&gt;8330
+       st @n,@&gt;8331
+       div 10,@&gt;8330
+       add '0',@&gt;8331
+       st @&gt;8331,v@102
+       st @&gt;8330,@&gt;8331
+       clr @&gt;8330
+       div 10,@&gt;8330
+       add '0',@&gt;8331
+       st @&gt;8331,v@101
+       add '0',@&gt;8330
+       st @&gt;8330,v@100</pre><p class="r">--N = 237: in riga 3 compare 237</p>
+  </aside></div>
+</section>
+
+<section class="chapter" id="tastiera">
+  <h2 class="ch">Tastiera, numeri casuali e tempo</h2>
+  <div class="entry" id="i-scan"><h3>SCAN</h3><p class="what">(legge tastiera e joystick)</p>
+    <div class="cols"><div>
+      <p class="fmt">SCAN</p>
+      <p><code>SCAN</code> è il <code>CALL KEY</code> del GPL. Legge la tastiera e mette il codice del tasto in <code>&gt;8375</code> (KEY); se nessun tasto è premuto vi mette <code>&gt;FF</code>. Se il tasto è <b>nuovo</b>, cioè appena premuto, accende COND.</p>
+      <p>Come in <code>CALL KEY</code>, prima si sceglie la parte di tastiera, scrivendo il modo in <code>&gt;8374</code> (KEYBRD): 1 per la parte sinistra e il joystick 1, 2 per la parte destra e il joystick 2, 5 per tutta la tastiera con i codici del BASIC, 0 per ripetere l'ultimo modo.</p>
+      <p>Per sapere se un tasto è <b>tenuto premuto</b>, come in un gioco, guardate KEY invece di COND: resta diverso da <code>&gt;FF</code> finché il tasto è giù.</p>
+      <p><b class="sans">Joystick.</b> Nei modi 1 e 2 <code>&gt;8376</code> (JOYY) vale 4 in su, -4 in giù, 0 al centro; <code>&gt;8377</code> (JOYX) 4 a destra e -4 a sinistra. FIRE dà KEY = 18. Sono gli stessi valori di <code>CALL JOYST</code>.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       st 5,@&gt;8374
+attesa scan
+       br attesa
+       ceq 'Q',@&gt;8375
+       bs esci</pre><p class="r">--aspetta un tasto; con Q esce</p>
+<pre>       st 1,@&gt;8374
+       scan
+       cgt 0,@&gt;8377
+       bs destra</pre><p class="r">--joystick 1 spinto a destra?</p>
+      {{SHOT:05tasti:Il tasto 7 mostrato al centro dello schermo}}
+      <p class="r" style="margin-top:8px">--programma completo: TASTI</p>
+    </aside></div></div>
+
+  <div class="entry" id="i-rand"><h3>RAND</h3><p class="what">(numero casuale)</p>
+    <div class="cols"><div>
+      <p class="fmt">RAND [<i>massimo</i>]</p>
+      <p>Mette in <code>&gt;8378</code> (RANDOM) un numero casuale tra 0 e <i>massimo</i>, compresi. Senza operando il massimo è 255.</p>
+    </div><aside class="ex"><h4>Esempi:</h4>
+<pre>       rand 5
+       inc @&gt;8378</pre><p class="r">--lancia un dado: 1-6</p>
+<pre>       rand 23
+       st @&gt;8378,@riga</pre><p class="r">--una riga a caso</p>
+    </aside></div></div>
+
+  <h3>Il tempo</h3>
+  <div class="cols"><div>
+    <p>Non c'è un'istruzione per aspettare. Il byte <code>&gt;8379</code> (TIMER) aumenta di 1 a ogni quadro video: sessanta volte al secondo, cinquanta sui TI europei. Per una pausa lo si azzera e si aspetta che arrivi al valore voluto.</p>
+    <p>Anche un ciclo vuoto che conta funziona, ma la sua durata dipende dalla velocità dell'interprete: il TIMER è più preciso.</p>
+  </div><aside class="ex"><h4>Esempio:</h4>
+<pre>pausa  clr @&gt;8379
+attesa ch 29,@&gt;8379
+       br attesa
+       rtn</pre><p class="r">--30 scatti: mezzo secondo</p>
+  </aside></div>
+</section>
+
+<section class="chapter" id="caratteri">
+  <h2 class="ch">Caratteri e colori</h2>
+  <p>In BASIC si usano <code>CALL CHAR</code> e <code>CALL COLOR</code>. In GPL si scrive direttamente nelle due tabelle che il chip video legge: le stesse operazioni diventano un <code>MOVE</code> e un <code>ST</code>.</p>
+  <div class="cols"><div>
+    <h3 style="margin-top:6px">Definire un carattere</h3>
+    <p>La forma di ogni carattere è fatta di 8 byte, uno per riga di 8 punti: gli stessi 16 caratteri esadecimali che scrivereste in <code>CALL CHAR</code>. Le forme stanno nella <b>tabella dei caratteri</b>, a VDP <code>&gt;0800</code>:</p>
+    <p class="formula">forma = &gt;0800 + codice × 8</p>
+    <h3>Dare un colore</h3>
+    <p>I 256 caratteri sono divisi in 32 gruppi di 8. Ogni gruppo ha un byte nella <b>tabella dei colori</b>, a VDP <code>&gt;0380</code>: la cifra esadecimale alta è il colore del disegno, la bassa quello dello sfondo.</p>
+    <p class="formula">colore = &gt;0380 + codice / 8</p>
+    <p>I codici dei colori sono quelli del chip video, uno in meno del BASIC: il rosso scuro, 7 in BASIC, è 6 in GPL. La tabella è in <a href="#colori">appendice</a>.</p>
+  </div><aside class="ex"><h4>CALL CHAR(128,"6CFEFEFE7C381000")</h4>
+<pre>       move 8,g@cuore,v@&gt;0c00
+       ...
+cuore  byte &gt;6c,&gt;fe,&gt;fe,&gt;fe
+       byte &gt;7c,&gt;38,&gt;10,&gt;00</pre><p class="r">--&gt;0800 + 128 * 8 = &gt;0C00</p>
+    <h4>CALL COLOR(13,7,1)</h4>
+<pre>       st &gt;60,v@&gt;0390</pre><p class="r">--caratteri 128-135:<br>  rosso scuro su trasparente</p>
+    {{SHOT:07carattere:Una fila di cuori rossi}}
+    <p class="r" style="margin-top:8px">--programma completo: CARATTERE</p>
+  </aside></div>
+</section>
+
+<section class="chapter" id="sprite">
+  <h2 class="ch">Gli sprite</h2>
+  <p>Gli sprite sono figure che si muovono sopra lo schermo, a passi di un punto. Il chip video ne gestisce 32 e l'interprete GPL può muoverli da solo, come <code>CALL MOTION</code> dell'Extended BASIC. Uno sprite si descrive in tre tabelle della VDP RAM.</p>
+  <div class="scroll"><table>
+    <tr><th>Tabella</th><th>Indirizzo</th><th>Contenuto</th></tr>
+    <tr><td><b>Attributi</b></td><td><code>&gt;0300</code>, 4 byte per sprite</td><td>Riga in punti, colonna in punti, numero della forma, colore</td></tr>
+    <tr><td><b>Forme</b></td><td><code>&gt;0000</code> + forma × 8</td><td>8 byte per forma, come i caratteri</td></tr>
+    <tr><td><b>Movimento</b></td><td><code>&gt;0780</code>, 4 byte per sprite</td><td>Velocità verticale, velocità orizzontale, 2 byte per l'interprete</td></tr>
+  </table></div>
+  <div class="cols"><div>
+    <div class="note"><b>Tre avvertenze.</b> La tabella delle forme inizia a <code>&gt;0000</code>, dove c'è anche lo schermo: usate le forme da <code>&gt;80</code> a <code>&gt;EF</code>, che cadono da <code>&gt;0400</code> in poi. Il chip smette di leggere gli attributi quando trova <code>&gt;D0</code> come riga: scrivetelo sempre dopo l'ultimo sprite. La riga si indica con uno in meno: per la riga di punti 96 scrivete 95.</div>
+    <p>Il byte <code>&gt;837A</code> (MOTION) dice all'interprete quanti sprite muovere, a partire dallo sprite 0; con 0 il movimento si ferma. Le velocità vanno da -128 a 127: con 16 lo sprite si sposta di un punto ogni sessantesimo di secondo; i valori negativi muovono in su o a sinistra.</p>
+    <p><b class="sans">Sprite grandi.</b> Il registro VDP 1 vale <code>&gt;E0</code> all'avvio. Con <code>&gt;E1</code> gli sprite sono ingranditi al doppio; con <code>&gt;E2</code> sono di 16×16 punti e la forma occupa 4 caratteri consecutivi, con numero multiplo di 4; con <code>&gt;E3</code> le due cose insieme. Si scrive con <code>MOVE 1,G@valore,#1</code>.</p>
+    <p><b class="sans">Collisioni.</b> Quando due sprite si toccano, il chip video accende il bit <code>&gt;20</code> del suo stato, che l'interprete copia in <code>&gt;837B</code> (VDPSTT). Per i casi più fini esiste <code>COINC</code>, che confronta le forme di due oggetti con una tabella: è un argomento avanzato.</p>
+  </div><aside class="ex"><h4>Esempio:</h4>
+<pre>       move 8,g@palla,v@&gt;0400
+       move 5,g@attr,v@&gt;0300
+       move 4,g@moto,v@&gt;0780
+       st 1,@&gt;837a
+       ...
+palla  byte &gt;3c,&gt;7e,&gt;ff,&gt;ff
+       byte &gt;ff,&gt;ff,&gt;7e,&gt;3c
+attr   byte 95,0,&gt;80,&gt;06,&gt;d0
+moto   byte 0,16,0,0</pre><p class="r">--una palla rossa attraversa<br>  lo schermo da sinistra</p>
+    {{SHOT:09sprite:Una palla rossa a metà schermo}}
+<pre style="margin-top:14px">       clog &gt;20,@&gt;837b
+       br scontro</pre><p class="r">--salta se due sprite si toccano</p>
+  </aside></div>
+</section>
+
+<section class="chapter" id="suono">
+  <h2 class="ch">Il suono</h2>
+  <p>In GPL i suoni si preparano in una <b>lista di suoni</b>: una sequenza di blocchi che l'interprete invia al chip sonoro, uno dopo l'altro, mentre il programma continua a lavorare.</p>
+  <div class="entry" id="i-io"><h3>I/O</h3><p class="what">(avvia una lista di suoni)</p>
+    <div class="cols"><div>
+      <p class="fmt">I/O 0,@<i>puntatore</i>
+I/O 1,@<i>puntatore</i></p>
+      <p><i>puntatore</i> è una parola in RAM che contiene l'indirizzo della lista. Con 0 la lista sta nel programma (GROM), con 1 nella VDP RAM. Una nuova <code>I/O</code> interrompe la lista in corso.</p>
+      <p>Ogni blocco della lista ha tre parti: un byte con <b>quanti</b> byte inviare, <b>i byte</b> per il chip, un byte di <b>durata</b> in sessantesimi di secondo. Un blocco con durata 0 chiude la lista. Un blocco che inizia con 0 seguito da una parola salta a un'altra lista: se è la lista stessa, la musica si ripete all'infinito.</p>
+    </div><aside class="ex"><h4>Esempio:</h4>
+<pre>       dst note,@&gt;8300
+       i/o 0,@&gt;8300
+       ...
+note   byte 3,&gt;8b,&gt;1a,&gt;92,20
+       byte 2,&gt;8c,&gt;17,20
+       byte 2,&gt;83,&gt;15,20
+       byte 1,&gt;9f,0</pre><p class="r">--suona DO RE MI, poi silenzio</p>
+<pre>silenz byte 4,&gt;9f,&gt;bf,&gt;df,&gt;ff,0</pre><p class="r">--una lista che zittisce tutto</p>
+    </aside></div></div>
+
+  <h3>I byte per il chip sonoro</h3>
+  <p>Il chip TMS9919 ha tre generatori di toni e uno di rumore.</p>
+  <div class="scroll"><table>
+    <tr><th>Comando</th><th>Generatore 1</th><th>Generatore 2</th><th>Generatore 3</th><th>Rumore</th></tr>
+    <tr><td>Frequenza (2 byte)</td><td><code>&gt;8x yy</code></td><td><code>&gt;Ax yy</code></td><td><code>&gt;Cx yy</code></td><td></td></tr>
+    <tr><td>Tipo di rumore</td><td></td><td></td><td></td><td><code>&gt;E0</code>-<code>&gt;E7</code></td></tr>
+    <tr><td>Volume</td><td><code>&gt;90</code>-<code>&gt;9F</code></td><td><code>&gt;B0</code>-<code>&gt;BF</code></td><td><code>&gt;D0</code>-<code>&gt;DF</code></td><td><code>&gt;F0</code>-<code>&gt;FF</code></td></tr>
+  </table></div>
+  <div class="cols keep"><div>
+    <p><b class="sans">Frequenza.</b> Si calcola il numero N, da 1 a 1023:</p>
+    <p class="formula">N = 111861 / frequenza in Hz</p>
+    <p>La cifra esadecimale più bassa di N va nel primo byte, al posto della <code>x</code>; il resto di N nel secondo byte. Per il LA a 440 Hz: N = 254 = <code>&gt;0FE</code>, quindi i byte sono <code>&gt;8E,&gt;0F</code>. Le note già calcolate sono in <a href="#note">appendice</a>.</p>
+  </div><div>
+    <p><b class="sans">Volume.</b> La cifra bassa è un'attenuazione: 0 è il massimo, 15 spegne. È il volume BASIC (0-30) diviso 2.</p>
+    <p><b class="sans">Rumore.</b> <code>&gt;E0</code>-<code>&gt;E3</code> danno un rumore periodico, <code>&gt;E4</code>-<code>&gt;E7</code> un rumore bianco; i tipi 3 e 7 seguono la frequenza del generatore 3, come le voci -4 e -8 di <code>CALL SOUND</code>.</p>
+    <p><b class="sans">Durata.</b> <code>CALL SOUND</code> misura in millesimi di secondo, la lista in sessantesimi: 500 ms diventano 30.</p>
+  </div></div>
+</section>
+
+<section class="chapter" id="altre">
+  <h2 class="ch">Altre istruzioni</h2>
+  <div class="entry" id="i-exit"><h3>EXIT</h3><p class="what">(torna allo schermo iniziale)</p>
+    <div class="cols"><div>
+      <p class="fmt">EXIT</p>
+      <p>Riavvia il TI e mostra lo schermo di partenza, come FCTN = (QUIT). È il modo pulito di terminare un programma: il <code>BYE</code> del GPL.</p>
+    </div><aside class="ex"><h4>Esempio:</h4>
+<pre>       ceq 'Q',@&gt;8375
+       bs esci
+       ...
+esci   exit</pre><p class="r">--con Q si torna al titolo</p></aside></div></div>
+
+  <div class="entry" id="i-fetch"><h3>FETCH</h3><p class="what">(legge un parametro dopo la CALL)</p>
+    <div class="cols"><div>
+      <p class="fmt">FETCH <i>destinazione</i></p>
+      <p>Dentro un sottoprogramma, legge il byte che segue la <code>CALL</code> e fa ripartire il ritorno dopo di lui. Serve a passare un parametro scritto subito dopo la chiamata.</p>
+    </div><aside class="ex"><h4>Esempio:</h4>
+<pre>       call suona
+       byte 3
+       ...
+suona  fetch @&gt;8301
+       ...
+       rtn</pre><p class="r">--&gt;8301 = 3; il ritorno<br>  salta il byte</p></aside></div></div>
+
+  <div class="entry" id="i-push"><h3>PUSH</h3><p class="what">(pila dati)</p>
+    <div class="cols"><div>
+      <p class="fmt">PUSH <i>origine</i></p>
+      <p>Mette un byte in cima alla pila dati dell'interprete, il cui puntatore è in <code>&gt;8372</code>. Il TI BASIC la usa per i suoi calcoli; nei vostri programmi serve di rado.</p>
+    </div><div></div></div></div>
+
+  <div class="entry" id="i-xml"><h3>XML</h3><p class="what">(linguaggio macchina)</p>
+    <div class="cols"><div>
+      <p class="fmt">XML <i>numero</i></p>
+      <p>Esegue una routine in linguaggio macchina TMS9900, scelta da <i>numero</i> in un sistema di tabelle. Le prime tabelle sono nella ROM della console e contengono, fra l'altro, i calcoli in virgola mobile del BASIC: <code>XML &gt;06</code> somma i numeri nelle aree FAC (<code>&gt;834A</code>) e ARG (<code>&gt;835C</code>). Le altre puntano a memorie che potete riempire voi, come l'espansione da 32K: è la strada per unire GPL e assembly.</p>
+      <p>Oltre al suono, anche <code>I/O</code> ha altri usi: comanda la CRU, il bus delle periferiche, e il registratore a cassette. <code>PARSE</code>, <code>CONT</code>, <code>EXEC</code>, <code>RTNB</code>, <code>SWGR</code> e <code>RTGR</code> esistono per il TI BASIC e per i sistemi con più banchi di GROM.</p>
+    </div><div></div></div></div>
+</section>
+
+<section class="chapter" id="basic">
+  <h2 class="ch">Dal BASIC al GPL</h2>
+  <p>Se conoscete il TI BASIC, questa tabella vi dice come si scrive in GPL ciò che sapete già fare. Nella colonna GPL, <code>n</code> e <code>m</code> sono variabili definite con <code>EQU</code>.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>TI BASIC</th><th>GPL</th><th>Note</th></tr></thead><tbody>
+    <tr><td><code>N=5</code></td><td><code>ST 5,@n</code></td><td><code>DST</code> oltre 255</td></tr>
+    <tr><td><code>N=N+1</code></td><td><code>INC @n</code></td><td></td></tr>
+    <tr><td><code>N=N+M</code></td><td><code>ADD @m,@n</code></td><td></td></tr>
+    <tr><td><code>N=N*3</code></td><td><code>MUL 3,@n</code></td><td>Il risultato è una parola</td></tr>
+    <tr><td><code>GOTO 100</code></td><td><code>B riga100</code></td><td></td></tr>
+    <tr><td><code>IF N=5 THEN 100</code></td><td><code>CEQ 5,@n</code> + <code>BS riga100</code></td><td></td></tr>
+    <tr><td><code>IF N&gt;5 THEN 100</code></td><td><code>CH 5,@n</code> + <code>BS riga100</code></td><td><code>CGT</code> con il segno</td></tr>
+    <tr><td><code>IF N&lt;5 THEN 100</code></td><td><code>CHE 5,@n</code> + <code>BR riga100</code></td><td>Il contrario di ≥</td></tr>
+    <tr><td><code>FOR</code> ... <code>NEXT</code></td><td><code>INC</code>, <code>CEQ</code>, <code>BR</code></td><td><a href="#i-b">Vedi B, BS, BR</a></td></tr>
+    <tr><td><code>ON N GOTO</code></td><td><code>CASE @n</code> + i <code>BR</code></td><td>Conta da 0</td></tr>
+    <tr><td><code>GOSUB</code> / <code>RETURN</code></td><td><code>CALL</code> / <code>RTN</code></td><td></td></tr>
+    <tr><td><code>END</code></td><td><code>EXIT</code></td><td>Oppure <code>fine B fine</code></td></tr>
+    <tr><td><code>CALL CLEAR</code></td><td><code>ALL 32</code></td><td></td></tr>
+    <tr><td><code>CALL SCREEN(c)</code></td><td><code>BACK c-1</code> + colori trasparenti</td><td><a href="#i-back">Vedi BACK</a></td></tr>
+    <tr><td><code>CALL HCHAR(r,c,k,n)</code></td><td><code>FMT</code> <code>ROW r-1</code> <code>COL c-1</code> <code>HCHAR n,k</code> <code>FEND</code></td><td>Righe e colonne da 0</td></tr>
+    <tr><td><code>DISPLAY AT</code></td><td><code>FMT</code> <code>ROW</code> <code>COL</code> <code>HTEXT</code> <code>FEND</code></td><td>Niente scorrimento</td></tr>
+    <tr><td><code>CALL GCHAR(r,c,v)</code></td><td><code>ST V@pos,@v</code></td><td>pos = riga × 32 + colonna</td></tr>
+    <tr><td><code>CALL CHAR</code></td><td><code>MOVE 8,G@forma,V@...</code></td><td><code>&gt;0800</code> + codice × 8</td></tr>
+    <tr><td><code>CALL COLOR</code></td><td><code>ST &gt;..,V@...</code></td><td><code>&gt;0380</code> + codice / 8; colori meno 1</td></tr>
+    <tr><td><code>CALL KEY(5,K,S)</code></td><td><code>ST 5,@&gt;8374</code> <code>SCAN</code></td><td>Tasto in <code>&gt;8375</code></td></tr>
+    <tr><td><code>CALL JOYST(1,X,Y)</code></td><td><code>ST 1,@&gt;8374</code> <code>SCAN</code></td><td>X in <code>&gt;8377</code>, Y in <code>&gt;8376</code></td></tr>
+    <tr><td><code>INT(RND*10)</code></td><td><code>RAND 9</code></td><td>Risultato in <code>&gt;8378</code></td></tr>
+    <tr><td><code>CALL SOUND</code></td><td>Lista di suoni + <code>I/O 0</code></td><td><a href="#suono">Vedi Il suono</a></td></tr>
+    <tr><td><code>REM</code></td><td><code>*</code> a inizio riga, <code>;</code> dopo</td><td></td></tr>
+  </tbody></table></div>
+  <p>Ciò che in GPL non c'è: numeri con la virgola, stringhe di lunghezza variabile, <code>INPUT</code>, il <code>PRINT</code> di un numero, i messaggi d'errore. Si possono costruire, con il lavoro che il TI BASIC fa dietro le quinte.</p>
+</section>
+</div>
+
+<!-- ============================ PARTE III ============================ -->
+<div class="part p3" id="parte3"><p>Parte III</p><h1>Programmi e appendici</h1>
+  <p class="blurb">Nove cartucce complete da copiare e provare, le tabelle da tenere a portata di mano e gli strumenti per assemblare.</p></div>
+
+<div class="page p3">
+<section class="chapter" id="programmi">
+  <h2 class="ch">Nove programmi completi</h2>
+  <p>Ogni programma è una cartuccia completa: copiatelo in un file, assemblatelo (vedi <a href="#strumenti">Gli strumenti</a>) e sceglietelo dal menu del TI.</p>
+  <div class="prog"><h3>COLORI</h3><div><p>Schermo rosso con scritte bianche: il <code>CALL SCREEN</code> completo, bordo e sfondo dei caratteri.</p>{{PROG:02colori}}</div>{{SHOT:02colori:Schermo rosso con scritte bianche}}</div>
+  <div class="prog"><h3>CORNICE</h3><div><p>Una cornice di asterischi e tre scritte, tutto con il sottolinguaggio FMT.</p>{{PROG:03cornice}}</div>{{SHOT:03cornice:Cornice di asterischi}}</div>
+  <div class="prog"><h3>CONTARE</h3><div><p>Conta da 0 a 9 al centro dello schermo, con mezzo secondo di pausa fra un numero e l'altro.</p>{{PROG:04contare}}</div>{{SHOT:04contare:La cifra 9 al centro dello schermo}}</div>
+  <div class="prog"><h3>TASTI</h3><div><p>Mostra al centro dello schermo ogni tasto premuto. Q torna allo schermo iniziale.</p>{{PROG:05tasti}}</div>{{SHOT:05tasti:Il tasto premuto al centro}}</div>
+  <div class="prog"><h3>STELLE</h3><div><p>Riempie lo schermo di asterischi in posizioni casuali.</p>{{PROG:06stelle}}</div>{{SHOT:06stelle:Asterischi sparsi sullo schermo}}</div>
+  <div class="prog"><h3>CARATTERE</h3><div><p>Definisce un cuore rosso e ne scrive una fila: <code>CALL CHAR</code> e <code>CALL COLOR</code> in GPL.</p>{{PROG:07carattere}}</div>{{SHOT:07carattere:Fila di cuori rossi}}</div>
+  <div class="prog"><h3>MELODIA</h3><div><p>Suona DO RE MI FA SOL con una lista di suoni, mentre il programma resta libero di fare altro.</p>{{PROG:08melodia}}</div><div></div></div>
+  <div class="prog"><h3>SPRITE</h3><div><p>Una palla rossa attraversa lo schermo, mossa dall'interprete.</p>{{PROG:09sprite}}</div>{{SHOT:09sprite:Palla rossa a metà schermo}}</div>
+  <div class="prog"><h3>OMINO</h3><div><p>Muovete la @ con E, S, D, X, come con le frecce; Q per uscire. Mette insieme tastiera, confronti, posizioni sullo schermo e aritmetica sulle parole.</p>{{PROG:10omino}}</div>{{SHOT:10omino:La chiocciola sullo schermo verde}}</div>
+</section>
+
+<section class="chapter" id="colori">
+  <h2 class="ch">Codici dei colori</h2>
+  <p>Il GPL usa i codici del chip video, uno in meno di quelli del BASIC. In un byte della tabella colori la prima cifra esadecimale è il disegno, la seconda lo sfondo: <code>&gt;F0</code> è bianco su trasparente.</p>
+  <div class="cols"><table>
+    <tr><th>Colore</th><th>GPL</th><th>Hex</th><th>BASIC</th></tr>
+    <tr><td><span class="sw t"></span> Trasparente</td><td>0</td><td><code>&gt;0</code></td><td>1</td></tr>
+    <tr><td><span class="sw" style="background:var(--c1)"></span> Nero</td><td>1</td><td><code>&gt;1</code></td><td>2</td></tr>
+    <tr><td><span class="sw" style="background:var(--c2)"></span> Verde medio</td><td>2</td><td><code>&gt;2</code></td><td>3</td></tr>
+    <tr><td><span class="sw" style="background:var(--c3)"></span> Verde chiaro</td><td>3</td><td><code>&gt;3</code></td><td>4</td></tr>
+    <tr><td><span class="sw" style="background:var(--c4)"></span> Blu scuro</td><td>4</td><td><code>&gt;4</code></td><td>5</td></tr>
+    <tr><td><span class="sw" style="background:var(--c5)"></span> Blu chiaro</td><td>5</td><td><code>&gt;5</code></td><td>6</td></tr>
+    <tr><td><span class="sw" style="background:var(--c6)"></span> Rosso scuro</td><td>6</td><td><code>&gt;6</code></td><td>7</td></tr>
+    <tr><td><span class="sw" style="background:var(--c7)"></span> Ciano</td><td>7</td><td><code>&gt;7</code></td><td>8</td></tr>
+  </table><table>
+    <tr><th>Colore</th><th>GPL</th><th>Hex</th><th>BASIC</th></tr>
+    <tr><td><span class="sw" style="background:var(--c8)"></span> Rosso medio</td><td>8</td><td><code>&gt;8</code></td><td>9</td></tr>
+    <tr><td><span class="sw" style="background:var(--c9)"></span> Rosso chiaro</td><td>9</td><td><code>&gt;9</code></td><td>10</td></tr>
+    <tr><td><span class="sw" style="background:var(--c10)"></span> Giallo scuro</td><td>10</td><td><code>&gt;A</code></td><td>11</td></tr>
+    <tr><td><span class="sw" style="background:var(--c11)"></span> Giallo chiaro</td><td>11</td><td><code>&gt;B</code></td><td>12</td></tr>
+    <tr><td><span class="sw" style="background:var(--c12)"></span> Verde scuro</td><td>12</td><td><code>&gt;C</code></td><td>13</td></tr>
+    <tr><td><span class="sw" style="background:var(--c13)"></span> Magenta</td><td>13</td><td><code>&gt;D</code></td><td>14</td></tr>
+    <tr><td><span class="sw" style="background:var(--c14)"></span> Grigio</td><td>14</td><td><code>&gt;E</code></td><td>15</td></tr>
+    <tr><td><span class="sw" style="background:var(--c15)"></span> Bianco</td><td>15</td><td><code>&gt;F</code></td><td>16</td></tr>
+  </table></div>
+</section>
+
+<section class="chapter" id="vdp">
+  <h2 class="ch">Mappa della VDP RAM</h2>
+  <p>Così è organizzata la VDP RAM quando parte una cartuccia GPL. Le barre sono in proporzione: tutto ciò che serve allo schermo sta nei primi 4 KB, il resto è libero.</p>
+  <div class="vmap">
+    <div class="row"><b>Schermo</b><code>&gt;0000-02FF</code><div class="bar" style="width:4.7%"></div></div>
+    <div class="row"><b>Attributi sprite</b><code>&gt;0300-037F</code><div class="bar" style="width:.8%"></div></div>
+    <div class="row"><b>Colori</b><code>&gt;0380-039F</code><div class="bar" style="width:.2%"></div></div>
+    <div class="row"><b>Forme sprite</b><code>&gt;0400-077F</code><div class="bar" style="width:5.5%"></div></div>
+    <div class="row"><b>Movimento sprite</b><code>&gt;0780-07FF</code><div class="bar" style="width:.8%"></div></div>
+    <div class="row"><b>Forme caratteri</b><code>&gt;0800-0FFF</code><div class="bar" style="width:12.5%"></div></div>
+    <div class="row free"><b>Libera</b><code>&gt;1000-3FFF</code><div class="bar" style="width:75%"></div></div>
+  </div>
+  <p style="margin-top:12px">La parte più alta della zona libera è usata dal controller del disco, se è collegato.</p>
+</section>
+
+<section class="chapter" id="scratchpad">
+  <h2 class="ch">Variabili di sistema</h2>
+  <p>xga99 conosce già questi nomi: potete scrivere <code>@KEY</code> invece di <code>@&gt;8375</code>, <code>@TIMER</code> invece di <code>@&gt;8379</code>.</p>
+  <div class="scroll"><table>
+    <tr><th>Indirizzo</th><th>Nome</th><th>Contenuto</th></tr>
+    <tr><td><code>&gt;8374</code></td><td><b>KEYBRD</b></td><td>Modo della tastiera per <code>SCAN</code></td></tr>
+    <tr><td><code>&gt;8375</code></td><td><b>KEY</b></td><td>Codice del tasto; <code>&gt;FF</code> se nessun tasto</td></tr>
+    <tr><td><code>&gt;8376</code></td><td><b>JOYY</b></td><td>Joystick verticale: 4, 0, -4</td></tr>
+    <tr><td><code>&gt;8377</code></td><td><b>JOYX</b></td><td>Joystick orizzontale: 4, 0, -4</td></tr>
+    <tr><td><code>&gt;8378</code></td><td><b>RANDOM</b></td><td>Risultato di <code>RAND</code></td></tr>
+    <tr><td><code>&gt;8379</code></td><td><b>TIMER</b></td><td>Aumenta di 1 a ogni quadro video</td></tr>
+    <tr><td><code>&gt;837A</code></td><td><b>MOTION</b></td><td>Quanti sprite muovere in automatico</td></tr>
+    <tr><td><code>&gt;837B</code></td><td><b>VDPSTT</b></td><td>Stato del chip video; bit <code>&gt;20</code> = sprite in collisione</td></tr>
+    <tr><td><code>&gt;837C</code></td><td><b>STATUS</b></td><td>Byte di stato, con COND</td></tr>
+    <tr><td><code>&gt;837E</code></td><td><b>YPT</b></td><td>Riga corrente di <code>FMT</code></td></tr>
+    <tr><td><code>&gt;837F</code></td><td><b>XPT</b></td><td>Colonna corrente di <code>FMT</code></td></tr>
+    <tr><td><code>&gt;834A</code></td><td><b>FAC</b></td><td>Accumulatore dei calcoli in virgola mobile</td></tr>
+    <tr><td><code>&gt;835C</code></td><td><b>ARG</b></td><td>Secondo operando dei calcoli in virgola mobile</td></tr>
+  </table></div>
+</section>
+
+<section class="chapter" id="stato">
+  <h2 class="ch">Il byte di stato</h2>
+  <p>Il byte <code>&gt;837C</code> raccoglie l'esito dell'ultima operazione.</p>
+  <div class="scroll"><table>
+    <tr><th>Bit</th><th>Nome</th><th>Acceso quando...</th></tr>
+    <tr><td><code>&gt;80</code></td><td><b>H</b> (High)</td><td>L'ultimo risultato è maggiore, senza segno</td></tr>
+    <tr><td><code>&gt;40</code></td><td><b>GT</b> (Greater Than)</td><td>L'ultimo risultato è maggiore, con segno</td></tr>
+    <tr><td><code>&gt;20</code></td><td><b>COND</b></td><td>Il confronto è vero, o <code>SCAN</code> ha trovato un tasto nuovo</td></tr>
+    <tr><td><code>&gt;10</code></td><td><b>C</b> (Carry)</td><td>C'è stato un riporto</td></tr>
+    <tr><td><code>&gt;08</code></td><td><b>OV</b> (Overflow)</td><td>Il risultato con segno non ci sta</td></tr>
+  </table></div>
+</section>
+
+<section class="chapter" id="tasti">
+  <h2 class="ch">Codici dei tasti</h2>
+  <p>Nel modo 5 lettere, cifre e simboli danno il loro codice ASCII: A = 65, 0 = 48, spazio = 32. Con ALPHA LOCK sollevato le lettere sono minuscole (a = 97). I tasti funzione danno questi codici.</p>
+  <div class="cols"><table>
+    <tr><th>Tasto</th><th>Codice</th></tr>
+    <tr><td>FCTN S (←)</td><td>8</td></tr><tr><td>FCTN D (→)</td><td>9</td></tr><tr><td>FCTN X (↓)</td><td>10</td></tr><tr><td>FCTN E (↑)</td><td>11</td></tr><tr><td>ENTER</td><td>13</td></tr><tr><td>FCTN 9 (BACK)</td><td>15</td></tr>
+  </table><table>
+    <tr><th>Tasto</th><th>Codice</th></tr>
+    <tr><td>FCTN 7 (AID)</td><td>1</td></tr><tr><td>FCTN 4 (CLEAR)</td><td>2</td></tr><tr><td>FCTN 1 (DEL)</td><td>3</td></tr><tr><td>FCTN 2 (INS)</td><td>4</td></tr><tr><td>FCTN 8 (REDO)</td><td>6</td></tr><tr><td>FCTN 3 (ERASE)</td><td>7</td></tr>
+  </table></div>
+</section>
+
+<section class="chapter" id="note">
+  <h2 class="ch">Frequenze delle note</h2>
+  <p>I byte sono per il generatore 1: per il 2 sostituite <code>&gt;8</code> con <code>&gt;A</code>, per il 3 con <code>&gt;C</code>. Per un'ottava più alta dividete N per 2; per una più bassa moltiplicatelo per 2, fino a 1023 (circa 110 Hz).</p>
+  <div class="cols"><table>
+    <tr><th>Nota</th><th>Hz</th><th>N</th><th>Byte</th></tr>
+    <tr><td>DO3</td><td>131</td><td>855</td><td><code>&gt;87,&gt;35</code></td></tr>
+    <tr><td>RE3</td><td>147</td><td>762</td><td><code>&gt;8A,&gt;2F</code></td></tr>
+    <tr><td>MI3</td><td>165</td><td>679</td><td><code>&gt;87,&gt;2A</code></td></tr>
+    <tr><td>FA3</td><td>175</td><td>641</td><td><code>&gt;81,&gt;28</code></td></tr>
+    <tr><td>SOL3</td><td>196</td><td>571</td><td><code>&gt;8B,&gt;23</code></td></tr>
+    <tr><td>LA3</td><td>220</td><td>508</td><td><code>&gt;8C,&gt;1F</code></td></tr>
+    <tr><td>SI3</td><td>247</td><td>453</td><td><code>&gt;85,&gt;1C</code></td></tr>
+    <tr><td>DO4</td><td>262</td><td>428</td><td><code>&gt;8C,&gt;1A</code></td></tr>
+    <tr><td>DO#4</td><td>277</td><td>404</td><td><code>&gt;84,&gt;19</code></td></tr>
+    <tr><td>RE4</td><td>294</td><td>381</td><td><code>&gt;8D,&gt;17</code></td></tr>
+  </table><table>
+    <tr><th>Nota</th><th>Hz</th><th>N</th><th>Byte</th></tr>
+    <tr><td>RE#4</td><td>311</td><td>360</td><td><code>&gt;88,&gt;16</code></td></tr>
+    <tr><td>MI4</td><td>330</td><td>339</td><td><code>&gt;83,&gt;15</code></td></tr>
+    <tr><td>FA4</td><td>349</td><td>320</td><td><code>&gt;80,&gt;14</code></td></tr>
+    <tr><td>FA#4</td><td>370</td><td>302</td><td><code>&gt;8E,&gt;12</code></td></tr>
+    <tr><td>SOL4</td><td>392</td><td>285</td><td><code>&gt;8D,&gt;11</code></td></tr>
+    <tr><td>SOL#4</td><td>415</td><td>269</td><td><code>&gt;8D,&gt;10</code></td></tr>
+    <tr><td>LA4</td><td>440</td><td>254</td><td><code>&gt;8E,&gt;0F</code></td></tr>
+    <tr><td>LA#4</td><td>466</td><td>240</td><td><code>&gt;80,&gt;0F</code></td></tr>
+    <tr><td>SI4</td><td>494</td><td>226</td><td><code>&gt;82,&gt;0E</code></td></tr>
+    <tr><td>DO5</td><td>523</td><td>214</td><td><code>&gt;86,&gt;0D</code></td></tr>
+  </table></div>
+</section>
+
+<section class="chapter" id="strumenti">
+  <h2 class="ch">Gli strumenti: assemblare ed eseguire</h2>
+  <div class="cols"><div>
+    <h3 style="margin-top:4px">Installare xga99</h3>
+    <p>xga99 fa parte di <b>xdt99</b>, una raccolta di strumenti per il TI-99/4A scritta in Python. Serve quindi Python 3 (da python.org, oppure già presente su Linux e macOS). Scaricate xdt99 da <a href="https://github.com/endlos99/xdt99">github.com/endlos99/xdt99</a> e scompattatelo: <code>xga99.py</code> è nella cartella principale.</p>
+    <h3>Assemblare</h3>
+    <p>Dal prompt dei comandi, nella cartella del vostro file:</p>
+<pre class="code">python3 xga99.py ciao.gpl -o CIAOG.bin</pre>
+    <p>Nasce <code>CIAOG.bin</code>. La <code>G</code> finale del nome dice a Classic99, js99er e FinalGROM 99 che il file contiene GROM. Se c'è un errore, xga99 stampa il numero di riga e il motivo, e non crea il file.</p>
+    <table>
+      <tr><th>Opzione</th><th>Effetto</th></tr>
+      <tr><td><code>-o NOMEG.bin</code></td><td>Nome del file prodotto</td></tr>
+      <tr><td><code>-L ciao.lst</code></td><td>Listato con l'indirizzo e i byte di ogni riga</td></tr>
+      <tr><td><code>-c</code></td><td>Crea una cartuccia <code>.rpk</code> per MAME, con l'intestazione se manca</td></tr>
+      <tr><td><code>-n "NOME"</code></td><td>Il nome nel menu, con <code>-c</code></td></tr>
+    </table>
+  </div><div>
+    <h3 style="margin-top:4px">Eseguire</h3>
+    <p><b class="sans">Classic99.</b> Menu Cartridge, User, Open, e scegliete il file <code>...G.bin</code>.</p>
+    <p><b class="sans">js99er.</b> Nel browser, su js99er.net: aprite il file della cartuccia dal pulsante di caricamento.</p>
+    <p><b class="sans">MAME.</b> <code>mame ti99_4a -cart ciao.rpk</code>, con il file creato da <code>xga99.py -c</code>.</p>
+    <p><b class="sans">FinalGROM 99.</b> Copiate <code>CIAOG.bin</code> sulla scheda SD: la cartuccia lo carica in GRAM e il programma compare nel menu come una cartuccia vera.</p>
+    <h3>Comandi da ricordare</h3>
+<pre class="code">python3 xga99.py prog.gpl -o PROGG.bin
+python3 xga99.py prog.gpl -o PROGG.bin -L prog.lst
+python3 xga99.py -c prog.gpl -n "MIO GIOCO"</pre>
+  </div></div>
+</section>
+
+<section class="chapter" id="errori">
+  <h2 class="ch">Errori frequenti</h2>
+  <p>Il GPL non ha messaggi come <code>* BAD VALUE</code>: un errore di solito blocca il TI o riempie lo schermo di simboli strani. Questi sono gli sbagli più comuni.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Sintomo</th><th>Causa probabile</th><th>Rimedio</th></tr></thead><tbody>
+    <tr><td>Il TI si blocca alla fine del programma</td><td>Manca un ciclo finale: l'interprete esegue i dati che seguono</td><td>Chiudete con <code>fine B fine</code> o <code>EXIT</code></td></tr>
+    <tr><td>Una condizione non funziona mai, o sempre</td><td>Fra il confronto e <code>BS</code>/<code>BR</code> c'è un'istruzione che spegne COND</td><td>Il salto va subito dopo il confronto</td></tr>
+    <tr><td>Caratteri sbagliati sullo schermo</td><td>Avete aggiunto 96 come in BASIC, o usato le minuscole</td><td>Codice ASCII così com'è; disegnate le minuscole</td></tr>
+    <tr><td>Il colore cambia solo il bordo</td><td><code>BACK</code> non tocca lo sfondo dei caratteri</td><td>Sfondo trasparente nella tabella colori</td></tr>
+    <tr><td>Colori sbagliati di uno</td><td>Codici BASIC usati in GPL</td><td>Togliete 1</td></tr>
+    <tr><td><code>MOVE</code> copia dati senza senso</td><td>Etichetta senza <code>G@</code></td><td>Scrivete <code>G@etichetta</code></td></tr>
+    <tr><td>Un contatore impazzisce</td><td>Byte e parola confusi, o un indice aumentato con <code>INC</code></td><td><code>DINC</code>, <code>DST</code>, <code>DADD</code> per parole e indici</td></tr>
+    <tr><td>Lo sprite non appare, o ne appaiono troppi</td><td>Manca <code>&gt;D0</code> dopo l'ultimo sprite</td><td>Aggiungete <code>&gt;D0</code> negli attributi</td></tr>
+    <tr><td>Lo sprite ha una forma a caso</td><td>Forma sotto <code>&gt;80</code>: legge lo schermo</td><td>Forme da <code>&gt;80</code> a <code>&gt;EF</code></td></tr>
+    <tr><td>Errore <code>Unknown symbol</code> su un commento</td><td>Commento con <code>*</code> dopo gli operandi</td><td>Dopo un'istruzione usate <code>;</code></td></tr>
+    <tr><td>Tutto spostato di una riga o colonna</td><td>Conteggio da 1 come in BASIC</td><td>In GPL si conta da 0</td></tr>
+    <tr><td>Comportamenti strani dopo un po'</td><td>Variabili in indirizzi di sistema</td><td>Variabili fra <code>&gt;8300</code> e <code>&gt;833F</code></td></tr>
+  </tbody></table></div>
+  <p>Per trovare un errore, fate scrivere al programma il valore delle variabili sospette in un angolo dello schermo, oppure guardate la scratchpad con il debugger dell'emulatore mentre il programma gira.</p>
+</section>
+
+<section class="chapter" id="glossario">
+  <h2 class="ch">Glossario</h2>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Termine</th><th>Significato</th></tr></thead><tbody>
+    <tr><td><b>Byte</b></td><td>Un valore da 0 a 255, contenuto in un indirizzo di memoria</td></tr>
+    <tr><td><b>COND</b></td><td>Il bit del byte di stato acceso dai confronti e letto da <code>BS</code> e <code>BR</code></td></tr>
+    <tr><td><b>Direttiva</b></td><td>Un ordine all'assemblatore, come <code>EQU</code> o <code>BYTE</code></td></tr>
+    <tr><td><b>Etichetta</b></td><td>Un nome che vale un indirizzo del programma o, con <code>EQU</code>, un numero</td></tr>
+    <tr><td><b>FMT</b></td><td>Il sottolinguaggio per scrivere sullo schermo</td></tr>
+    <tr><td><b>GPL</b></td><td>Graphics Programming Language, il linguaggio interpretato del TI-99/4A</td></tr>
+    <tr><td><b>GRAM</b></td><td>Memoria che si comporta come una GROM ma si può scrivere (FinalGROM 99, GRAM Kracker)</td></tr>
+    <tr><td><b>GROM</b></td><td>Graphics ROM, la memoria che contiene i programmi GPL</td></tr>
+    <tr><td><b>Indice</b></td><td>Una parola nella scratchpad che si somma a un indirizzo: <code>V@0(@pos)</code></td></tr>
+    <tr><td><b>Interprete</b></td><td>Il programma nella ROM della console che esegue il GPL</td></tr>
+    <tr><td><b>Intestazione</b></td><td>I primi byte di una GROM di cartuccia, letti dal TI per costruire il menu</td></tr>
+    <tr><td><b>Lista di suoni</b></td><td>Una sequenza di comandi per il chip sonoro, eseguita in sottofondo</td></tr>
+    <tr><td><b>Parola</b></td><td>Due byte consecutivi, un valore da 0 a 65535</td></tr>
+    <tr><td><b>Scratchpad</b></td><td>I 256 byte di RAM veloce della CPU, da <code>&gt;8300</code> a <code>&gt;83FF</code></td></tr>
+    <tr><td><b>Sprite</b></td><td>Una figura che si muove sopra lo schermo, gestita dal chip video</td></tr>
+    <tr><td><b>VDP</b></td><td>Video Display Processor, il chip video TMS9918A, con i suoi 16 KB</td></tr>
+    <tr><td><b>xga99</b></td><td>L'assemblatore GPL del pacchetto xdt99</td></tr>
+  </tbody></table></div>
+  <footer>
+    <p><b>Fonti.</b> <a href="https://github.com/endlos99/xdt99/blob/master/doc/MANUAL.md">Manuale di xdt99</a> per la sintassi di xga99; l'esempio <a href="https://github.com/endlos99/xdt99/blob/master/examples/gahello.gpl">gahello.gpl</a> per FMT, sprite e suoni; il <i>User's Reference Guide</i> del TI-99/4A (Texas Instruments, 1981) come modello. Ogni istruzione e ogni programma sono stati verificati eseguendoli su js99er con le ROM e GROM originali della console.</p>
+  </footer>
+</section>
+</div>
+</div>
+<script>
+{
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const t=c.closest('table');c.dataset.l=(t.tHead?t.tHead.rows[0]:t.rows[0]).cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true});
+}
+</script>
+</body>
+</html>

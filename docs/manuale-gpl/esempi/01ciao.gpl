@@ -1,0 +1,14 @@
+* CIAO - il primo programma GPL
+       grom >6000              ; il codice va nella GROM della cartuccia
+       data >aa01,0,0,menu     ; intestazione: >AA = cartuccia valida
+       data 0,0,0,0
+menu   data 0,start            ; voce di menu: successiva, partenza
+       stri 'CIAO GPL'         ; nome mostrato nel menu
+start  all 32                  ; riempie lo schermo di spazi
+       fmt
+       row 11
+       col 10
+       htext 'CIAO MONDO!'
+       fend
+fine   b fine                  ; resta qui per sempre
+       end

@@ -1,0 +1,15 @@
+* SPRITE - una palla che attraversa lo schermo
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'SPRITE'
+start  all 32
+       move 8,g@palla,v@>0400  ; forma dello sprite (n. >80)
+       move 5,g@attr,v@>0300   ; posizione, forma, colore
+       move 4,g@moto,v@>0780   ; velocita'
+       st 1,@>837a             ; uno sprite in movimento
+fine   b fine
+palla  byte >3c,>7e,>ff,>ff,>ff,>ff,>7e,>3c
+attr   byte 95,0,>80,>06,>d0   ; Y, X, forma, colore; >D0 = fine
+moto   byte 0,16,0,0           ; Y vel., X vel., 2 byte di sistema
+       end

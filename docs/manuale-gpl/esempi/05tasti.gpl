@@ -1,0 +1,15 @@
+* TASTI - legge la tastiera; Q torna allo schermo iniziale
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'TASTI'
+start  all 32
+       st 5,@>8374             ; tastiera in modo BASIC
+attesa scan                    ; c'e' un tasto nuovo?
+       br attesa               ; no
+       ceq 'Q',@>8375
+       bs esci
+       st @>8375,v@>016f       ; mostra il tasto al centro
+       b attesa
+esci   exit
+       end

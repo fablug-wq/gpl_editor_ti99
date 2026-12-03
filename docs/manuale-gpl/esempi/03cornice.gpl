@@ -1,0 +1,28 @@
+* CORNICE - HCHAR, VCHAR e FOR nel blocco FMT
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'CORNICE'
+start  all 32
+       fmt
+       row 0
+       col 0
+       hchar 32,'*'            ; riga in alto
+       row 23
+       col 0
+       hchar 32,'*'            ; riga in basso
+       row 1
+       col 0
+       vchar 22,'*'            ; colonna a sinistra
+       row 1
+       col 31
+       vchar 22,'*'            ; colonna a destra
+       row 8
+       for 3                   ; ripete tre volte
+       col 12
+       htext 'GPL!'
+       row+ 2
+       fend
+       fend
+fine   b fine
+       end
