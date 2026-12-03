@@ -454,6 +454,29 @@ hxd     add  '0',@ch
         add  7,@ch
 xd_1    b    putc
 
+* SHOW expr: its value, >hex and decimal
+c_show  st    3,@mode             ; labels must be known
+        call skipsp
+        dst  xbuf,@ep
+        call expr
+        call skipsp
+        call atend
+        bs   pq_1
+        b    synerr
+pq_1    dst  >ffff,@seq
+        dst  xbuf,@p
+        call eval
+        dst  obuf,@op
+        st   '>',@ch
+        call putc
+        dst  @val,@t3
+        call hxw
+        st   32,@ch
+        call putc
+        call putc
+        call numout
+        b    flush
+
 * [n][-m] into hnum..hstep (all lines without)
 lrange  dst  1,@hnum
         dst  32767,@hstep

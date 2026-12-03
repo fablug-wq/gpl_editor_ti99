@@ -63,6 +63,7 @@ their labels.
 | `EDIT n` | edit line n (as n and FCTN-X) |
 | `CODE [n][-m]` | assemble (without running) and show each line's address and bytes |
 | `LABELS` | assemble (without running) and show every label with its value |
+| `SHOW expr` | show the value of an expression: `SHOW PATTAB` shows `>0800  2048` |
 | `SIZE` | free bytes |
 | `SAVE DSK1.NAME` | save the program as it is in memory (crunched): OLD loads it at once |
 | `SAVE DSK1.NAME,TEXT` | save the listing as text (DIS/VAR), to read on a PC |

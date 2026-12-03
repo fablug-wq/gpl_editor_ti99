@@ -492,6 +492,7 @@ process call reload              ; the 32K header is the truth
         br   c_code
         br   c_labs
         br   c_edit
+        br   c_show
 pr_imm  dst  @t5,@tp             ; no: a GPL statement, done now
         b    c_imm
 * a numbered line

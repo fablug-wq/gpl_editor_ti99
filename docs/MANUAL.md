@@ -259,6 +259,15 @@ value, in the order they are defined, two on a row:
   LOOP   >E003  MSG    >E008
 ```
 
+### SHOW expr
+
+Shows the value of an expression, in hex and in decimal: `SHOW PATTAB`
+shows `>0800  2048`. Expressions are those of the instructions: numbers,
+`>hex`, `'c'`, labels, predefined names, `+` and `-`
+(`SHOW SPRATT+4`). The program's labels are known after a RUN.
+SHOW is a command, like LIST: typed, not part of a program (a program
+line `100 SHOW KEY` gives CAN'T DO THAT).
+
 ### SIZE
 
 Prints how many bytes are free for the listing.
@@ -945,7 +954,7 @@ line number.
 | `* PROGRAM TOO LONG` | the program goes past `>FFFF` |
 | `* MEMORY FULL` | no room for the listing or its labels |
 | `* BAD LINE NUMBER` | a line number not in 1-32767, or a NUM/RES that would go past it |
-| `* CAN'T DO THAT` | RUN without a program |
+| `* CAN'T DO THAT` | RUN without a program; a command in a program line (`100 SHOW KEY`) |
 | `* I/O ERROR` | SAVE or OLD failed: no such disk or file, disk full... |
 | `* BAD NAME` | SAVE or OLD without a file name, or SAVE with something other than `,TEXT` after it |
 | `* NO GRAM` | RUN or an immediate statement, and the cartridge memory is not writable (section 1) |

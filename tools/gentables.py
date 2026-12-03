@@ -46,7 +46,7 @@ FRAGMENTS = ['@>83', '00', ',V@>', ',@>83', ',G@', '   ', '>83', '@>', '  ', '>0
              'V@>', ',@>']
 
 COMMANDS = ['NEW', 'LIST', 'RUN', 'BYE', 'SIZE', 'SAVE', 'OLD', 'NUM', 'RES', 'DEL',
-            'CODE', 'LABELS', 'EDIT']
+            'CODE', 'LABELS', 'EDIT', 'SHOW']
 
 # console names every program knows without an EQU (a program's own
 # definition of the same name wins)

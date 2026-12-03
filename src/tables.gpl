@@ -613,6 +613,7 @@ cmdtab
         text 'CODE  '
         text 'LABELS'
         text 'EDIT  '
+        text 'SHOW  '
         byte 0,0,0,0,0,0
 
 * predefined names: [name 6][value], 0 at the end

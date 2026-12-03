@@ -324,6 +324,27 @@ class Commands(unittest.TestCase):
             e.enter("SAVE DSK1.X,LIST")
             self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* BAD NAME")
 
+    def test_show(self):
+        with Editor() as e:
+            def shown(line):
+                e.enter(line)
+                return [r.strip() for r in e.screen() if r.strip()][-2]
+            self.assertEqual(shown("SHOW PATTAB"), ">0800  2048")
+            self.assertEqual(shown("SHOW SPRATT+4-'A'"), ">02C3  707")
+            self.assertEqual(shown("SHOW 0"), ">0000  0")
+            e.enter("10 TOP EQU >E1FF")
+            e.enter("20 KEY EQU >8300")
+            e.enter("30 RTN")
+            self.assertEqual(shown("SHOW TOP"), "* UNDEFINED LABEL")    # known after RUN
+            run(e)
+            self.assertEqual(shown("SHOW TOP+1"), ">E200  57856")
+            self.assertEqual(shown("SHOW KEY"), ">8300  33536")         # the program's wins
+            self.assertEqual(shown("SHOW 1 2"), "* INCORRECT STATEMENT")
+            self.assertEqual(shown("40 SHOW KEY"), "* CAN'T DO THAT")       # not in a program
+            self.assertEqual(shown("40  SHOW KEY"), "* CAN'T DO THAT")
+            self.assertEqual(shown("40 LIST 1"), "* CAN'T DO THAT")
+            self.assertEqual(shown("40 SHOWX 1"), "* INCORRECT STATEMENT")
+
     def test_immediate(self):
         with Editor() as e:
             e.enter("ST 'X',V@>2000")

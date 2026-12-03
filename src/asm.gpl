@@ -635,14 +635,17 @@ cr_l2   ceq  3,@mode
         ceq  ';',@ch
         bs   cr_lo
         call isalpha
-        br   synerr
+        br   cr_cmd
         dst  @tp,@mnpos
         call getword
         call plus
         dst  @tp,@mnend
         call findmn
+        bs   cr_op
+cr_cmd  move 6,@lbuf,@wbuf       ; a command (SHOW X) in a program?
+        call findcmd
         br   synerr
-        b    cr_op
+        b    cant
 cr_lo   call putlbl
 cr_end  dclr @rawp
         dst  @tp,@cmpos          ; the rest is spaces and a comment
