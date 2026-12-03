@@ -594,8 +594,8 @@ spaces  text '      '
 zeros   bss  64
 blanks  text '                                '
 
-m_title stri 'GPL EDITOR 1.0'
-m_ready stri 'READY'
+m_title stri 'TI GPL EDITOR - BY FABLUG'
+m_ready stri '** READY **'
 m_done  stri '** DONE **'
 m_in    stri ' IN '
 m_free  stri ' BYTES FREE'

@@ -28,10 +28,12 @@ start   call initscr
         call newprog
 start1  call reload
         clr  @hnumon
-        dst m_title,@p
+        dst  m_title,@p          ; the title, an empty row, ** READY **,
+        call msgln               ; an empty row, the prompt
+        call blankln
+        dst  m_ready,@p
         call msgln
-        dst m_ready,@p
-        call msgln
+        call blankln
 
 * main loop: read a line, do it
 main    st @sstack,@errsp        ; where an error comes back to
@@ -84,6 +86,10 @@ op      equ  sp                  ; output pointer (absolute)
 * print the message at GROM p on its own line
 msgln   dst  obuf,@op
         call putmsg
+        b    flush
+
+* an empty row
+blankln dst  obuf,@op
         b    flush
 
 * append the STRI message at GROM p

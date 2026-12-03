@@ -46,8 +46,10 @@ ends with `RTN`, you are back at the `>` prompt.
 Select `GPL EDITOR` from the TI menu. The screen shows
 
 ```
-  GPL EDITOR 1.0
-  READY
+  TI GPL EDITOR - BY FABLUG
+
+  ** READY **
+
  >
 ```
 

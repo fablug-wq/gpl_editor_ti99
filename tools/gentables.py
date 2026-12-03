@@ -48,7 +48,7 @@ FRAGMENTS = ['@>83', '00', ',V@>', ',@>83', ',G@', '   ', '>83', '@>', '  ', '>0
 COMMANDS = ['NEW', 'LIST', 'RUN', 'BYE', 'SIZE', 'SAVE', 'OLD', 'NUM', 'RES', 'DEL',
             'CODE', 'LABELS']
 
-MESSAGES = [('m_title', 'GPL EDITOR 1.0'), ('m_ready', 'READY'), ('m_done', '** DONE **'),
+MESSAGES = [('m_title', 'TI GPL EDITOR - BY FABLUG'), ('m_ready', '** READY **'), ('m_done', '** DONE **'),
             ('m_in', ' IN '), ('m_free', ' BYTES FREE')]
 
 ERRORS = ['INCORRECT STATEMENT', 'BAD VALUE', 'UNDEFINED LABEL', 'DUPLICATE LABEL',

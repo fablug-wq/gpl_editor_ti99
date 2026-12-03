@@ -6,8 +6,10 @@ lines, LIST them, RUN them: the editor assembles the listing into GRAM and
 calls it, and a `RTN` in your program brings you back to `>`.
 
 ```
-  GPL EDITOR 1.0
-  READY
+  TI GPL EDITOR - BY FABLUG
+
+  ** READY **
+
  >100 START ALL 32
  >110  MOVE 5,G@MSG,V@>0149
  >120 WAIT SCAN
