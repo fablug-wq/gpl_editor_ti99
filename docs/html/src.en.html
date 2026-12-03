@@ -110,9 +110,9 @@ nav.bar .scroll{display:flex;gap:4px;white-space:nowrap;padding:8px clamp(10px,3
 nav.bar a{text-decoration:none;padding:6px 10px;border-radius:4px;flex:none}
 nav.bar a:hover,nav.bar a:focus-visible{background:#ffffff22;outline:none}
 footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
-@media(max-width:760px){.cols,.prog,.firstrun{grid-template-columns:minmax(0,1fr)}body{font-size:16px}
+@media screen and (max-width:760px){.cols,.prog,.firstrun{grid-template-columns:minmax(0,1fr)}body{font-size:16px}
   .vmap .row{grid-template-columns:minmax(0,1fr) auto;}.vmap .bar{grid-column:1/-1}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #0002}
+@media screen and (max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #0002}
   .stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;font:700 12px Archivo,sans-serif;color:var(--mute)}.stack td:empty{display:none}}
 @media print{
   @page{size:A4;margin:16mm 15mm 18mm;
