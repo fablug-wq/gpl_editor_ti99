@@ -218,7 +218,8 @@ class Programs(unittest.TestCase):
         disk = mkdisk.mkdisk(os.path.join(ROOT, "build", "EXAMPLES.DSK"))
         with Editor(dsk={1: disk}) as e:
             for name, shown, after in [("HELLO", "HELLO, WORLD!", "A"), ("SPRITE", "PRESS A KEY", "A"),
-                                       ("KEYS", None, "GPL!\r"), ("COUNT", None, None)]:
+                                       ("KEYS", None, "GPL!\r"), ("COUNT", None, None),
+                                       ("CHARS", None, "A")]:
                 e.enter("OLD DSK1." + name)
                 e.enter("ALL 32")
                 e.type("RUN")
@@ -232,6 +233,8 @@ class Programs(unittest.TestCase):
                 e.m.wait_text("** DONE **", max_frames=3000)
                 if name == "KEYS":
                     self.assertIn("GPL!", [r.strip() for r in e.screen()])
+                if name == "CHARS":
+                    self.assertEqual(e.m.vram(0x0C00, 8), bytes.fromhex("3C42A581A599423C"))
                 if name == "COUNT":
                     self.assertIn("99", [r.strip() for r in e.screen()])
 

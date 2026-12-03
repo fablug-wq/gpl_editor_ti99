@@ -29,6 +29,9 @@ calls it, and a `RTN` in your program brings you back to `>`.
 An emulator works too if it gives the cartridge GRAM (js99er with GRAM
 enabled; the tests here run in [ti99-headless](https://github.com/fablug-wq/ti99-headless)).
 
+The [user's manual](docs/MANUAL.md) explains the editor and GPL from the
+beginning, with examples.
+
 ## Using it
 
 Lines are entered as in TI BASIC: a number from 1 to 32767, then a GPL
@@ -128,7 +131,7 @@ python3 tools/listing.py disk my.dsk prog.txt            # onto a disk image, fo
 ```
 
 `dist/EXAMPLES.DSK` holds the programs in `examples/`: `OLD DSK1.HELLO`,
-`SPRITE`, `KEYS`, `COUNT`.
+`SPRITE`, `KEYS`, `COUNT`, `CHARS`.
 
 ## How it works
 
@@ -142,7 +145,7 @@ way a line costs a fraction of a second when it is typed and about 25 ms
 a pass when it is run. Mnemonics and labels are found through hash
 tables. A line loaded by OLD is crunched at the next RUN. The text is kept
 in tokens (a mnemonic or a frequent fragment such as `@>83` takes one
-byte), so the 23 KB for the listing hold about 900 average lines.
+byte), so the 23 KB for the listing hold about 800 average lines.
 
 ```
 src/editor.gpl   GROM 3: header, screen, line editor, commands, program store
