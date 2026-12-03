@@ -366,6 +366,7 @@ ev_4    dec  @ch2
 ev_9    rtn
 
 * the value of the label in wbuf (hash hsh): t0
+* the program's labels first, then the predefined console names
 symval  dceq @pend,@symend       ; no symbol table
         bs   sv_2
         call findsym
@@ -374,14 +375,34 @@ symval  dceq @pend,@symend       ; no symbol table
         dst  @8(@sp),@t4
         dch  @seq,@t4            ; defined after this statement?
         br   sv_1
+        call findpre             ; a predefined name: pass 1 knew a value
+        bs   sv_1
         st   1,@fwd
 sv_1    rtn
-sv_2    dclr @t0
+sv_2    call findpre
+        br   sv_3
+        dst  @pdbuf+6,@t0
+        rtn
+sv_3    dclr @t0
         st   1,@fwd
         ch   1,@mode             ; pass 2, immediate: must be known
         br   sv_1
         st   e_undef,@err
         b    error
+
+* is wbuf a predefined name? cond, its value in pdbuf+6
+findpre dst  predef,@t4
+fp_1    move 8,g@0(@t4),@pdbuf
+        cz   @pdbuf
+        bs   retno
+        dceq @pdbuf,@wbuf
+        br   fp_2
+        dceq @pdbuf+2,@wbuf+2
+        br   fp_2
+        dceq @pdbuf+4,@wbuf+4
+        bs   yes
+fp_2    dadd 8,@t4
+        b    fp_1
 
 * is wbuf a label? cond, sp = its entry [name 6][value][stmt][next]
 findsym clr  @t4

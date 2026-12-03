@@ -99,6 +99,7 @@ hedit   equ  >a43c              ; a line is being edited (byte)
 gkey    equ  >a43d              ; the key that ended getline: 13, 10, 11 (0: EDIT)
 pstart  equ  >a460              ; program: [line][len][text][olen][object]
 memtop  equ  >ff00              ; text + symbols must stay below this
+pdbuf   equ  >ff00              ; findpre: a predefined name's entry (8 bytes)
 
 maxlen  equ  111                ; longest input line
 ucode   equ  >e000              ; GRAM where RUN puts the program

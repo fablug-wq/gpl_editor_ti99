@@ -35,7 +35,15 @@ NUM/RES/DEL values, FOR stack pointer), `>A010` input buffer, `>A080`
 output buffer, `>A100` label, `>A108`/`>A178`/`>A1E8` operand buffers,
 `>A258` the crunched line (xbuf); obuf also holds a line in tokens while insln stores it, `>A440` FOR stack, `>A460` the program,
 then at RUN the symbol table (32 hash buckets, then entries), up to
-`>FF00`.
+`>FF00`. `>FF00->FF07` (pdbuf): findpre's copy of a predefined name entry.
+
+Predefined names (gentables.py PREDEF, table `predef` in GROM 5):
+symval looks in the program's labels first, then findpre. A label of the
+program found but defined later (forward) that is also predefined is
+taken as not forward, because pass 1 sized it with the predefined value;
+if the two values need different sizes, pass 2's label check reports
+BAD VALUE. listing.predef_equs adds the EQU lines for xga99 (unnumber,
+mkcart).
 
 The 32K header is the truth: `process` reloads `pend`/`symend` from it
 before every line, so a program run (which may use the whole scratchpad)

@@ -48,6 +48,13 @@ FRAGMENTS = ['@>83', '00', ',V@>', ',@>83', ',G@', '   ', '>83', '@>', '  ', '>0
 COMMANDS = ['NEW', 'LIST', 'RUN', 'BYE', 'SIZE', 'SAVE', 'OLD', 'NUM', 'RES', 'DEL',
             'CODE', 'LABELS', 'EDIT']
 
+# console names every program knows without an EQU (a program's own
+# definition of the same name wins)
+PREDEF = [('STATUS', 0x837C), ('KEYBRD', 0x8374), ('KEY', 0x8375), ('JOYY', 0x8376),
+          ('JOYX', 0x8377), ('RANDOM', 0x8378), ('TIMER', 0x8379), ('MOTION', 0x837A),
+          ('VDPSTS', 0x837B), ('CB', 0x837D), ('YPT', 0x837E), ('XPT', 0x837F),
+          ('DATSTK', 0x8372), ('SUBSTK', 0x8373), ('FAC', 0x834A), ('VPAB', 0x8356)]
+
 MESSAGES = [('m_title', 'TI GPL EDITOR - BY FABLUG'), ('m_ready', '** READY **'), ('m_done', '** DONE **'),
             ('m_in', ' IN '), ('m_free', ' BYTES FREE'),
             ('m_nogram', '* NO GRAM: RUN NEEDS GRAM')]
@@ -136,6 +143,11 @@ def generate():
     for c in COMMANDS:
         L.append(f'        text {gpl_text(c.ljust(6))}')
     L.append('        byte 0,0,0,0,0,0')
+    L += ['', '* predefined names: [name 6][value], 0 at the end', 'predef']
+    for name, v in PREDEF:
+        L.append(f'        text {gpl_text(name.ljust(6))}')
+        L.append(f'        data >{v:04x}')
+    L.append('        byte 0')
     L += ['', "spaces  text '      '",
           'zeros   bss  64',
           "blanks  text '" + ' ' * 32 + "'", '']

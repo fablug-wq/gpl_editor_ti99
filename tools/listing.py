@@ -14,7 +14,9 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from gentables import OPS  # noqa: E402
+import re  # noqa: E402
+
+from gentables import OPS, PREDEF  # noqa: E402
 
 MNEMONICS = {name for name, f, o in OPS}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -46,7 +48,28 @@ def unnumber(lines):
             out.append("       " + text.strip())
         else:
             out.append(text)
-    return out
+    return predef_equs(out) + out
+
+
+TOKEN = re.compile(r"'[^']*'|>[0-9A-Fa-f]+|[A-Za-z_]\w*")
+
+
+def predef_equs(src):
+    """EQU lines for the editor's predefined names (KEY, TIMER, ...) a
+    source uses without defining them, so xga99 knows them too."""
+    defined, used = set(), set()
+    for line in src:
+        if not line.strip() or line.startswith("*"):
+            continue
+        if not line[0].isspace():
+            label, _, line = line.partition(" ")
+            defined.add(label.rstrip(":").upper())
+        rest = line.strip()
+        mnem, _, rest = rest.partition(" ")
+        rest = rest.lstrip()
+        operands = re.match(r"(?:'[^']*'|[^\s'])*", rest).group(0)   # up to the comment
+        used |= {t.upper() for t in TOKEN.findall(operands) if t[0] not in "'>"}
+    return [f"{name:<8}EQU  >{v:04X}" for name, v in PREDEF if name in used - defined]
 
 
 def disk(image, files, names=None):

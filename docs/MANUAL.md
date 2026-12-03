@@ -451,6 +451,34 @@ LOOP   DEC  @COUNT         LOOP: the address of this instruction
 `EQU` gives a label any value; give names to your variables and use
 them: `ST 10,@COUNT` reads better than `ST 10,@>8310`.
 
+### Predefined names
+
+The console's own bytes have names in every program, with no `EQU`:
+`ST @KEY,@N`, `CEQ 0,@TIMER`, `CALL G@>0018` after `DST >0900,@FAC`.
+
+| Name | Address | What it is |
+|------|---------|------------|
+| `STATUS` | `>837C` | GPL status byte (`>20`: the condition bit) |
+| `KEYBRD` | `>8374` | keyboard mode for `SCAN` (1, 2: left or right half and its joystick; 5: whole keyboard as in BASIC) |
+| `KEY` | `>8375` | key code read by `SCAN` (`>FF`: none) |
+| `JOYY` | `>8376` | joystick Y (`>04` up, `>FC` down) |
+| `JOYX` | `>8377` | joystick X (`>04` right, `>FC` left) |
+| `RANDOM` | `>8378` | number from `RAND` |
+| `TIMER` | `>8379` | counts up once per frame (1/60 s) |
+| `MOTION` | `>837A` | how many sprites the interrupt moves |
+| `VDPSTS` | `>837B` | copy of the VDP status (`>20`: two sprites touch) |
+| `CB` | `>837D` | character under the cursor for the console routines |
+| `YPT` | `>837E` | screen row for the console routines |
+| `XPT` | `>837F` | screen column for the console routines |
+| `DATSTK` | `>8372` | data stack pointer |
+| `SUBSTK` | `>8373` | subroutine stack pointer |
+| `FAC` | `>834A` | floating point accumulator; character set loaders read it |
+| `VPAB` | `>8356` | pointer to the PAB name length for DSRLNK |
+
+A program can give any of these names a value of its own (`KEY EQU
+>8300`): its definition wins. Put such an `EQU` before the first line
+that uses the name. LABELS lists only the program's own labels.
+
 ### Data
 
 ```
@@ -580,8 +608,10 @@ Give scratchpad bytes and words names at the start:
 ```
 100 N    EQU >8310          a byte
 110 PTR  EQU >8312          a word
-120 KEY  EQU >8375
 ```
+
+`KEY`, `TIMER`, `STATUS` and the other console names are already there
+(section 8, "Predefined names").
 
 Bytes from `>8300` to `>836F` are free. Words take two bytes: `PTR` above
 uses `>8312` and `>8313`.
@@ -603,7 +633,7 @@ counts characters for you.
 ```
 WAIT SCAN
  BR   WAIT                  no new key yet
- CEQ  13,@>8375             ENTER?
+ CEQ  13,@KEY               ENTER?
  BS   ENTERED
 ```
 

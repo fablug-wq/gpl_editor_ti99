@@ -3,7 +3,9 @@ the editor's commands, programs run."""
 import os
 import unittest
 
+
 from harness import Editor, xga99_bytes, UCODE, ROOT, OPS
+import listing  # noqa: E402 (harness puts tools on the path)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -30,8 +32,8 @@ class Assembler(unittest.TestCase):
     """The bytes in GRAM after RUN are xga99's (the program starts with
     RTN: RUN only returns)."""
 
-    def same_as_xga99(self, lines):
-        ref = xga99_bytes(lines)
+    def same_as_xga99(self, lines, xga99_lines=None):
+        ref = xga99_bytes(xga99_lines or lines)
         with Editor() as e:
             e.load(lines)
             rows = run(e)
@@ -52,6 +54,16 @@ class Assembler(unittest.TestCase):
 
     def test_labels_and_expressions(self):
         self.same_as_xga99([" RTN"] + corpus("corpus_labels.gpl"))
+
+    def test_predefined_names(self):
+        """Console names need no EQU; a program's own definition wins."""
+        lines = [" ST @KEY,@>8300", " DST @TIMER,V@>0100", " CLR @STATUS", " ST 1,@KEYBRD",
+                 " DST @FAC,@VPAB", " ST @VDPSTS,@RANDOM", " ST @JOYX,@JOYY", " DCLR @YPT",
+                 " ST @XPT,@CB", " ST @MOTION,@DATSTK", " ST @SUBSTK,V@>0102", " RTN"]
+        self.same_as_xga99(lines, listing.predef_equs(lines) + lines)
+        own = ["KEY EQU >A000", " ST @KEY,@TIMER", " ST @RANDOM,@JOYY", "RANDOM EQU >8301", " RTN"]
+        self.same_as_xga99(own, listing.predef_equs(own) + own)
+        self.assertEqual(listing.predef_equs(own), ["JOYY    EQU  >8376", "TIMER   EQU  >8379"])
 
     def test_every_mnemonic(self):
         """A line for every entry of the mnemonic table."""
@@ -314,6 +326,9 @@ class Commands(unittest.TestCase):
         with Editor() as e:
             e.enter("ST 'X',V@>2000")
             self.assertEqual(e.m.vram(0x2000, 1), b"X")
+            e.enter("ST >41,@YPT")                        # predefined names
+            e.enter("ST @YPT,V@>2002")
+            self.assertEqual(e.m.vram(0x2002, 1), b"A")
             e.enter("10 VALUE EQU >41")
             e.enter("20 RTN")
             e.enter("ST VALUE,V@>2001")                  # no RUN yet: unknown

@@ -116,6 +116,10 @@ bytes as xga99 (the tests compare them, for every mnemonic).
   `BSS`, `END` (ignored).
 - `FMT` with `HTEXT`, `VTEXT`, `HCHAR`, `VCHAR`, `COL+`, `ROW+`, `HSTR`,
   `BIAS`, `ROW`, `COL`, `FOR`, `FEND`.
+- The console's bytes are predefined names, with no `EQU`: `STATUS`,
+  `KEYBRD`, `KEY`, `JOYY`, `JOYX`, `RANDOM`, `TIMER`, `MOTION`, `VDPSTS`,
+  `CB`, `YPT`, `XPT`, `DATSTK`, `SUBSTK`, `FAC`, `VPAB` (the manual has
+  their addresses). A program's own `EQU` for one of them wins.
 - `B` and `CALL` reach any address (`CALL G@>0018` calls the console's
   routines); `BR` and `BS` only the same GROM, as on the real machine.
 
@@ -168,7 +172,8 @@ python3 tools/mkcart.py MYGAME "MY GAME" -o MYGAMEG.BIN
 the name says it is a GROM image) and `MY GAME` appears in the TI menu.
 The cartridge sets up the screen as the editor does before RUN, calls
 the program from its first line, and goes back to the title screen when
-the program returns. The program moves from `>E000` to `>6000`: labels
+the program returns. The predefined names a program uses get their
+`EQU` lines, so xga99 knows them too. The program moves from `>E000` to `>6000`: labels
 follow, and mkcart lists the addresses written in numbers that point into
 the editor's GRAM (`G@>E100`, `B >E000`), to be changed into labels.
 
