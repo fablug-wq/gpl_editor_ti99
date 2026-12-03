@@ -455,6 +455,49 @@ class Programs(unittest.TestCase):
             e.m.type("A")
             e.m.wait_text("** DONE **", max_frames=600)
 
+    def test_headon(self):
+        """The game: the lanes, the cars run by themselves, a lane change,
+        a dot eaten, the next level, head-on crashes end it."""
+        def player():                                   # y, x, ring of your car
+            r = e.m.ram(0x830C, 12)
+            return r[0], r[1], r[6]
+        with Editor(dsk={1: os.path.join(ROOT, "dist", "EXAMPLES.DSK")}) as e:
+            e.command("OLD DSK1.HEADON")
+            e.type("RUN")
+            e.m.press("ENTER")
+            # offset=0: a screen full of walls (characters >127) would
+            # make the guess TI BASIC's offset 96
+            e.m.wait_text("LEVEL 1", max_frames=6000, offset=0)
+            self.assertEqual(e.m.vram(2 * 32 + 1, 1)[0], 132)     # the outer lane's corner
+            self.assertEqual(e.m.vram(3 * 32 + 15, 1)[0], 152)    # a gap between lanes
+            self.assertIn("LIVES 3", e.m.screen_text(0)[0])
+            y, x, ring = player()
+            self.assertEqual((y, ring), (175, 0))                 # on the bottom of the outer lane
+            e.m.frames(20)
+            self.assertGreater(player()[1], x)                    # driving right by itself
+            self.assertGreater(e.m.word(0x832A), 0)               # dots eaten
+            e.m.hold("E")                                         # up at the gap
+            e.m.frames(60)
+            e.m.release()
+            y, x, ring = player()
+            self.assertLess(y, 175)
+            self.assertGreater(ring, 0)
+            self.assertEqual(e.m.vram(0x0303, 1)[0], 0x07)        # the cars' colours
+            e.m.poke(0x832C, bytes([0, 1]))                       # one dot left
+            e.m.wait_text("LEVEL 2", max_frames=1200, offset=0)
+            self.assertEqual(e.m.ram(0x8345)[0], 9)               # faster
+            self.assertEqual(player()[2], 0)                      # back at the start
+            for lives in (2, 1):                                  # the computer car comes
+                for _ in range(300):                              # head on: a life
+                    e.m.frames(5)
+                    if e.m.ram(0x832E)[0] == lives:
+                        break
+                self.assertEqual(e.m.ram(0x832E)[0], lives)
+            e.m.wait_text("GAME OVER", max_frames=3000, offset=0)
+            e.m.frames(80)
+            e.m.type("A")
+            e.m.wait_text("** DONE **", max_frames=600, offset=0)
+
     def test_quit_keeps_program(self):
         with Editor() as e:
             e.enter("10 LOOP B LOOP")                    # never returns
@@ -500,6 +543,41 @@ class Cartridge(unittest.TestCase):
                 m.frames(10)
                 self.assertEqual(m.vram(0x300, 2), bytes([111, 128]))
                 self.assertEqual(m.vram(0x0C40 + 15, 1), b"\xf0")     # its own characters
+
+    def test_headon_cartridge(self):
+        import tempfile
+        import mkcart
+        from harness import Machine
+        with tempfile.TemporaryDirectory() as d:
+            out, size, warnings = mkcart.mkcart(os.path.join(ROOT, "examples", "headon.txt"), "Head On",
+                                                os.path.join(d, "HEADONG.BIN"))
+            self.assertEqual(warnings, [])
+            self.assertLess(size, 0x2000)
+            with Machine(out) as m:                     # no GRAM, no editor
+                m.frames(120)
+                m.type(" ")
+                m.wait_text("2 FOR HEAD ON", max_frames=600)
+                m.menu(2)
+                m.wait_text("LEVEL 1", max_frames=900, offset=0)
+                self.assertEqual(m.vram(0x0C80, 8), b"\xff" * 8)       # its own characters
+                m.joystick(1, "UP")                                     # up at the gap
+                m.frames(40)
+                m.joystick(1)
+                self.assertGreater(m.ram(0x830C + 6)[0], 0)             # another lane
+                def driven(frames):                     # pixels, around the corners too
+                    n, (y, x) = 0, m.ram(0x830C, 2)
+                    for _ in range(frames):
+                        m.frames(1)
+                        y1, x1 = m.ram(0x830C, 2)
+                        n += abs(y1 - y) + abs(x1 - x)
+                        y, x = y1, x1
+                    return n
+                normal = driven(30)
+                m.joystick(1, "FIRE")                   # faster
+                fast = driven(30)
+                m.joystick(1)
+                self.assertGreater(normal, 20)
+                self.assertGreater(fast, normal * 3 // 2)
 
     def test_warnings(self):
         import tempfile

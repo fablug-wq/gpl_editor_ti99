@@ -755,7 +755,7 @@ Tables in your program are GRAM: read them with MOVE:
 
 ## 11. The example programs
 
-`EXAMPLES.DSK` (in `dist/`) has six programs, saved by the editor: load
+`EXAMPLES.DSK` (in `dist/`) has seven programs, saved by the editor: load
 one with `OLD DSK1.HELLO` and RUN it. The listings are in `examples/` in
 the repository too.
 
@@ -910,6 +910,61 @@ How it is made, the way TI's own GPL games are (Car Wars is GPL too):
 - **Score and lives** are written as digits with `DIV 10,@T` (tens and
   units) and `ADD '0'`.
 - **Waiting** uses the console's frame counter at `>8379`.
+
+### HEAD ON — a game in the style of the arcade
+
+HEAD ON is an original game in the style of the 1979 arcade game, in
+396 lines. Four rectangular lanes run one inside the other, full of dots.
+Your car (cyan) drives round them anticlockwise and picks up the dots;
+the computer's car (red) drives clockwise. In the middle of each side
+there is a gap in the walls, where you can move to the next lane in or
+out. A head-on crash costs a life, three end the game. With all the dots
+picked up, the next level starts, with both cars faster (up to level 9).
+
+Load it with `OLD DSK1.HEADON` and RUN it (RUN takes about 45 seconds:
+the program is long). E, S, D, X, the arrows or joystick 1 choose the
+lane: press the way you want to go before or at a gap, and the car turns
+there. Q or the fire button makes your car faster while it is held. The
+listing is in `examples/headon.txt`.
+
+How it is made:
+
+- **The program moves the cars.** The motion table is no use here: a car
+  must turn at the corners and at the gaps. Both cars are sprites, and
+  one routine, `MOVEC`, moves either of them pixel by pixel. Its 12 bytes
+  (position, step, speed, lane, direction, cell) are copied to `>8300`
+  with `MOVE 12,@PL,@RY`, moved, and copied back.
+- **The screen is the map.** Each cell of a lane is a character that
+  says which way the lane goes there: 128 top side, 129 right side, 130
+  bottom, 131 left, 132-135 the corners; 8 more is the same cell with its
+  dot eaten (`ADD 8`), and 152 is a gap. When a car reaches a cell
+  (every 8 pixels), `CELL` reads the character with `ST V*RPOS,@C`. A
+  dot is eaten and counted; `AND 7` gives the side or corner, and a
+  table `TURN` gives the next direction, anticlockwise for you and
+  clockwise for the computer (the table's second half, `RROT` = 8).
+- **Changing lanes**: the way you last asked for is kept in `RWANT`. At a
+  cell, if the character that way is a gap (152), the car goes there;
+  otherwise the lane goes on. Directions are numbered 0 up, 1 right,
+  2 down, 3 left, and the sides in the same order, so on a side the way
+  out of the lanes is the side's own number and the way in is that
+  number `XOR 2`.
+- **The computer chases you**: at a gap, three times out of four
+  (`RAND 3`), it heads for your lane.
+- **Keys and joystick together**: keyboard mode 1 (`ST 1,@KEYBRD`) reads
+  the left side of the keyboard (E 5, S 2, D 3, X 0, Q 18) and joystick
+  1 (`JOYY`, `JOYX`: 4 or `>FC`; fire gives 18 too). Only one key is
+  seen at a time, so on the keyboard Q and a turn do not go together; on
+  the joystick they do. The program puts mode 5 back before it ends.
+- **Speed in eighths of a pixel**: a car adds its speed to `RACC` once
+  for every frame since the last pass (`TIMER`), and moves a pixel for
+  each 8. A pass takes 1-3 frames, depending on what happens in it, and
+  the cars keep the same speed anyway.
+- **The lanes are drawn** with loops and the overlapping-MOVE trick, with
+  a count in a word (`MOVE @N,V@1(@P),V@2(@P)`); the 12 gaps come from a
+  table read with `MOVE 2,G@GAPS(@I),@P` (in GPL a GROM operand with an
+  index only works in MOVE).
+- **The score** is a word written in five digits with `DDIV 10,@N`, plus
+  a 0 at the end.
 
 ---
 
