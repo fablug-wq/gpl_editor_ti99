@@ -58,7 +58,8 @@ class Assembler(unittest.TestCase):
     def test_predefined_names(self):
         """Console names need no EQU; a program's own definition wins."""
         lines = [" ST @KEY,@>8300", " DST @TIMER,V@>0100", " CLR @STATUS", " ST 1,@KEYBRD",
-                 " DST @FAC,@VPAB", " ST @VDPSTS,@RANDOM", " ST @JOYX,@JOYY", " DCLR @YPT",
+                 " DST @FAC,@VPAB", " ST @VDPSTT,@RANDOM", " DST @ARG,@FPERAD", " ST @SGN,@EXP",
+                 " DST @VSPTR,@VSTACK", " ST @ERCODE,@MAXMEM", " ST @JOYX,@JOYY", " DCLR @YPT",
                  " ST @XPT,@CB", " ST @MOTION,@DATSTK", " ST @SUBSTK,V@>0102",
                  " MOVE 8,G@$,V@PATTAB+>208", " ST 1,V@SCREEN+33", " CLR V@COLTAB(@YPT)",
                  " MOVE 4,V@SPRATT,V@SPRMOT", " DST >0800,V@SPRPAT+>3A0", " RTN"]

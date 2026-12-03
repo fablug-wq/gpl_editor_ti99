@@ -48,12 +48,17 @@ FRAGMENTS = ['@>83', '00', ',V@>', ',@>83', ',G@', '   ', '>83', '@>', '  ', '>0
 COMMANDS = ['NEW', 'LIST', 'RUN', 'BYE', 'SIZE', 'SAVE', 'OLD', 'NUM', 'RES', 'DEL',
             'CODE', 'LABELS', 'EDIT', 'SHOW']
 
-# console names every program knows without an EQU (a program's own
+# console names every program knows without an EQU (xga99's own list,
+# plus the VDP tables) (a program's own
 # definition of the same name wins)
-PREDEF = [('STATUS', 0x837C), ('KEYBRD', 0x8374), ('KEY', 0x8375), ('JOYY', 0x8376),
-          ('JOYX', 0x8377), ('RANDOM', 0x8378), ('TIMER', 0x8379), ('MOTION', 0x837A),
-          ('VDPSTS', 0x837B), ('CB', 0x837D), ('YPT', 0x837E), ('XPT', 0x837F),
-          ('DATSTK', 0x8372), ('SUBSTK', 0x8373), ('FAC', 0x834A), ('VPAB', 0x8356),
+PREDEF = [('MAXMEM', 0x8370), ('DATSTK', 0x8372), ('SUBSTK', 0x8373), ('KEYBRD', 0x8374),
+          ('KEY', 0x8375), ('JOYY', 0x8376), ('JOYX', 0x8377), ('RANDOM', 0x8378),
+          ('TIMER', 0x8379), ('MOTION', 0x837A), ('VDPSTT', 0x837B), ('STATUS', 0x837C),
+          ('CB', 0x837D), ('YPT', 0x837E), ('XPT', 0x837F),
+          # the console's floating point and file routines (xga99 has all of the above too)
+          ('FAC', 0x834A), ('ARG', 0x835C), ('SGN', 0x8375), ('EXP', 0x8376),
+          ('VSPTR', 0x836E), ('FPERAD', 0x836C), ('ERCODE', 0x8354), ('VPAB', 0x8356),
+          ('VSTACK', 0x836E),
           # VDP tables, where the console puts them (the editor sets the same)
           ('SCREEN', 0x0000), ('SPRATT', 0x0300), ('COLTAB', 0x0380), ('SPRMOT', 0x0780),
           ('PATTAB', 0x0800), ('SPRPAT', 0x0000)]

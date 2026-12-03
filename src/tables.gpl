@@ -618,8 +618,12 @@ cmdtab
 
 * predefined names: [name 6][value], 0 at the end
 predef
-        text 'STATUS'
-        data >837c
+        text 'MAXMEM'
+        data >8370
+        text 'DATSTK'
+        data >8372
+        text 'SUBSTK'
+        data >8373
         text 'KEYBRD'
         data >8374
         text 'KEY   '
@@ -634,22 +638,34 @@ predef
         data >8379
         text 'MOTION'
         data >837a
-        text 'VDPSTS'
+        text 'VDPSTT'
         data >837b
+        text 'STATUS'
+        data >837c
         text 'CB    '
         data >837d
         text 'YPT   '
         data >837e
         text 'XPT   '
         data >837f
-        text 'DATSTK'
-        data >8372
-        text 'SUBSTK'
-        data >8373
         text 'FAC   '
         data >834a
+        text 'ARG   '
+        data >835c
+        text 'SGN   '
+        data >8375
+        text 'EXP   '
+        data >8376
+        text 'VSPTR '
+        data >836e
+        text 'FPERAD'
+        data >836c
+        text 'ERCODE'
+        data >8354
         text 'VPAB  '
         data >8356
+        text 'VSTACK'
+        data >836e
         text 'SCREEN'
         data >0000
         text 'SPRATT'

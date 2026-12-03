@@ -355,7 +355,8 @@ not clear. Only switching the console off loses it — SAVE often.
 | GRAM `>6000->DEFF` | the editor | **no**: writing there breaks the editor until you reload it from the SD card |
 | 32K `>2000->3FFF` | low memory expansion | yes, free |
 | 32K `>A000->FFFF` | the editor: your listing and its labels | **no** |
-| scratchpad `>8300->836F` | | yes: the editor takes its state back after RUN |
+| scratchpad `>8300->8349` | | yes: the editor takes its state back after RUN |
+| scratchpad `>834A->836F` | the console routines' (FAC): character sets, DSRLNK, floating point | only if the program calls none of them |
 | scratchpad `>8370->83FF` | GPL's own: stacks, keyboard, timer, status, workspace | read, do not disturb |
 | VDP RAM | | yes; the editor uses `>1000->117F` only during SAVE and OLD |
 
@@ -462,7 +463,8 @@ them: `ST 10,@COUNT` reads better than `ST 10,@>8310`.
 
 ### Predefined names
 
-The console's own bytes have names in every program, with no `EQU`:
+The console's own bytes have names in every program, with no `EQU`
+(the names xga99 knows too, and the VDP tables):
 `ST @KEY,@N`, `CEQ 0,@TIMER`, `CALL G@>0018` after `DST >0900,@FAC`.
 
 | Name | Address | What it is |
@@ -475,13 +477,21 @@ The console's own bytes have names in every program, with no `EQU`:
 | `RANDOM` | `>8378` | number from `RAND` |
 | `TIMER` | `>8379` | counts up once per frame (1/60 s) |
 | `MOTION` | `>837A` | how many sprites the interrupt moves |
-| `VDPSTS` | `>837B` | copy of the VDP status (`>20`: two sprites touch) |
+| `VDPSTT` | `>837B` | copy of the VDP status (`>20`: two sprites touch) |
 | `CB` | `>837D` | character under the cursor for the console routines |
 | `YPT` | `>837E` | screen row for the console routines |
 | `XPT` | `>837F` | screen column for the console routines |
 | `DATSTK` | `>8372` | data stack pointer |
 | `SUBSTK` | `>8373` | subroutine stack pointer |
+| `MAXMEM` | `>8370` | highest free VDP address |
 | `FAC` | `>834A` | floating point accumulator; character set loaders read it |
+| `ARG` | `>835C` | second floating point number |
+| `SGN` | `>8375` | floating point: sign (same byte as `KEY`) |
+| `EXP` | `>8376` | floating point: exponent (same byte as `JOYY`) |
+| `FPERAD` | `>836C` | used by the floating point routines |
+| `VSPTR` | `>836E` | VDP value stack pointer |
+| `VSTACK` | `>836E` | the same |
+| `ERCODE` | `>8354` | an error code (a name xga99 takes from the RAG assembler) |
 | `VPAB` | `>8356` | pointer to the PAB name length for DSRLNK |
 | `SCREEN` | `>0000` | VDP: the screen, 32×24 characters |
 | `SPRATT` | `>0300` | VDP: sprite attributes, 4 bytes a sprite |
@@ -494,8 +504,15 @@ The VDP tables are where the console puts them when it starts a
 cartridge, and where the editor puts them before RUN. Sprite patterns
 start at `>0000`, under the screen: pattern n is at `>0000+8*n`, and the
 first free ones are from 116 (`>03A0`) up. A program that wants sprites
-to share the character patterns sets register 6 to 1 (`ST 1,#6`): then
-sprite pattern n is character n at `PATTAB`.
+to share the character patterns sets register 6 to 1: then sprite
+pattern n is character n at `PATTAB`. VDP registers are written only
+with MOVE, from a byte of the program:
+
+```
+ MOVE 1,G@ONE,#6
+ ...
+ONE BYTE 1
+```
 
 A program can give any of these names a value of its own (`KEY EQU
 >8300`): its definition wins. Put such an `EQU` before the first line
@@ -635,7 +652,8 @@ Give scratchpad bytes and words names at the start:
 `KEY`, `TIMER`, `STATUS` and the other console names are already there
 (section 8, "Predefined names").
 
-Bytes from `>8300` to `>836F` are free. Words take two bytes: `PTR` above
+Bytes from `>8300` to `>8349` are free (from `>834A` on, the console's
+routines work: see section 7). Words take two bytes: `PTR` above
 uses `>8312` and `>8313`.
 
 ### Text on the screen

@@ -118,8 +118,9 @@ bytes as xga99 (the tests compare them, for every mnemonic).
 - `FMT` with `HTEXT`, `VTEXT`, `HCHAR`, `VCHAR`, `COL+`, `ROW+`, `HSTR`,
   `BIAS`, `ROW`, `COL`, `FOR`, `FEND`.
 - The console's bytes are predefined names, with no `EQU`: `STATUS`,
-  `KEYBRD`, `KEY`, `JOYY`, `JOYX`, `RANDOM`, `TIMER`, `MOTION`, `VDPSTS`,
-  `CB`, `YPT`, `XPT`, `DATSTK`, `SUBSTK`, `FAC`, `VPAB`, and the VDP
+  `KEYBRD`, `KEY`, `JOYY`, `JOYX`, `RANDOM`, `TIMER`, `MOTION`, `VDPSTT`,
+  `CB`, `YPT`, `XPT`, `DATSTK`, `SUBSTK`, `MAXMEM`, `FAC`, `ARG`, `SGN`,
+  `EXP`, `VSPTR`, `VSTACK`, `FPERAD`, `ERCODE`, `VPAB` (xga99's names), and the VDP
   tables `SCREEN`, `SPRATT`, `COLTAB`, `SPRMOT`, `PATTAB`, `SPRPAT` (the
   manual has their addresses). A program's own `EQU` for one of them wins.
 - `B` and `CALL` reach any address (`CALL G@>0018` calls the console's
@@ -139,7 +140,7 @@ still works.
 | GRAM `>6000->DEFF` | the editor (do not write there: reload it from the SD card) |
 | 32K `>A000->FFFF` | the editor: your listing and its labels |
 | low 32K `>2000->3FFF` | free for your program |
-| scratchpad `>8300->836F` | free: the editor keeps its state in the 32K and takes it back after RUN (`>8370` and up is GPL's own) |
+| scratchpad `>8300->8349` | free: the editor keeps its state in the 32K and takes it back after RUN; `>834A->836F` is the console routines' (FAC), `>8370` and up GPL's own |
 | VDP `>1000->117F` | used only by SAVE and OLD |
 
 ## Moving programs between the PC and the TI
