@@ -411,5 +411,39 @@ class Programs(unittest.TestCase):
             self.assertEqual(e.program(), [(10, "RTN")])
 
 
+class Cartridge(unittest.TestCase):
+    """tools/mkcart.py: a program of the editor as a cartridge of its own."""
+
+    def test_froggy_cartridge(self):
+        import tempfile
+        import mkcart
+        from harness import Machine
+        with tempfile.TemporaryDirectory() as d:
+            out, size, warnings = mkcart.mkcart(os.path.join(ROOT, "examples", "froggy.txt"), "Froggy",
+                                                os.path.join(d, "FROGGYG.BIN"))
+            self.assertEqual(warnings, [])
+            self.assertLess(size, 0x2000)
+            with Machine(out) as m:                     # no GRAM, no editor
+                m.frames(120)
+                m.type(" ")
+                m.wait_text("2 FOR FROGGY", max_frames=600)
+                m.menu(2)
+                m.wait_text("LIVES 3", max_frames=600)
+                m.frames(30)
+                m.type("D")
+                m.frames(10)
+                self.assertEqual(m.vram(0x300, 2), bytes([111, 128]))
+                self.assertEqual(m.vram(0x0C40 + 15, 1), b"\xf0")     # its own characters
+
+    def test_warnings(self):
+        import tempfile
+        import mkcart
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, "p.txt")
+            open(src, "w").write("10 START B >E000\n20  MOVE 1,G@>E100,V@0\n30  RTN\n")
+            out, size, warnings = mkcart.mkcart(src, "x", os.path.join(d, "XG.BIN"))
+            self.assertEqual(len(warnings), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

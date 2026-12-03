@@ -9,6 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXT = os.path.join(ROOT, "tools", "ext")
 sys.path.insert(0, os.environ.get("TI99HEADLESS", os.path.join(EXT, "ti99-headless")))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
 
 import ti99headless                     # noqa: E402
 from ti99headless import Machine        # noqa: E402

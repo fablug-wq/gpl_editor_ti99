@@ -849,6 +849,27 @@ python3 tools/listing.py unnumber prog.txt > prog.gpl    listing -> xga99 source
 python3 tools/listing.py disk my.dsk prog.txt            onto a disk image
 ```
 
+### A program as a cartridge
+
+A program that works can become a cartridge of its own, for the
+FinalGROM 99 or an emulator, without the editor and without GRAM:
+
+```
+SAVE DSK1.MYGAME,TEXT                              on the TI
+xdm99.py disk.dsk -e MYGAME                        on the PC: the file out of the disk
+python3 tools/mkcart.py MYGAME "MY GAME" -o MYGAMEG.BIN
+```
+
+Put `MYGAMEG.BIN` on the SD card: the TI menu shows `MY GAME`. The
+cartridge prepares the screen as the editor does before RUN (characters,
+colours, VDP registers, keyboard mode 5), calls your program from its
+first line, and when the program's `RTN` comes back, returns to the title
+screen. Your program now sits at `>6000` instead of `>E000`: labels move
+with it, but an address written as a number into the editor's GRAM
+(`G@>E100`, `B >E000`) would not, and mkcart lists those lines.
+
+### Back to xga99
+
 A listing extracted from a disk image (`xdm99.py my.dsk -e NAME`) can be
 assembled with xga99 after `unnumber`, and gives the same bytes the editor
 puts in GRAM.

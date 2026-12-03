@@ -150,6 +150,25 @@ editor: `OLD DSK1.HELLO`, `SPRITE`, `KEYS`, `COUNT`, `CHARS`, and
 `FROGGY`, a Frogger-like game in 234 lines (the cars are sprites the
 console moves by itself, as in TI's Car Wars).
 
+## A program as a cartridge of its own
+
+When a program works, `tools/mkcart.py` makes it a cartridge that needs
+neither the editor nor GRAM nor the 32K:
+
+```
+SAVE DSK1.MYGAME,TEXT                                   (on the TI)
+python3 tools/ext/xdt99/xdm99.py disk.dsk -e MYGAME     (on the PC)
+python3 tools/mkcart.py MYGAME "MY GAME" -o MYGAMEG.BIN
+```
+
+`MYGAMEG.BIN` goes on the FinalGROM 99's SD card (the `G` at the end of
+the name says it is a GROM image) and `MY GAME` appears in the TI menu.
+The cartridge sets up the screen as the editor does before RUN, calls
+the program from its first line, and goes back to the title screen when
+the program returns. The program moves from `>E000` to `>6000`: labels
+follow, and mkcart lists the addresses written in numbers that point into
+the editor's GRAM (`G@>E100`, `B >E000`), to be changed into labels.
+
 ## How it works
 
 Like TI BASIC, the editor *crunches* a line when it is entered: the text
