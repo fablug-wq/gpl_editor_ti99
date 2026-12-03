@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Builds the GPL beginner's manual, in Italian (src.html -> index.html) and in
+"""Builds the GPL beginner's manual, in Italian (src.html -> manuale-gpl.html) and in
 English (src.en.html -> gpl-manual.html): fonts, screenshots and the example
 programs are inlined, so each page is one self-contained file.
 
@@ -102,7 +102,7 @@ def build(src_name, ex_dir, out_name):
 
 
 LANGS = {
-    "it": ("src.html", "esempi", "index.html"),
+    "it": ("src.html", "esempi", "manuale-gpl.html"),
     "en": ("src.en.html", "examples", "gpl-manual.html"),
 }
 

@@ -1,11 +1,14 @@
 # GPL Reference Guide / Manuale GPL
 
+This folder also holds [MANUAL.md](MANUAL.md), the manual of the editor.
+The files below are the guide to the GPL language.
+
 A beginner's reference to the GPL language of the TI-99/4A, laid out like
 TI's *User's Reference Guide* for TI BASIC, in English and in Italian.
 
 | | English | Italiano |
 | --- | --- | --- |
-| Page (self-contained) | `gpl-manual.html` | `index.html` |
+| Page (self-contained) | `gpl-manual.html` | `manuale-gpl.html` |
 | A4 PDF | `gpl-manual.pdf` | `manuale-gpl.pdf` |
 | Source | `src.en.html` | `src.html` |
 | Example cartridges and screenshots | `examples/` | `esempi/` |
@@ -25,7 +28,7 @@ one goes in the other too.
 ```
 python3 build.py            # both languages; or: python3 build.py en
 google-chrome --headless --no-pdf-header-footer --print-to-pdf=gpl-manual.pdf gpl-manual.html
-google-chrome --headless --no-pdf-header-footer --print-to-pdf=manuale-gpl.pdf index.html
+google-chrome --headless --no-pdf-header-footer --print-to-pdf=manuale-gpl.pdf manuale-gpl.html
 ```
 
 Every example in the manual was assembled with xga99 3.6.5 and run on the
