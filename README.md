@@ -48,6 +48,8 @@ their labels.
 | `NUM [start][,step]` | offer line numbers (100, 10); ENTER on a number alone ends |
 | `RES [start][,step]` | number the lines again (GPL refers to labels, not lines) |
 | `DEL n[-m]` | delete lines |
+| `CODE [n][-m]` | assemble (without running) and show each line's address and bytes |
+| `LABELS` | assemble (without running) and show every label with its value |
 | `SIZE` | free bytes |
 | `SAVE DSK1.NAME` | save the listing as a DIS/VAR file |
 | `OLD DSK1.NAME` | load a listing (DIS/VAR, any record length) |
@@ -77,7 +79,7 @@ Errors: `* INCORRECT STATEMENT`, `* BAD VALUE`, `* UNDEFINED LABEL`,
 
 The syntax is [xga99](https://github.com/endlos99/xdt99)'s (the order is
 source, destination), and for the same program the editor writes the same
-bytes as xga99 (the tests compare them).
+bytes as xga99 (the tests compare them, for every mnemonic).
 
 - A line: `[label[:]] mnemonic operands [comment]`, or a comment line
   starting with `*` or `;`. A label is any first word that is not a

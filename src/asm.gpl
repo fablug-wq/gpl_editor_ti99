@@ -8,7 +8,8 @@
 *
 * modes: 0 crunch a line typed, 1 pass 1, 2 pass 2,
 *        3 immediate statement (crunched, then walked once),
-*        4 crunch a stored line (RUN, OLD): errors say the line
+*        4 crunch a stored line (RUN, OLD): errors say the line,
+*        5 CODE: a pass after pass 2 that only counts, to show the bytes
 *
 * object items (the object ends with the record):
 *   1 name(6) hash          label = lc
@@ -78,6 +79,35 @@ ap_1    dche @pend,@lp
         dinc @seq
         b    ap_1
 ap_2    rtn
+
+* CODE: after the two passes, the lines hnum..hstep with their bytes
+asmlist st   5,@mode
+        dst  ucode,@lc
+        dst  forstk,@forsp
+        dclr @seq
+        dst  pstart,@lp
+al_1    dche @pend,@lp
+        bs   al_3
+        dst  @0(@lp),@lnum
+        dst  @lp,@p
+        call recsz
+        dadd @t1,@lp
+        dst  @lp,@oend
+        dst  @lp,@p
+        dsub @t6,@p
+        dst  @lc,@obs            ; where the line's code starts
+        call walk
+        dch  @hstep,@lnum
+        bs   al_3
+        dche @hnum,@lnum
+        br   al_2
+        dceq @obs,@lc            ; no code (comment, EQU)
+        bs   al_2
+        call codeln
+al_2    dinc @seq
+        b    al_1
+al_3    clr  @mode
+        rtn
 
 * crunch the lines stored as text only (object length >FFFF)
 recrall dst  pstart,@lp
@@ -419,12 +449,12 @@ gn_11   rtn
 * the bytes in opw
 outop   clr  @t4
         st   @opw+4,@t4+1
-        ch   1,@mode
+        call wrmode
         br   ot_2
         move @t4,@opw,g@0(@lc)
         b    ot_2
 * t4 bytes at p
-outn    ch   1,@mode
+outn    call wrmode
         br   ot_2
         move @t4,@0(@p),g@0(@lc)
 ot_2    dst  @lc,@t0
@@ -433,13 +463,20 @@ ot_2    dst  @lc,@t0
         bs   toolong
         rtn
 * the byte eb
-emit    ch   1,@mode
+emit    call wrmode
         br   emt_1
         move 1,@eb,g@0(@lc)
 emt_1   dinc @lc
         dcz  @lc
         bs   toolong
         rtn
+* is GRAM written in this mode? cond (passes 2 and immediate)
+wrmode  ceq  2,@mode
+        bs   yes
+        ceq  3,@mode
+        bs   yes
+        rtn
+
 toolong st   e_long,@err
         b    error
 

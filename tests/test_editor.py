@@ -3,7 +3,7 @@ the editor's commands, programs run."""
 import os
 import unittest
 
-from harness import Editor, xga99_bytes, UCODE, ROOT
+from harness import Editor, xga99_bytes, UCODE, ROOT, OPS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -52,6 +52,30 @@ class Assembler(unittest.TestCase):
 
     def test_labels_and_expressions(self):
         self.same_as_xga99([" RTN"] + corpus("corpus_labels.gpl"))
+
+    def test_every_mnemonic(self):
+        """A line for every entry of the mnemonic table."""
+        sample = {0: "{}", 1: "{} 1,@>8300", 2: "{} 5", 3: "{} >6000", 4: "{} $",
+                  5: "{} @>8300", 6: "{} 1,@>8300", 7: "{} 2,@>8300,V@>0100", 8: "{} 5",
+                  9: "{} 1,2", 10: "{} 1,>1234", 11: "{} 'AB'", 12: "{} 'AB'",
+                  13: "Q {} 1", 15: "{} 2", 16: "{} 3,@>8300"}
+        fmt = {"HTEXT": "{} 'AB'", "VTEXT": "{} 'AB'", "HCHAR": "{} 2,'A'", "VCHAR": "{} 2,'A'",
+               "COL+": "{} 1", "ROW+": "{} 1", "HSTR": "{} 2,@>8300", "BIAS": "{} 1",
+               "ROW": "{} 1", "COL": "{} 1", "FOR": "{} 2"}
+        lines, names = [" RTN"], set()
+        for name, f, o in OPS:
+            if f in sample:
+                lines.append(" " + sample[f].format(name) if f != 13 else sample[f].format(name))
+                names.add(name)
+        lines.append(" FMT")
+        for name, f, o in OPS:
+            if name in fmt:
+                lines.append(" " + fmt[name].format(name))
+                names.add(name)
+        lines += [" FEND", " FEND"]
+        names |= {"FMT", "FEND", "END"}               # END: ignored by both
+        self.assertEqual(names, {n for n, f, o in OPS})
+        self.same_as_xga99(lines)
 
     def test_fmt(self):
         self.same_as_xga99(corpus("corpus_fmt.gpl"))
@@ -137,6 +161,26 @@ class Commands(unittest.TestCase):
             self.assertEqual([t for n, t in e.program()], typed)
             e.type("30{UP}\r")                           # recalled and entered again
             self.assertEqual([t for n, t in e.program()], typed)
+
+    def test_code_labels(self):
+        prog = ["COUNT EQU >8310", "START ST 10,@COUNT", "LOOP DEC @COUNT", " BR LOOP", " RTN",
+                "MSG TEXT 'HELLO'"]
+        ref = xga99_bytes(prog)
+        with Editor() as e:
+            for i, l in enumerate(prog):
+                e.enter(f"{(i + 1) * 10} {l}")
+            e.enter("ALL 32")
+            e.enter("CODE")
+            rows = [r.strip() for r in e.screen() if r.strip()]
+            code = rows[rows.index(">CODE") + 1:-1]
+            self.assertEqual(code[0], "20 >E000 BE 10 0A")
+            self.assertEqual(bytes.fromhex("".join(r.split(" ", 2)[2] for r in code)), ref)
+            e.enter("CODE 30-40")
+            rows = [r.strip() for r in e.screen() if r.strip()]
+            self.assertEqual(rows[-3:-1], ["30 >E003 92 10", "40 >E005 40 03"])
+            e.enter("LABELS")
+            rows = [r.strip() for r in e.screen() if r.strip()]
+            self.assertEqual(rows[-3:-1], ["COUNT  >8310  START  >E000", "LOOP   >E003  MSG    >E008"])
 
     def test_res_del_num(self):
         with Editor() as e:

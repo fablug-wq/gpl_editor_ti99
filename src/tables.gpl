@@ -586,6 +586,8 @@ cmdtab
         text 'NUM   '
         text 'RES   '
         text 'DEL   '
+        text 'CODE  '
+        text 'LABELS'
         byte 0,0,0,0,0,0
 
 spaces  text '      '

@@ -212,6 +212,33 @@ changes.
 
 Deletes line n, or lines n to m (`DEL 100-`, up to the end).
 
+### CODE [n][-m]
+
+Assembles the program, without running it, and shows the lines that
+produce code with their address and their bytes in hexadecimal (up to 32
+bytes a line):
+
+```
+ >CODE
+  110 >E000 BE 10 0A
+  120 >E003 92 10
+  130 >E005 40 03
+```
+
+The range works as in LIST (`CODE 120-130`). Useful to see what a line
+became, or where a piece of the program is.
+
+### LABELS
+
+Assembles the program, without running it, and shows every label with its
+value, in the order they are defined, two on a row:
+
+```
+ >LABELS
+  COUNT  >8310  START  >E000
+  LOOP   >E003  MSG    >E008
+```
+
 ### SIZE
 
 Prints how many bytes are free for the listing.
@@ -797,7 +824,7 @@ line number.
 ## 14. Limits and differences from xga99
 
 The editor accepts xga99's syntax and writes the same bytes as xga99 for
-the same program. Not there:
+the same program (the tests check every mnemonic and addressing form). Not there:
 
 - `GROM`, `AORG`, `COPY`, macros and conditional assembly: one program,
   from `>E000`.

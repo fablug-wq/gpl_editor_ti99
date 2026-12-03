@@ -259,3 +259,108 @@ dd_2    dche @pend,@p
 dd_3    call nextrec
         b    dd_2
 dd_4    rtn
+
+* ---------------------------------------------------------------------
+* CODE [n][-m]: the bytes of each line, in hexadecimal
+* LABELS: the labels and their values
+* both assemble the program first (without running it)
+* ---------------------------------------------------------------------
+c_code  call lrange
+        call asmall
+        b    asmlist
+
+* line number, >address, then up to 32 bytes
+codeln  dst  obuf,@op
+        dst  @lnum,@val
+        call numout
+        st   32,@ch
+        call putc
+        st   '>',@ch
+        call putc
+        dst  @obs,@t3
+        call hxw
+        dst  @obs,@t2
+        dst  @lc,@t0
+        dsub @obs,@t0
+        dch  32,@t0
+        br   cl_1
+        dst  32,@t0
+cl_1    st   32,@ch
+        call putc
+        move 1,g@0(@t2),@eb
+        call hxb
+        dinc @t2
+        ddec @t0
+        dcz  @t0
+        br   cl_1
+        b    flush
+
+c_labs  call asmall
+        dst  @pend,@t2
+        dadd 64,@t2              ; the entries, in the order defined
+lb_1    dche @symend,@t2
+        bs   lb_3
+        dst  obuf,@op
+        call lbent
+        dche @symend,@t2         ; two on a row
+        bs   lb_2
+        st   32,@ch
+        call putc
+        call putc
+        call lbent
+lb_2    call flush
+        b    lb_1
+lb_3    rtn
+
+* the entry at t2: its name, >value; t2 to the next
+lbent   move 6,@0(@t2),@opw
+        dclr @t0
+le_1    st   @opw(@t0),@ch
+        call putc
+        dinc @t0
+        dceq 6,@t0
+        br   le_1
+        st   32,@ch
+        call putc
+        st   '>',@ch
+        call putc
+        dst  @6(@t2),@t3
+        dadd 12,@t2
+* t3 in four hex digits, eb in two, ch's low nibble in one
+hxw     st   @t3,@eb
+        call hxb
+        st   @t3+1,@eb
+hxb     st   @eb,@ch
+        srl  4,@ch
+        call hxd
+        st   @eb,@ch
+        and  >0f,@ch
+hxd     add  '0',@ch
+        ch   '9',@ch
+        br   xd_1
+        add  7,@ch
+xd_1    b    putc
+
+* [n][-m] into hnum..hstep (all lines without)
+lrange  dst  1,@hnum
+        dst  32767,@hstep
+        call skipsp
+        call curch
+        call isdigit
+        br   rg_1
+        call decnum
+        dst  @val,@hnum
+        dst  @val,@hstep
+        call skipsp
+        call curch
+rg_1    ceq  '-',@ch
+        br   rg_2
+        dst  32767,@hstep
+        call nextch
+        call skipsp
+        call curch
+        call isdigit
+        br   rg_2
+        call decnum
+        dst  @val,@hstep
+rg_2    rtn

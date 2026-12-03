@@ -75,6 +75,11 @@ reference: those get the long address form, the same in both passes),
 pass 2 writes GRAM with `MOVE ...,G@0(@lc)` and checks that labels kept
 their values (EQU may change).
 
+CODE and LABELS assemble (passes 1 and 2) without calling the program.
+CODE then walks once more in mode 5, which only counts (`wrmode` says
+which modes write GRAM), to show each line's address and the bytes it
+left in GRAM; LABELS lists the symbol table entries in order.
+
 ## 4. GPL facts this code depends on (checked in the emulator)
 
 - `*addr` (CPU indirect) uses only the pointer's first byte: it reaches the
@@ -112,7 +117,8 @@ GRAM; `gpc` gives the GROM address, about where GPL runs: useful to find a
 loop). `load` pokes a program as text-only records; `program` reads the
 store back. `xga99_bytes` assembles the same lines with xga99 at `>E000`.
 
-test_editor.py: the corpora (`corpus_*.gpl`) against xga99 (each program
+test_editor.py: the corpora (`corpus_*.gpl`) and a line for every
+mnemonic of the table (`test_every_mnemonic`) against xga99 (each program
 starts with `RTN`, so RUN only returns), errors at entry and at RUN, the
 commands, line editing with the arrows, SAVE/OLD on a TI disk controller,
 immediate statements, programs (hello, a loop with a subroutine, QUIT,
