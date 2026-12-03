@@ -97,6 +97,7 @@ xbuf    equ  >a258              ; the crunched line (512 bytes)
 xmax    equ  >a438
 hedit   equ  >a43c              ; a line is being edited (byte)
 brkt    equ  >a43e              ; flush: the frame the break key was looked for
+nolin   equ  >a43f              ; LIST NOLINE: no numbers, columns
 gkey    equ  >a43d              ; the key that ended getline: 13, 10, 11 (0: EDIT)
 pstart  equ  >a460              ; program: [line][len][text][olen][object]
 memtop  equ  >ff00              ; text + symbols must stay below this
@@ -119,6 +120,7 @@ e_long  equ  9
 e_io    equ  10
 e_name  equ  11
 e_gram  equ  12
+e_nlong equ  13
 
 * operand kinds
 k_imm   equ  1

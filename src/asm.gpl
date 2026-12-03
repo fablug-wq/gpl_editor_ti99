@@ -623,6 +623,8 @@ crunch  dst  xbuf,@xp
 cr_l1   dinc @tp
 cr_l2   ceq  3,@mode
         bs   synerr              ; no labels in an immediate statement
+        dch  6,@wlen             ; 6 characters at most
+        bs   toolng
         dst  >ffff,@mnpos
         call hash
         move 6,@wbuf,@lbuf
@@ -1331,6 +1333,8 @@ tm_3    st   1,@fwd
 tm_4    call isalpha
         br   synerr
         call getword
+        dch  6,@wlen
+        bs   toolng
         call hash
         st   1,@ty
         st   @sgn,@0(@ep)
@@ -1486,6 +1490,10 @@ gw_2    dinc @wlen
         dinc @tp
         b    gw_1
 gw_3    b    curch
+
+* a name longer than 6 characters
+toolng  st   e_nlong,@err
+        b    error
 
 * a decimal number into val
 decnum  dclr @val

@@ -160,8 +160,8 @@ number [label[:]] [mnemonic [operands]] [comment]
 - **number**: 1 to 32767. Lines are kept in number order. A number alone
   deletes that line. Typing a line with an existing number replaces it.
 - **label**: a name for the line's address (or, with `EQU`, for a value).
-  Up to 6 characters count (`COUNTER` and `COUNTE` are the same label);
-  letters, digits and `_`, starting with a letter. A label is the first
+  At most 6 characters (`COUNTER` gives `* NAME TOO LONG`, in a label
+  and wherever a name is used); letters, digits and `_`, starting with a letter. A label is the first
   word of the line when that word is not a mnemonic. A label with the
   name of an instruction needs a colon (`B: RTN`, then `CALL B`) —
   without it, the editor reads the instruction. Watch out for names
@@ -202,6 +202,23 @@ LIST 100-       from line 100 to the end
 LIST -200       up to line 200
 LIST 100-200    lines 100 to 200
 ```
+
+`LIST NOLINE` (also `LIST 100-200 NOLINE`) shows the program as a
+source listing, without line numbers: the label in column 0, the
+mnemonic in column 7, the operands in column 13. Comment lines and
+lines with a label alone stay at the left edge, so a mistyped
+mnemonic (`SACN` for `SCAN`, taken as a label) stands out:
+
+```
+START  ALL   32
+LOOP   SCAN
+       BR    LOOP
+SACN
+* A COMMENT
+```
+
+A line longer than 28 characters goes on at the left edge of the next
+row. With no numbers there is no line to EDIT: for that, LIST again.
 
 FCTN-4 (CLEAR) stops a listing and brings back the prompt; it stops CODE
 and LABELS too. A running program has no break (section 7).
@@ -1027,7 +1044,7 @@ line number.
 | `* INCORRECT STATEMENT` | the line cannot be read: an unknown mnemonic, a missing operand or comma, an operand of the wrong kind (`G@` outside MOVE), a missing quote |
 | `* BAD VALUE` | a value out of range: an index outside the scratchpad, a VDP register above 7, a count outside 1-32 in FMT, an EQU that changed between the passes |
 | `* UNDEFINED LABEL` | a label no line defines (or, in an immediate statement, a label before any RUN) |
-| `* DUPLICATE LABEL` | two lines define the same label (6 characters count) |
+| `* DUPLICATE LABEL` | two lines define the same label |
 | `* BRANCH OUT OF RANGE` | `BR` or `BS` to an address in another GROM |
 | `* PROGRAM TOO LONG` | the program goes past `>FFFF` |
 | `* MEMORY FULL` | no room for the listing or its labels |
@@ -1036,6 +1053,7 @@ line number.
 | `* I/O ERROR` | SAVE or OLD failed: no such disk or file, disk full... |
 | `* BAD NAME` | SAVE or OLD without a file name, or SAVE with something other than `,TEXT` after it |
 | `* NO GRAM` | RUN or an immediate statement, and the cartridge memory is not writable (section 1) |
+| `* NAME TOO LONG` | a label or a name of more than 6 characters |
 
 ---
 
@@ -1053,6 +1071,9 @@ the same program (the tests check every mnemonic and addressing form). Not there
   xga99 would use). The program works the same.
 - A label is a label only when its name is not a mnemonic, unless it has
   a colon.
+- Names have 6 characters at most; xga99 takes longer ones. So a
+  listing from the editor always assembles with xga99, and to the same
+  bytes.
 
 Sizes: a line of up to 111 characters; a program of up to 8 KB; the
 listing and its labels share about 23 KB (about 800 lines of average

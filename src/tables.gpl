@@ -3,6 +3,8 @@
 * =====================================================================
 
 ntok    equ  109               ; tokens >80+: mnemonics, then fragments
+tksp3   equ  >f2               ; the tokens of 3 and 2 spaces
+tksp2   equ  >f5
 * mnemonic hash: 64 chains of entries name(6), format, opcode, next, index
 mnhash
         data 0
@@ -705,6 +707,7 @@ errtab
         data me_10
         data me_11
         data me_12
+        data me_13
 me_1    stri 'INCORRECT STATEMENT'
 me_2    stri 'BAD VALUE'
 me_3    stri 'UNDEFINED LABEL'
@@ -717,3 +720,4 @@ me_9    stri 'PROGRAM TOO LONG'
 me_10   stri 'I/O ERROR'
 me_11   stri 'BAD NAME'
 me_12   stri 'NO GRAM'
+me_13   stri 'NAME TOO LONG'

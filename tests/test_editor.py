@@ -120,7 +120,7 @@ class Assembler(unittest.TestCase):
             self.assertIn("* BAD VALUE IN 10", rows)
 
     def test_run_errors(self):
-        for prog, msg in [(["B NOWHERE"], "* UNDEFINED LABEL IN 10"),
+        for prog, msg in [(["B NOWHRE"], "* UNDEFINED LABEL IN 10"),
                           (["X RTN", "X RTN"], "* DUPLICATE LABEL IN 20"),
                           ([" RTN", " BR >C000"], "* BRANCH OUT OF RANGE IN 20")]:
             with Editor() as e:
@@ -498,6 +498,37 @@ class Programs(unittest.TestCase):
             e.m.frames(80)
             e.m.type("A")
             e.m.wait_text("** DONE **", max_frames=600, offset=0)
+
+    def test_list_noline(self):
+        """LIST NOLINE: no line numbers, label in column 0, mnemonic in 7,
+        operands in 13; comments and label-only lines as they are."""
+        with Editor() as e:
+            for l in ["10 START ALL 32", "20  DST >0900,@FAC", "30 LOOP SCAN", "40   BR LOOP",
+                      "50 SACN", "60 * ST @>8300 IN A COMMENT", "70 X:  ST   @>8300,@>8302",
+                      "80 ABCDEF RTN"]:
+                e.enter(l)
+            def listed(cmd):
+                e.enter(cmd)
+                rows = [r[2:].rstrip() for r in e.screen()]
+                i = rows.index(cmd)
+                return rows[i + 1:-1]
+            self.assertEqual(listed("LIST NOLINE"),
+                             ["START  ALL   32", "       DST   >0900,@FAC", "LOOP   SCAN",
+                              "       BR    LOOP", "SACN", "* ST @>8300 IN A COMMENT",
+                              "X:     ST    @>8300,@>8302",
+                              "ABCDEF RTN"])
+            self.assertEqual(listed("LIST 30-50 NOLINE"), ["LOOP   SCAN", "       BR    LOOP", "SACN"])
+            e.enter("LIST NOLIN")
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* INCORRECT STATEMENT")
+
+    def test_names_six_characters(self):
+        """A label or a name in an expression has 6 characters at most."""
+        with Editor() as e:
+            for line in ["10 ABCDEFG RTN", "10  B ABCDEFG", "ST 1,@COUNTER"]:
+                e.enter(line)
+                self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* NAME TOO LONG")
+            e.enter("10 ABCDEF B ABCDEF")
+            self.assertEqual(e.program(), [(10, "ABCDEF B ABCDEF")])
 
     def test_break_stops_list(self):
         with Editor() as e:

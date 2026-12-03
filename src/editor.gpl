@@ -639,7 +639,28 @@ ls_1    ceq  '-',@ch
         br   ls_2
         call decnum
         dst  @val,@t2
-ls_2    dst  pstart,@lp
+ls_2    clr  @nolin              ; NOLINE?
+        call skipsp
+        call atend
+        bs   ls_2b
+        call isalpha
+        br   ls_bad
+        call getword
+        dceq 6,@wlen
+        br   ls_bad
+        move 6,g@nolstr,@pdbuf
+        dceq @pdbuf,@wbuf
+        br   ls_bad
+        dceq @pdbuf+2,@wbuf+2
+        br   ls_bad
+        dceq @pdbuf+4,@wbuf+4
+        br   ls_bad
+        st   1,@nolin
+        call skipsp
+        call atend
+        bs   ls_2b
+ls_bad  b    synerr
+ls_2b   dst  pstart,@lp
 ls_3    dche @pend,@lp
         bs   ls_5
         dst  @0(@lp),@n
@@ -654,18 +675,75 @@ ls_4    dst  @lp,@p
         b    ls_3
 ls_5    rtn
 
-* print the line at lp
+nolstr  text 'NOLINE'
+
+* print the line at lp (NOLINE: no number; label, mnemonic and
+* operands in columns 0, 7 and 13)
 listln  dst  obuf,@op
-        dst  @n,@val
+        cz   @nolin
+        br   li_0
+        dst  @n,@val             ; (numout uses t3, t4)
         call numout
         st   32,@ch
         call putc
-        dst  @lp,@t6
+li_0    dst  @lp,@t6
         dadd 3,@t6
         clr  @t3
         st   @2(@lp),@t3+1
-        call decode
+        cz   @nolin
+        br   li_n
+li_d    call decode
         b    flush
+li_n    dst  @t6,@t5             ; t5: the end of the text
+        dadd @t3,@t5
+        dst  @t6,@t1             ; the first token
+li_1    dceq @t5,@t1
+        bs   li_d                ; no mnemonic: as it is
+        ch   >7f,@0(@t1)         ; a token: a mnemonic?
+        br   li_2
+        ch   >80+ntok-1,@0(@t1)
+        br   li_3
+li_2    dinc @t1
+        b    li_1
+li_3    dceq @t1,@t6             ; the label: up to a space or a token
+        bs   li_4
+        ch   >20,@0(@t6)
+        br   li_4
+        ch   >7f,@0(@t6)
+        bs   li_4
+        st   @0(@t6),@ch
+        call putc
+        dinc @t6
+        b    li_3
+li_4    dst  obuf+7,@t4          ; the mnemonic in column 7
+        call pad
+        dst  @t1,@t6
+        dst  1,@t3
+        call decode
+li_5    dceq @t5,@t6             ; the operands in column 13,
+        bs   flush               ; without the spaces before them
+        ceq  32,@0(@t6)
+        bs   li_6
+        ceq  tksp3,@0(@t6)
+        bs   li_6
+        ceq  tksp2,@0(@t6)
+        br   li_7
+li_6    dinc @t6
+        b    li_5
+li_7    dst  @t5,@t3
+        dsub @t6,@t3
+        dcz  @t3
+        bs   flush
+        dst  obuf+13,@t4
+        call pad
+        b    li_d
+
+* a space, then spaces up to t4 (an address in obuf)
+pad     st   32,@ch
+pd_1    call putc
+        dch  @op,@t4
+        bs   pd_1
+        rtn
 
 * RUN: assemble into GRAM >E000 and call it
 c_run   call gramok

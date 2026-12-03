@@ -69,7 +69,7 @@ MESSAGES = [('m_title', 'TI GPL EDITOR - BY FABLUG'), ('m_ready', '** READY **')
 
 ERRORS = ['INCORRECT STATEMENT', 'BAD VALUE', 'UNDEFINED LABEL', 'DUPLICATE LABEL',
           'MEMORY FULL', 'BAD LINE NUMBER', "CAN'T DO THAT", 'BRANCH OUT OF RANGE',
-          'PROGRAM TOO LONG', 'I/O ERROR', 'BAD NAME', 'NO GRAM']
+          'PROGRAM TOO LONG', 'I/O ERROR', 'BAD NAME', 'NO GRAM', 'NAME TOO LONG']
 
 
 def name_hash(name):
@@ -99,6 +99,8 @@ def generate():
             nxt[a] = c
     assert len(OPS) + len(FRAGMENTS) <= 128
     L.append(f'ntok    equ  {len(OPS)}               ; tokens >80+: mnemonics, then fragments')
+    L.append(f'tksp3   equ  >{0x80 + len(OPS) + FRAGMENTS.index("   "):02x}               ; the tokens of 3 and 2 spaces')
+    L.append(f'tksp2   equ  >{0x80 + len(OPS) + FRAGMENTS.index("  "):02x}')
     L.append('* mnemonic hash: 64 chains of entries name(6), format, opcode, next, index')
     L.append('mnhash')
     for b in range(64):

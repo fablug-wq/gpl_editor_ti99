@@ -36,6 +36,11 @@ output buffer, `>A100` label, `>A108`/`>A178`/`>A1E8` operand buffers,
 `>A258` the crunched line (xbuf); obuf also holds a line in tokens while insln stores it, `>A440` FOR stack, `>A460` the program,
 then at RUN the symbol table (32 hash buckets, then entries), up to
 `>FF00`. `>FF00->FF07` (pdbuf): findpre's copy of a predefined name entry.
+`>A43E` brkt (flush looks for FCTN-4 once a frame), `>A43F` nolin (LIST
+NOLINE: listln finds the line's mnemonic token, puts the label, pads to
+column 7, decodes the token, skips spaces and space fragments (tksp3,
+tksp2) and pads to column 13). Names longer than 6 characters stop at
+crunch (labels at cr_l2, names in terms at tm_4): NAME TOO LONG.
 
 Predefined names (gentables.py PREDEF, table `predef` in GROM 5):
 symval looks in the program's labels first, then findpre. A label of the
