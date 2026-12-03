@@ -612,6 +612,7 @@ cmdtab
         text 'DEL   '
         text 'CODE  '
         text 'LABELS'
+        text 'EDIT  '
         byte 0,0,0,0,0,0
 
 spaces  text '      '

@@ -46,7 +46,7 @@ FRAGMENTS = ['@>83', '00', ',V@>', ',@>83', ',G@', '   ', '>83', '@>', '  ', '>0
              'V@>', ',@>']
 
 COMMANDS = ['NEW', 'LIST', 'RUN', 'BYE', 'SIZE', 'SAVE', 'OLD', 'NUM', 'RES', 'DEL',
-            'CODE', 'LABELS']
+            'CODE', 'LABELS', 'EDIT']
 
 MESSAGES = [('m_title', 'TI GPL EDITOR - BY FABLUG'), ('m_ready', '** READY **'), ('m_done', '** DONE **'),
             ('m_in', ' IN '), ('m_free', ' BYTES FREE'),

@@ -477,3 +477,16 @@ rg_1    ceq  '-',@ch
         call decnum
         dst  @val,@hstep
 rg_2    rtn
+
+* EDIT n: line n to edit (main fetches it); up/down go on from there
+c_edit  call skipsp
+        call curch
+        call isdigit
+        br   bad_ln
+        call decnum
+        dst  @val,@n
+        call findln
+        br   bad_ln
+        st   1,@hedit
+        clr  @gkey
+        rtn

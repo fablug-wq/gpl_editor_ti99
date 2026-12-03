@@ -133,13 +133,19 @@ when the line is entered, except between quotes.
 | FCTN-2 (INS) | insert mode: what you type pushes the rest to the right (until the cursor moves) |
 | FCTN-1 (DEL) | delete the character under the cursor |
 | FCTN-3 (ERASE), FCTN-4 (CLEAR) | erase the input line |
-| FCTN-E, FCTN-X | after a line number: fetch that line to edit it |
+| FCTN-E, FCTN-X | after a line number: fetch that line to edit it; while editing: enter the line and go to the one before / after |
 
 A key held down repeats, as in TI BASIC.
 
-**Editing a stored line**: type its number and press FCTN-E or FCTN-X.
+**Editing a stored line**: type its number and press FCTN-E or FCTN-X,
+or type `EDIT` and the number. The line comes back to the input line.
 Change it and press ENTER: the new line replaces the old one. To make a
 copy, change the line number too.
+
+While you edit, FCTN-E (up) and FCTN-X (down) enter the line as ENTER
+would and bring the line before or after it, so you can walk through the
+program changing lines. Going past the first or the last line, or a
+line with a mistake, ends the editing.
 
 ---
 
@@ -220,6 +226,11 @@ changes.
 ### DEL n[-m]
 
 Deletes line n, or lines n to m (`DEL 100-`, up to the end).
+
+### EDIT n
+
+Brings line n to the input line to edit, as typing n and FCTN-X does
+(section 3). `* BAD LINE NUMBER` if there is no such line.
 
 ### CODE [n][-m]
 

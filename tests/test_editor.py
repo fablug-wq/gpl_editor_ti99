@@ -232,6 +232,33 @@ class Commands(unittest.TestCase):
         with Editor() as e:
             self.assertNotIn("* NO GRAM: RUN NEEDS GRAM", [r.strip() for r in e.screen()])
 
+    def test_edit_command(self):
+        """EDIT n, then up/down enter the line and go on to the next."""
+        def last(e, n=2):
+            return [r.strip() for r in e.screen() if r.strip()][-n:]
+        with Editor() as e:
+            for l in ["10 ST 1,@>8300", "20 ST 2,@>8300", "30 ST 3,@>8300"]:
+                e.enter(l)
+            e.enter("EDIT 20")
+            self.assertEqual(last(e), [">EDIT 20", ">20 ST 2,@>8300"])
+            e.type("{LEFT}" * 8 + "5{DOWN}")              # entered, then line 30
+            self.assertEqual(e.program()[1], (20, "ST 5,@>8300"))
+            self.assertEqual(last(e, 1), [">30 ST 3,@>8300"])
+            e.type("{UP}{UP}")
+            self.assertEqual(last(e, 1), [">10 ST 1,@>8300"])
+            e.type("{UP}")                                # before the first: the end
+            self.assertEqual(last(e, 1), [">"])
+            e.type("30{DOWN}{DOWN}")                      # after the last: the end
+            self.assertEqual(last(e, 1), [">"])
+            e.type("EDIT 10\r9\r")                       # ENTER: the end
+            self.assertEqual(e.program()[0], (10, "ST 1,@>83009"))
+            self.assertEqual(last(e, 1), [">"])
+            e.enter("EDIT 99")
+            self.assertEqual(last(e), ["* BAD LINE NUMBER", ">"])
+            e.type("EDIT 20\r{LEFT}{LEFT}{LEFT}{LEFT}{LEFT}{LEFT}{LEFT}X{DOWN}")
+            self.assertEqual(last(e, 2), ["* INCORRECT STATEMENT", ">"])   # editing ends
+            self.assertEqual(e.program()[1], (20, "ST 5,@>8300"))
+
     def test_size_and_bye(self):
         with Editor() as e:
             e.enter("SIZE")

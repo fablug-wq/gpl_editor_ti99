@@ -60,6 +60,7 @@ their labels.
 | `NUM [start][,step]` | offer line numbers (100, 10); ENTER on a number alone ends |
 | `RES [start][,step]` | number the lines again (GPL refers to labels, not lines) |
 | `DEL n[-m]` | delete lines |
+| `EDIT n` | edit line n (as n and FCTN-X) |
 | `CODE [n][-m]` | assemble (without running) and show each line's address and bytes |
 | `LABELS` | assemble (without running) and show every label with its value |
 | `SIZE` | free bytes |
@@ -75,7 +76,9 @@ define labels.
 
 Keys, as in TI BASIC: FCTN-S / FCTN-D move the cursor, FCTN-2 inserts,
 FCTN-1 deletes, FCTN-3 erases the line, a held key repeats. Type a line
-number and press FCTN-E or FCTN-X: that line comes back to be edited.
+number and press FCTN-E or FCTN-X, or type `EDIT n`: that line comes back
+to be edited. While editing, FCTN-E and FCTN-X enter the line (as ENTER
+does) and bring the line before or after it; ENTER ends the editing.
 
 After RUN, a program returns with `RTN` and the editor prints `** DONE **`
 (the screen is kept; character sets, colours, VDP registers and sprites are

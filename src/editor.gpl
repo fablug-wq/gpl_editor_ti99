@@ -28,19 +28,33 @@ start   call initscr
         call newprog
 start1  call reload
         clr  @hnumon
+        clr  @hedit
         call banner
 
 * main loop: read a line, do it
 main    st @sstack,@errsp        ; where an error comes back to
         clr  @mode
         call getline
-        call process
+ma_1    call process
+        cz   @hedit              ; editing lines (EDIT, a number + up/down)?
+        bs   main
+        ceq  13,@gkey            ; ENTER: the editing ends
+        bs   ma_3
+        cz   @gkey               ; EDIT: its line
+        bs   ma_2
+        call nearln              ; up/down: the line before / after
+        br   ma_3
+ma_2    call fetchln
+        call getlin2
+        b    ma_1
+ma_3    clr  @hedit
         b    main
 
 * an error anywhere (err = its code): drop the frames, say it, go on
 error   st   @errsp,@sstack
         st   5,@kbmode
         call errmsg
+        clr  @hedit
         cz   @hnumon             ; NUM goes on with the same number
         br   nm_1
         b    main
@@ -226,9 +240,9 @@ gl_key  call curpos              ; a key: take the cursor away
         ceq  2,@ch
         bs   gl_era
         ceq  11,@ch
-        bs   gl_rec
+        bs   gl_ud
         ceq  10,@ch
-        bs   gl_rec
+        bs   gl_ud
         ch   126,@ch
         bs   gl_loop
         che  32,@ch
@@ -290,7 +304,13 @@ gl_era  clr  @insm
         call redraw
         dclr @cur
         b    gl_loop
-gl_end  rtn
+gl_end  st   13,@gkey
+        rtn
+* up / down: while editing, the line is entered and the next one comes
+gl_ud   cz   @hedit
+        bs   gl_rec
+        st   @ch,@gkey
+        rtn
 * UP/DOWN after a line number: that line, to edit
 gl_rec  clr  @insm
         dst  ibuf,@tp
@@ -308,22 +328,9 @@ gl_rec  clr  @insm
         call findln
         br   gl_loop
         dst  @ilen,@t5           ; the old length, to blank
-        dst  ibuf,@op
-        dst  @n,@val
-        call numout
-        st   32,@ch
-        call putc
-        dst  @p,@t6
-        dadd 3,@t6
-        clr  @t3
-        st   @2(@p),@t3+1
-        call decode
-        dst  @op,@ilen
-        dsub ibuf,@ilen
-        dch  maxlen,@ilen
-        br   gl_r1
-        dst  maxlen,@ilen
-gl_r1   dst  @ilen,@cur
+        call fetchln
+        st   1,@hedit            ; editing: up/down go on to other lines
+        dst  @ilen,@cur
         call ensure
         call ensure
         call ensure
@@ -335,6 +342,49 @@ gl_r1   dst  @ilen,@cur
         dst  @ilen,@t1
 gl_r2   call redraw
         b    gl_loop
+
+* the line at p into ibuf as "number text"; ilen
+fetchln dst  ibuf,@op
+        dst  @0(@p),@val
+        call numout
+        st   32,@ch
+        call putc
+        dst  @p,@t6
+        dadd 3,@t6
+        clr  @t3
+        st   @2(@p),@t3+1
+        call decode
+        dst  @op,@ilen
+        dsub ibuf,@ilen
+        dch  maxlen,@ilen
+        br   fe_1
+        dst  maxlen,@ilen
+fe_1    rtn
+
+* the line before n (gkey 11) or after it (10): cond, p
+nearln  dst  pstart,@p
+        dclr @t5
+nr_1    dche @pend,@p
+        bs   nr_4
+        dst  @0(@p),@t0
+        ceq  10,@gkey
+        br   nr_2
+        dch  @n,@t0              ; down: the first after n
+        bs   nr_5
+        b    nr_3
+nr_2    dche @n,@t0              ; up: the last before n
+        bs   nr_4
+        dst  @p,@t5
+nr_3    call nextrec
+        b    nr_1
+nr_4    ceq  11,@gkey
+        br   nr_6
+        dcz  @t5
+        bs   nr_6
+        dst  @t5,@p
+nr_5    ceq  @ch,@ch
+        rtnc
+nr_6    rtn
 
 * vptr = the screen address of index t4 of the input
 curpos  dst  @cur,@t4
@@ -441,6 +491,7 @@ process call reload              ; the 32K header is the truth
         br   c_del
         br   c_code
         br   c_labs
+        br   c_edit
 pr_imm  dst  @t5,@tp             ; no: a GPL statement, done now
         b    c_imm
 * a numbered line
