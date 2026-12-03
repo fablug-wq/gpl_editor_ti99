@@ -912,21 +912,22 @@ How it is made, the way TI's own GPL games are (Car Wars is GPL too):
   units) and `ADD '0'`.
 - **Waiting** uses the console's frame counter at `>8379`.
 
-### HEAD ON — a game in the style of the arcade
+### COLLISION — a game in the style of Head On
 
-HEAD ON is an original game in the style of the 1979 arcade game, in
-396 lines. Four rectangular lanes run one inside the other, full of dots.
+COLLISION is an original game in the style of the 1979 arcade game Head
+On (Sega/Gremlin), in 396 lines. Four rectangular lanes run one inside
+the other, full of dots.
 Your car (cyan) drives round them anticlockwise and picks up the dots;
 the computer's car (red) drives clockwise. In the middle of each side
 there is a gap in the walls, where you can move to the next lane in or
 out. A head-on crash costs a life, three end the game. With all the dots
 picked up, the next level starts, with both cars faster (up to level 9).
 
-Load it with `OLD DSK1.HEADON` and RUN it (RUN takes about 45 seconds:
+Load it with `OLD DSK1.COLLISION` and RUN it (RUN takes about 45 seconds:
 the program is long). E, S, D, X, the arrows or joystick 1 choose the
 lane: press the way you want to go before or at a gap, and the car turns
 there. Q or the fire button makes your car faster while it is held. The
-listing is in `examples/headon.txt`.
+listing is in `examples/collision.txt`.
 
 How it is made:
 

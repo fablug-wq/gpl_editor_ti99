@@ -456,14 +456,14 @@ class Programs(unittest.TestCase):
             e.m.type("A")
             e.m.wait_text("** DONE **", max_frames=600)
 
-    def test_headon(self):
+    def test_collision(self):
         """The game: the lanes, the cars run by themselves, a lane change,
         a dot eaten, the next level, head-on crashes end it."""
         def player():                                   # y, x, ring of your car
             r = e.m.ram(0x830C, 12)
             return r[0], r[1], r[6]
         with Editor(dsk={1: os.path.join(ROOT, "dist", "EXAMPLES.DSK")}) as e:
-            e.command("OLD DSK1.HEADON")
+            e.command("OLD DSK1.COLLISION")
             e.type("RUN")
             e.m.press("ENTER")
             # offset=0: a screen full of walls (characters >127) would
@@ -545,19 +545,19 @@ class Cartridge(unittest.TestCase):
                 self.assertEqual(m.vram(0x300, 2), bytes([111, 128]))
                 self.assertEqual(m.vram(0x0C40 + 15, 1), b"\xf0")     # its own characters
 
-    def test_headon_cartridge(self):
+    def test_collision_cartridge(self):
         import tempfile
         import mkcart
         from harness import Machine
         with tempfile.TemporaryDirectory() as d:
-            out, size, warnings = mkcart.mkcart(os.path.join(ROOT, "examples", "headon.txt"), "Head On",
-                                                os.path.join(d, "HEADONG.BIN"))
+            out, size, warnings = mkcart.mkcart(os.path.join(ROOT, "examples", "collision.txt"), "Collision",
+                                                os.path.join(d, "COLLISIONG.BIN"))
             self.assertEqual(warnings, [])
             self.assertLess(size, 0x2000)
             with Machine(out) as m:                     # no GRAM, no editor
                 m.frames(120)
                 m.type(" ")
-                m.wait_text("2 FOR HEAD ON", max_frames=600)
+                m.wait_text("2 FOR COLLISION", max_frames=600)
                 m.menu(2)
                 m.wait_text("LEVEL 1", max_frames=900, offset=0)
                 self.assertEqual(m.vram(0x0C80, 8), b"\xff" * 8)       # its own characters

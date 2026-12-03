@@ -158,7 +158,7 @@ python3 tools/listing.py disk my.dsk prog.txt            # onto a disk image, fo
 `dist/EXAMPLES.DSK` holds the programs in `examples/`, saved by the
 editor: `OLD DSK1.HELLO`, `SPRITE`, `KEYS`, `COUNT`, `CHARS`,
 `FROGGY`, a Frogger-like game in 234 lines (the cars are sprites the
-console moves by itself, as in TI's Car Wars), and `HEADON`, a game in
+console moves by itself, as in TI's Car Wars), and `COLLISION`, a game in
 the style of the arcade Head On in 396 lines (four lanes of dots, a car
 of the computer coming the other way; keys or joystick).
 

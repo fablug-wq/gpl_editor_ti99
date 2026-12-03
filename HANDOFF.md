@@ -150,7 +150,7 @@ dist/EXAMPLES.DSK is made by tools/mkdisk.py in the emulator: each
 listing of examples/ loaded, crunched (CODE 1) and SAVEd.
 tools/mkfroggy.py writes examples/froggy.txt (its sprite tables are
 computed there).
-tools/mkheadon.py writes examples/headon.txt (its car shapes are
+tools/mkcollision.py writes examples/collision.txt (its car shapes are
 computed there).
 
 ## 6. Tests

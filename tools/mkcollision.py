@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""examples/headon.txt: the HEAD ON listing, with its car shapes computed
+"""examples/collision.txt: the COLLISION listing, with its car shapes computed
 here (one 8x8 sprite pattern for each way the car can face)."""
 import os
 import sys
@@ -40,7 +40,7 @@ for _ in range(4):
     shape = rotate(shape)
 
 SRC = r"""
-* HEAD ON: PICK UP THE DOTS, DODGE THE CAR
+* COLLISION: PICK UP THE DOTS, DODGE THE CAR
 * E S D X OR THE ARROWS OR JOYSTICK 1
 * CHANGE LANE IN THE GAPS; Q OR FIRE
 * GOES FASTER
@@ -235,8 +235,8 @@ LA5    ST   32,V*P
        BR   LA5
        FMT
        ROW  11
-       COL  12
-       HTEXT 'HEAD ON'
+       COL  11
+       HTEXT 'COLLISION'
        ROW  13
        COL  12
        HTEXT 'LEVEL'
@@ -438,6 +438,6 @@ src = SRC + datalines("CARS", cars)
 
 if __name__ == "__main__":
     out = listing.number(src)
-    path = os.path.join(ROOT, "examples", "headon.txt")
+    path = os.path.join(ROOT, "examples", "collision.txt")
     open(path, "w").write("\n".join(out) + "\n")
     print(path, len(out), "lines")
