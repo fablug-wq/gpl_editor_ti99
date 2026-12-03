@@ -38,10 +38,10 @@ everything works except RUN and immediate statements, which answer
 The [user's manual](docs/MANUAL.md) explains the editor and GPL from the
 beginning, with examples.
 
-The [GPL Reference Guide](docs/gpl-manual.html)
+The [GPL Reference Guide](docs/html/gpl-manual.html)
 ([PDF](docs/gpl-manual.pdf)) is a beginner's guide to the GPL
 language itself, laid out like TI's *User's Reference Guide*. It is also
-in Italian: [Manuale GPL](docs/manuale-gpl.html)
+in Italian: [Manuale GPL](docs/html/manuale-gpl.html)
 ([PDF](docs/manuale-gpl.pdf)).
 
 ## Using it

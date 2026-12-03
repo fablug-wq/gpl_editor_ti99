@@ -8,10 +8,13 @@ TI's *User's Reference Guide* for TI BASIC, in English and in Italian.
 
 | | English | Italiano |
 | --- | --- | --- |
-| Page (self-contained) | `gpl-manual.html` | `manuale-gpl.html` |
 | A4 PDF | `gpl-manual.pdf` | `manuale-gpl.pdf` |
-| Source | `src.en.html` | `src.html` |
-| Example cartridges and screenshots | `examples/` | `esempi/` |
+| Page (self-contained) | `html/gpl-manual.html` | `html/manuale-gpl.html` |
+| Source | `html/src.en.html` | `html/src.html` |
+| Example cartridges and screenshots | `html/examples/` | `html/esempi/` |
+
+The PDFs are the pages printed. Everything the HTML edition needs is in
+`html/`:
 
 - `build.py` turns the sources into the pages, inlining fonts, screenshots
   and example programs.
@@ -25,14 +28,16 @@ one goes in the other too.
 
 ## Rebuilding
 
+In `html/`:
+
 ```
 python3 build.py            # both languages; or: python3 build.py en
-google-chrome --headless --no-pdf-header-footer --print-to-pdf=gpl-manual.pdf gpl-manual.html
-google-chrome --headless --no-pdf-header-footer --print-to-pdf=manuale-gpl.pdf manuale-gpl.html
+google-chrome --headless --no-pdf-header-footer --print-to-pdf=../gpl-manual.pdf gpl-manual.html
+google-chrome --headless --no-pdf-header-footer --print-to-pdf=../manuale-gpl.pdf manuale-gpl.html
 ```
 
 Every example in the manual was assembled with xga99 3.6.5 and run on the
 emulated console (js99er, through ti99-headless). After changing a program
-in `examples/` or `esempi/`, assemble and run it again
-(`python3 xga99.py examples/NAME.gpl -o NAMEG.bin`) and retake its
+in `html/examples/` or `html/esempi/`, assemble and run it again
+(`python3 xga99.py html/examples/NAME.gpl -o NAMEG.bin`) and retake its
 screenshot before rebuilding.
