@@ -103,6 +103,7 @@ class Assembler(unittest.TestCase):
                  ("10 MOVE 1,@>8300,#LBL", None),        # checked at RUN
                  ("10 ST 1,@>8300(@>2000)", "* BAD VALUE"),
                  ("10 TEXT 'ABC", "* INCORRECT STATEMENT"),
+                 ("10 ST 'ABC',@>8300", "* INCORRECT STATEMENT"),        # two characters at most
                  ("0 RTN", "* BAD LINE NUMBER"),
                  ("40000 RTN", "* BAD LINE NUMBER")]
         with Editor() as e:

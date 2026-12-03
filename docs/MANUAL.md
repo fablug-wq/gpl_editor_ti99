@@ -263,7 +263,7 @@ value, in the order they are defined, two on a row:
 
 Shows the value of an expression, in hex and in decimal: `SHOW PATTAB`
 shows `>0800  2048`. Expressions are those of the instructions: numbers,
-`>hex`, `'c'`, labels, predefined names, `+` and `-`
+`>hex`, `'c'`, `'cc'`, labels, predefined names, `+` and `-`
 (`SHOW SPRATT+4`). The program's labels are known after a RUN.
 SHOW is a command, like LIST: typed, not part of a program (a program
 line `100 SHOW KEY` gives CAN'T DO THAT).
@@ -428,8 +428,9 @@ scratchpad word). With it a program can walk through the 32K.
 
 ### Expressions
 
-Numbers in decimal (`100`), hexadecimal (`>64`) or as a character
-(`'d'`); labels; `$` (the address of the current statement); joined by
+Numbers in decimal (`100`), hexadecimal (`>64`) or as one or two
+characters (`'d'` is `>0064`, `'00'` is `>3030`: `DST '00',V@30` writes
+two zeros); labels; `$` (the address of the current statement); joined by
 `+` and `-`: `MSG+5`, `END-START`, `>0100+32`.
 
 ### The condition bit

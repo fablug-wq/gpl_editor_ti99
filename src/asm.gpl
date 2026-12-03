@@ -1308,8 +1308,16 @@ tm_2    ceq  39,@ch
         dinc @tp
         call curch
         ceq  39,@ch
-        br   synerr
+        bs   tm_2a
+        cz   @ch                 ; 'AB': >4142
+        bs   synerr
+        st   @val+1,@val
+        st   @ch,@val+1
         dinc @tp
+        call curch
+        ceq  39,@ch
+        br   synerr
+tm_2a   dinc @tp
         b    tm_5
 tm_3    st   1,@fwd
         ceq  '$',@ch

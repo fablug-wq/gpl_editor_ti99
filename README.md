@@ -111,7 +111,7 @@ bytes as xga99 (the tests compare them, for every mnemonic).
   indirect, `G@` GROM/GRAM (MOVE only), `#` VDP register (MOVE only),
   indexed `@addr(@pad)` `V@addr(@pad)` `G@addr(@pad)`; anything else is an
   immediate value. The short and long forms are chosen as xga99 does.
-- Expressions: decimal, `>hex`, `'c'`, `$` (the statement's address),
+- Expressions: decimal, `>hex`, `'c'` or `'cc'`, `$` (the statement's address),
   labels, joined by `+` and `-`.
 - Directives: `BYTE`, `DATA`, `TEXT` (`'text'` or `>hex`), `STRI`, `EQU`,
   `BSS`, `END` (ignored).
