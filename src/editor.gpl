@@ -156,7 +156,21 @@ fu_2    move @t3,@0(@p),v@738
         dsub @t3,@t4
         dcz  @t4
         br   fu_1
-fu_3    rtn
+fu_3    ceq  @timer,@brkt        ; FCTN-4 (CLEAR) stops LIST, CODE, LABELS:
+        bs   fu_4                ; looked for once a frame at most
+        st   @timer,@brkt
+        scan
+        br   fu_4
+        ceq  2,@key
+        bs   brk
+fu_4    rtn
+
+* the break: drop the frames, back to the prompt
+brk     st   @errsp,@sstack
+        st   5,@kbmode
+        clr  @hedit
+        clr  @hnumon
+        b    main
 
 * the message for err, with the line number when assembling a program
 errmsg  dst  obuf,@op

@@ -51,7 +51,10 @@ class Editor:
         self.m.type(text)
 
     def enter(self, line):
+        """Type a line and ENTER, and wait until the editor waits for a key
+        again (the break key check in its output reads KSCAN too)."""
         self.m.type(line + "\r")
+        self.m.wait_input()
 
     def screen(self):
         return self.m.screen_text()

@@ -203,6 +203,9 @@ LIST -200       up to line 200
 LIST 100-200    lines 100 to 200
 ```
 
+FCTN-4 (CLEAR) stops a listing and brings back the prompt; it stops CODE
+and LABELS too. A running program has no break (section 7).
+
 ### RUN
 
 Assembles the program into GRAM at `>E000` and calls it there: the first

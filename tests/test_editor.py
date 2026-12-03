@@ -499,6 +499,21 @@ class Programs(unittest.TestCase):
             e.m.type("A")
             e.m.wait_text("** DONE **", max_frames=600, offset=0)
 
+    def test_break_stops_list(self):
+        with Editor() as e:
+            e.load([(n, " RTN") for n in range(100, 1100, 10)])
+            e.type("LIST")
+            e.m.press("ENTER")
+            e.m.frames(30)
+            e.m.press("FCTN", "4")
+            e.wait_prompt()
+            rows = [r.strip() for r in e.screen() if r.strip()]
+            self.assertTrue(any(r.startswith("100 ") for r in rows))
+            self.assertFalse(any(r.startswith("1090 ") for r in rows))    # stopped before the end
+            self.assertEqual(rows[-1], ">")
+            e.enter("SHOW 1")                               # and the editor goes on
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], ">0001  1")
+
     def test_quit_keeps_program(self):
         with Editor() as e:
             e.enter("10 LOOP B LOOP")                    # never returns
