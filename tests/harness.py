@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import ti99headless                     # noqa: E402
 from ti99headless import Machine        # noqa: E402
 import build                            # noqa: E402
+from gentables import OPS, FRAGMENTS    # noqa: E402
 
 CARD = os.path.join(ROOT, "tools", "gram_card.cjs")
 PSTART, HPEND, HSYMOK = 0xA460, 0xA002, 0xA004
@@ -71,6 +72,19 @@ class Editor:
         self.m.poke(HPEND, bytes([end >> 8, end & 255]))
         self.m.poke(HSYMOK, b"\0")
 
+    def text_bytes(self):
+        """The bytes the stored texts take (in tokens)."""
+        end = self.m.word(HPEND)
+        mem = self.m.ram(PSTART, end - PSTART)
+        total, i = 0, 0
+        while i < len(mem):
+            ln = mem[i + 2]
+            total += ln
+            i += 3 + ln
+            olen = (mem[i] << 8) | mem[i + 1]
+            i += 2 + (0 if olen == 0xFFFF else olen)
+        return total
+
     def program(self):
         """The program in the 32K: [(number, text)]."""
         end = self.m.word(HPEND)
@@ -78,7 +92,7 @@ class Editor:
         out, i = [], 0
         while i < len(mem):
             n, ln = (mem[i] << 8) | mem[i + 1], mem[i + 2]
-            out.append((n, mem[i + 3:i + 3 + ln].decode("ascii")))
+            out.append((n, detoken(mem[i + 3:i + 3 + ln])))
             i += 3 + ln
             olen = (mem[i] << 8) | mem[i + 1]
             i += 2 + (0 if olen == 0xFFFF else olen)
@@ -90,6 +104,19 @@ class Editor:
     def wait_prompt(self, max_frames=3000):
         """Wait until the editor waits for a key again."""
         self.m.wait_input(max_frames=max_frames) if hasattr(self.m, "wait_input") else self.m.frames(60)
+
+
+def detoken(text):
+    """A stored line's text, out of its tokens (see encode in asm.gpl)."""
+    out = ""
+    for k, b in enumerate(text):
+        if b < 0x80:
+            out += chr(b)
+        elif b - 0x80 < len(OPS):
+            out += OPS[b - 0x80][0] + (" " if k + 1 < len(text) else "")
+        else:
+            out += FRAGMENTS[b - 0x80 - len(OPS)]
+    return out
 
 
 def xga99_bytes(lines, grom=UCODE):

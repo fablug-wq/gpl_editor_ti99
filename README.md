@@ -140,7 +140,9 @@ bytes into GRAM. GPL runs at about half a millisecond an instruction, so
 parsing text at every RUN would take a minute for a long program; this
 way a line costs a fraction of a second when it is typed and about 25 ms
 a pass when it is run. Mnemonics and labels are found through hash
-tables. A line loaded by OLD is crunched at the next RUN.
+tables. A line loaded by OLD is crunched at the next RUN. The text is kept
+in tokens (a mnemonic or a frequent fragment such as `@>83` takes one
+byte), so the 23 KB for the listing hold about 900 average lines.
 
 ```
 src/editor.gpl   GROM 3: header, screen, line editor, commands, program store

@@ -112,6 +112,32 @@ class Commands(unittest.TestCase):
             e.enter("NEW")
             self.assertEqual(e.program(), [])
 
+    def test_tokens(self):
+        """Lines are stored in tokens and come back as typed."""
+        lines = ["START ST 1,@>8300", "   DST >0000,V@>8300", "MSG TEXT 'ST @>83 ,V@>'",
+                 " RTN;NO SPACE", "RTN: RTN", " B   START", "   ", "V@> EQU 1", "LOOP0 ST >0000,@>8301"]
+        typed = [l for l in lines if l.strip() and l != "V@> EQU 1"]
+        with Editor() as e:
+            for i, l in enumerate(lines):
+                e.enter(f"{(i + 1) * 10} {l}")
+            got = [t for n, t in e.program()]
+            self.assertEqual(got, typed)
+            raw = sum(len(t) for t in typed)
+            self.assertLess(e.text_bytes(), raw * 0.8)
+            e.enter("ALL 32")
+            e.enter("LIST")
+            rows = [r.strip() for r in e.screen() if r.strip()]
+            self.assertIn("30 MSG TEXT 'ST @>83 ,V@>'", rows)
+            self.assertIn("20    DST >0000,V@>8300", rows)
+            e.enter("SAVE DSK1.TOK")
+            e.enter("NEW")
+            e.enter("OLD DSK1.TOK")
+            self.assertEqual([t for n, t in e.program()], typed)
+            self.assertIn("** DONE **", run(e))           # crunched again at RUN
+            self.assertEqual([t for n, t in e.program()], typed)
+            e.type("30{UP}\r")                           # recalled and entered again
+            self.assertEqual([t for n, t in e.program()], typed)
+
     def test_res_del_num(self):
         with Editor() as e:
             for i in range(1, 6):

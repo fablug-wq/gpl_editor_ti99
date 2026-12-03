@@ -23,10 +23,11 @@ sa_1    dche @pend,@lp
         call numout
         st   32,@ch
         call putc
-        clr  @t4
-        st   @2(@lp),@t4+1
-        move @t4,@3(@lp),@0(@op)
-        dadd @t4,@op
+        dst  @lp,@t6
+        dadd 3,@t6
+        clr  @t3
+        st   @2(@lp),@t3+1
+        call decode
         dst  @op,@t4
         dsub obuf,@t4
         move @t4,@obuf,v@pabbuf
@@ -86,6 +87,7 @@ ol_4    dst  @tp,@t5
         br   ol_5
         call delln
 ol_5    dst  xbuf,@xp            ; no object: the text only
+        dst  >ffff,@mnpos
         call insln
         clr  @t4                 ; object length >FFFF: crunch at RUN
         st   @2(@p),@t4+1

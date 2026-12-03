@@ -35,6 +35,9 @@ seq     equ  >832e              ; statement number in the program (word)
 * a 10-byte table entry into >8330->8339
 opw     equ  >8330
 rpt     equ  >8340              ; the frame a held key repeats at (byte)
+mnidx   equ  >8341              ; crunch: the mnemonic's token index (byte)
+mnpos   equ  >8342              ; crunch: where the mnemonic starts in the text
+mnend   equ  >8344              ; and ends (>FFFF: no mnemonic to token)
 eb      equ  >8348              ; byte to emit
 flags   equ  >8349              ; bit 0: label on line, 1: immediate ok, 2: move/grom ok, 3: vreg ok, 4: word imm
 * --- the console's own
@@ -68,6 +71,7 @@ ks      equ  >835b
 kd      equ  >835c
 sgn     equ  >835d              ; sign of the term being read (0 or >80)
 stlc    equ  >835e              ; lc at the start of the statement ($)
+oend    equ  >8346              ; walk: the end of the object
 
 hdr     equ  >a000              ; 'GE' when a program is present
 hpend   equ  >a002              ; saved end of program

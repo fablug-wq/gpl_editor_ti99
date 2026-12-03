@@ -312,10 +312,11 @@ gl_rec  clr  @insm
         call numout
         st   32,@ch
         call putc
-        clr  @t4
-        st   @2(@p),@t4+1
-        move @t4,@3(@p),@0(@op)
-        dadd @t4,@op
+        dst  @p,@t6
+        dadd 3,@t6
+        clr  @t3
+        st   @2(@p),@t3+1
+        call decode
         dst  @op,@ilen
         dsub ibuf,@ilen
         dch  maxlen,@ilen
@@ -577,10 +578,11 @@ listln  dst  obuf,@op
         call numout
         st   32,@ch
         call putc
-        clr  @t4
-        st   @2(@lp),@t4+1
-        move @t4,@3(@lp),@0(@op)
-        dadd @t4,@op
+        dst  @lp,@t6
+        dadd 3,@t6
+        clr  @t3
+        st   @2(@lp),@t3+1
+        call decode
         b    flush
 
 * RUN: assemble into GRAM >E000 and call it
@@ -603,6 +605,7 @@ c_imm   st   3,@mode
         dst  icode,@lc
         dst  >ffff,@seq
         dst  xbuf,@p
+        dst  @xp,@oend
         call walk
         clr  @eb                 ; RTN
         call emit
@@ -676,8 +679,11 @@ dl_1    dsub @t1,@pend
         clr  @hsymok
         b    savest
 
-* insert line n at p: text t5..tend, object xbuf..xp
-insln   dst  @tend,@t4
+* insert line n at p: text t5..tend (in tokens: obuf), object xbuf..xp
+insln   call encode
+        dst  obuf,@t5
+        dst  @op,@tend
+        dst  @tend,@t4
         dsub @t5,@t4             ; text length
         dst  @xp,@t1
         dsub xbuf,@t1
@@ -708,7 +714,10 @@ il_1    dst  @n,@0(@p)
         dsub xbuf,@t2
         dst  @t2,@0(@t0)
         dinct @t0
+        dcz  @t2                 ; a comment line has no object
+        bs   il_2
         move @t2,@xbuf,@0(@t0)
+il_2
         dadd @t1,@pend
         clr  @hsymok
         b    savest

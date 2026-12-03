@@ -33,7 +33,7 @@ the line editor (`ilen`, `irow`, `insm`, `vptr`, `t4`-`t6`, `cur`).
 32K: `>A000` header (`GE`, end of program, symbol table valid, its end,
 NUM/RES/DEL values, FOR stack pointer), `>A010` input buffer, `>A080`
 output buffer, `>A100` label, `>A108`/`>A178`/`>A1E8` operand buffers,
-`>A258` the crunched line (xbuf), `>A440` FOR stack, `>A460` the program,
+`>A258` the crunched line (xbuf); obuf also holds a line in tokens while insln stores it, `>A440` FOR stack, `>A460` the program,
 then at RUN the symbol table (32 hash buckets, then entries), up to
 `>FF00`.
 
@@ -49,10 +49,22 @@ object length of `>FFFF` means "text only, not crunched" (OLD, and the
 tests' `Editor.load`): RUN crunches those lines first (`recrall`), which
 replaces each record.
 
-Object items (asm.gpl, at the top): 0 end, 1 label, 2 EQU, 3 bytes,
+The text is stored in tokens (`encode`/`decode` in asm.gpl): the line's
+mnemonic, as crunch found it (`mnpos`, `mnend`, `mnidx`), becomes `>80` +
+its index in the mnemonic table, with the space after it; frequent
+fragments outside quotes (`@>83`, `00`, `,V@>`... tools/gentables.py
+`FRAGMENTS`, chosen by measuring the examples and corpora) one byte each.
+Lines come back exactly as typed. LIST, SAVE, the line recall and
+`recrall` decode; insln encodes. A line from OLD gets only the fragments
+until RUN crunches it and stores it again. The texts take about 27% less;
+with the shorter objects below a line takes about 25 bytes on average
+(30 before).
+
+Object items (asm.gpl, at the top): 1 label, 2 EQU, `>10`+n n bytes,
 4 general address with labels, 5/6 immediate byte/word with labels,
-7 BR/BS, 8 BSS, 9 FMT FOR, 10 FMT FEND. An EXPR is a count and terms
-(number, label with its hash, `$`), each possibly negated.
+7 BR/BS, 8 BSS, 9 FMT FOR, 10 FMT FEND; the object ends where the record
+does (`oend`). An EXPR is a count and terms (number, label with its hash,
+`$`), each possibly negated.
 
 crunch (mode 0 typed, 3 immediate, 4 stored) parses the line once:
 constant operands become bytes at once (`genop` chooses the address form

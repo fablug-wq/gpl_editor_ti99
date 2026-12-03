@@ -10,11 +10,10 @@
 *        3 immediate statement (crunched, then walked once),
 *        4 crunch a stored line (RUN, OLD): errors say the line
 *
-* object items:
-*   0                       end
+* object items (the object ends with the record):
 *   1 name(6) hash          label = lc
 *   2 name(6) hash EXPR     label EQU
-*   3 n bytes(n)            bytes
+*   >10+n bytes(n)          n bytes (n up to 230)
 *   4 kind EXPR [EXPR]      general address (index EXPR if k_idx)
 *   5 EXPR / 6 EXPR         immediate byte / word
 *   7 opcode EXPR           BR, BS (13-bit address in the GROM)
@@ -72,6 +71,7 @@ ap_1    dche @pend,@lp
         dst  @lp,@p
         call recsz               ; t1 = size, t6 = object length
         dadd @t1,@lp
+        dst  @lp,@oend
         dst  @lp,@p
         dsub @t6,@p              ; the object
         call walk
@@ -89,12 +89,14 @@ rc_1    dche @pend,@lp
         br   rc_2
         dst  @0(@lp),@n
         dst  @n,@lnum
-        clr  @t4
-        st   @2(@lp),@t4+1
-        move @t4,@3(@lp),@ibuf
+        dst  ibuf,@op
+        dst  @lp,@t6
+        dadd 3,@t6
+        clr  @t3
+        st   @2(@lp),@t3+1
+        call decode
         dst  ibuf,@tp
-        dst  ibuf,@tend
-        dadd @t4,@tend
+        dst  @op,@tend
         st   4,@mode
         call crunch
         dst  ibuf,@t5
@@ -111,8 +113,12 @@ rc_3    rtn
 * walk the object at p (modes 1, 2, 3)
 * =====================================================================
 walk    dst  @lc,@stlc
-wk_0    st   @0(@p),@ty
+wk_0    dche @oend,@p
+        bs   wk_r
+        st   @0(@p),@ty
         dinc @p
+        ch   >0f,@ty
+        bs   wk_raw
         case @ty
         br   wk_r
         br   wk_lbl
@@ -137,8 +143,8 @@ wk_equ  call rdname
         call deflbl
         b    wk_0
 wk_raw  clr  @t4
-        st   @0(@p),@t4+1
-        dinc @p
+        st   @ty,@t4+1
+        sub  >10,@t4+1
         call outn
         dadd @t4,@p
         b    wk_0
@@ -443,6 +449,7 @@ toolong st   e_long,@err
 * =====================================================================
 crunch  dst  xbuf,@xp
         dclr @rawp
+        dst  >ffff,@mnpos
         clr  @lbuf+7             ; no label
         call skipsp
         call atend
@@ -454,8 +461,10 @@ crunch  dst  xbuf,@xp
         bs   cr_end
         call isalpha
         br   synerr
+        dst  @tp,@mnpos
         call getword
         call plus
+        dst  @tp,@mnend
         call curch
         ceq  ':',@ch
         bs   cr_l1
@@ -465,6 +474,7 @@ crunch  dst  xbuf,@xp
 cr_l1   dinc @tp
 cr_l2   ceq  3,@mode
         bs   synerr              ; no labels in an immediate statement
+        dst  >ffff,@mnpos
         call hash
         move 6,@wbuf,@lbuf
         st   @hsh,@lbuf+6
@@ -477,16 +487,15 @@ cr_l2   ceq  3,@mode
         bs   cr_lo
         call isalpha
         br   synerr
+        dst  @tp,@mnpos
         call getword
         call plus
+        dst  @tp,@mnend
         call findmn
         br   synerr
         b    cr_op
 cr_lo   call putlbl
 cr_end  dclr @rawp
-        call chkx
-        clr  @0(@xp)
-        dinc @xp
         rtn
 cr_op   ceq  f_equ,@fmt
         br   cr_o2
@@ -927,15 +936,13 @@ emc     clog >80,@flags
 rawbyte dcz  @rawp
         br   rb_1
         call chkx
-        st   3,@0(@xp)
-        dinc @xp
         dst  @xp,@rawp
-        clr  @0(@xp)
+        st   >10,@0(@xp)
         dinc @xp
 rb_1    st   @eb,@0(@xp)
         dinc @xp
         inc  @0(@rawp)
-        ceq  250,@0(@rawp)
+        ceq  >10+230,@0(@rawp)
         br   rb_2
         dclr @rawp               ; full: the next byte opens another
 rb_2    rtn
@@ -1230,7 +1237,7 @@ findmn  dch  6,@wlen
         move 2,g@mnhash(@t4),@t4
 fm_1    dcz  @t4
         bs   retno
-        move 10,g@0(@t4),@opw
+        move 11,g@0(@t4),@opw
         dceq @opw,@wbuf
         br   fm_2
         dceq @opw+2,@wbuf+2
@@ -1239,6 +1246,7 @@ fm_1    dcz  @t4
         br   fm_2
         st   @opw+6,@fmt
         st   @opw+7,@opc
+        st   @opw+10,@mnidx
         b    yes
 fm_2    dst  @opw+8,@t4
         b    fm_1
@@ -1364,3 +1372,113 @@ hd_1    che  'A',@ch
         st   @ch,@ch2
         sub  55,@ch2
         b    yes
+
+* ---------------------------------------------------------------------
+* the stored text, in tokens: a mnemonic is >80 + its index (with the
+* space after it), a frequent fragment one byte after them (tables.gpl)
+* ---------------------------------------------------------------------
+* the text t5..tend into obuf, in tokens; op = its end
+* (mnpos..mnend: the mnemonic crunch found, if any)
+encode  dst  @t5,@t6
+        dst  obuf,@op
+        clr  @kd                 ; in quotes
+ec_1    dche @tend,@t6
+        bs   ec_9
+        dceq @mnpos,@t6
+        br   ec_2
+        dst  @mnend,@t0          ; the mnemonic: a space or the end after it?
+        dche @tend,@t0
+        bs   ec_3
+        ceq  32,@0(@t0)
+        br   ec_2
+        dinc @t0                 ; the space goes in the token
+ec_3    st   @mnidx,@ch
+        or   >80,@ch
+        call putc
+        dst  @t0,@t6
+        b    ec_1
+ec_2    st   @0(@t6),@ch
+        ceq  39,@ch
+        br   ec_4
+        xor  1,@kd
+        b    ec_5
+ec_4    cz   @kd
+        br   ec_5
+        call frag
+        bs   ec_1
+ec_5    call putc
+        dinc @t6
+        b    ec_1
+ec_9    rtn
+
+* a fragment at t6 (first character ch)? cond: its token put, t6 past it
+frag    call frfirst
+        br   retno
+fg_1    clr  @t2
+        move 1,g@0(@t1),@t2+1    ; [length][characters][token]
+        dcz  @t2
+        bs   retno
+        dst  @t6,@t0
+        dadd @t2,@t0
+        dch  @tend,@t0           ; not enough text left
+        bs   fg_3
+        move @t2,g@1(@t1),@opw
+        dclr @t3
+fg_2    dst  @t6,@t0
+        dadd @t3,@t0
+        ceq  @opw(@t3),@0(@t0)
+        br   fg_3
+        dinc @t3
+        dceq @t2,@t3
+        br   fg_2
+        dst  @t1,@t0             ; the same: its token
+        dinc @t0
+        dadd @t2,@t0
+        move 1,g@0(@t0),@ch
+        call putc
+        dadd @t2,@t6
+        b    yes
+fg_3    dadd @t2,@t1
+        dinct @t1
+        b    fg_1
+
+        copy "frfirst.gpl"
+
+* the text at t6, t3 bytes, out of tokens: appended at op
+decode  dcz  @t3
+        bs   dc_9
+        st   @0(@t6),@ch
+        dinc @t6
+        ddec @t3
+        ch   >7f,@ch
+        bs   dc_1
+        call putc
+        b    decode
+dc_1    sub  >80,@ch
+        ch   ntok-1,@ch
+        bs   dc_4
+        st   @ch,@t0             ; a mnemonic: its table entry
+        mul  11,@t0
+        dadd mn_0,@t0
+        move 6,g@0(@t0),@opw
+        dclr @t0
+dc_2    ceq  32,@opw(@t0)
+        bs   dc_3
+        st   @opw(@t0),@ch
+        call putc
+        dinc @t0
+        dceq 6,@t0
+        br   dc_2
+dc_3    dcz  @t3                 ; at the end: no space after it
+        bs   dc_9
+        st   32,@ch
+        call putc
+        b    decode
+dc_4    sub  ntok,@ch            ; a fragment
+        clr  @t0
+        st   @ch,@t0+1
+        dsll 1,@t0
+        move 2,g@frtab(@t0),@p
+        call putmsg
+        b    decode
+dc_9    rtn
