@@ -59,7 +59,9 @@ class Assembler(unittest.TestCase):
         """Console names need no EQU; a program's own definition wins."""
         lines = [" ST @KEY,@>8300", " DST @TIMER,V@>0100", " CLR @STATUS", " ST 1,@KEYBRD",
                  " DST @FAC,@VPAB", " ST @VDPSTS,@RANDOM", " ST @JOYX,@JOYY", " DCLR @YPT",
-                 " ST @XPT,@CB", " ST @MOTION,@DATSTK", " ST @SUBSTK,V@>0102", " RTN"]
+                 " ST @XPT,@CB", " ST @MOTION,@DATSTK", " ST @SUBSTK,V@>0102",
+                 " MOVE 8,G@$,V@PATTAB+>208", " ST 1,V@SCREEN+33", " CLR V@COLTAB(@YPT)",
+                 " MOVE 4,V@SPRATT,V@SPRMOT", " DST >0800,V@SPRPAT+>3A0", " RTN"]
         self.same_as_xga99(lines, listing.predef_equs(lines) + lines)
         own = ["KEY EQU >A000", " ST @KEY,@TIMER", " ST @RANDOM,@JOYY", "RANDOM EQU >8301", " RTN"]
         self.same_as_xga99(own, listing.predef_equs(own) + own)

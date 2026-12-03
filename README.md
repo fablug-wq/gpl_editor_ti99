@@ -118,8 +118,9 @@ bytes as xga99 (the tests compare them, for every mnemonic).
   `BIAS`, `ROW`, `COL`, `FOR`, `FEND`.
 - The console's bytes are predefined names, with no `EQU`: `STATUS`,
   `KEYBRD`, `KEY`, `JOYY`, `JOYX`, `RANDOM`, `TIMER`, `MOTION`, `VDPSTS`,
-  `CB`, `YPT`, `XPT`, `DATSTK`, `SUBSTK`, `FAC`, `VPAB` (the manual has
-  their addresses). A program's own `EQU` for one of them wins.
+  `CB`, `YPT`, `XPT`, `DATSTK`, `SUBSTK`, `FAC`, `VPAB`, and the VDP
+  tables `SCREEN`, `SPRATT`, `COLTAB`, `SPRMOT`, `PATTAB`, `SPRPAT` (the
+  manual has their addresses). A program's own `EQU` for one of them wins.
 - `B` and `CALL` reach any address (`CALL G@>0018` calls the console's
   routines); `BR` and `BS` only the same GROM, as on the real machine.
 

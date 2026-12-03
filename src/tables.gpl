@@ -649,6 +649,18 @@ predef
         data >834a
         text 'VPAB  '
         data >8356
+        text 'SCREEN'
+        data >0000
+        text 'SPRATT'
+        data >0300
+        text 'COLTAB'
+        data >0380
+        text 'SPRMOT'
+        data >0780
+        text 'PATTAB'
+        data >0800
+        text 'SPRPAT'
+        data >0000
         byte 0
 
 spaces  text '      '

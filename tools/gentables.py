@@ -53,7 +53,10 @@ COMMANDS = ['NEW', 'LIST', 'RUN', 'BYE', 'SIZE', 'SAVE', 'OLD', 'NUM', 'RES', 'D
 PREDEF = [('STATUS', 0x837C), ('KEYBRD', 0x8374), ('KEY', 0x8375), ('JOYY', 0x8376),
           ('JOYX', 0x8377), ('RANDOM', 0x8378), ('TIMER', 0x8379), ('MOTION', 0x837A),
           ('VDPSTS', 0x837B), ('CB', 0x837D), ('YPT', 0x837E), ('XPT', 0x837F),
-          ('DATSTK', 0x8372), ('SUBSTK', 0x8373), ('FAC', 0x834A), ('VPAB', 0x8356)]
+          ('DATSTK', 0x8372), ('SUBSTK', 0x8373), ('FAC', 0x834A), ('VPAB', 0x8356),
+          # VDP tables, where the console puts them (the editor sets the same)
+          ('SCREEN', 0x0000), ('SPRATT', 0x0300), ('COLTAB', 0x0380), ('SPRMOT', 0x0780),
+          ('PATTAB', 0x0800), ('SPRPAT', 0x0000)]
 
 MESSAGES = [('m_title', 'TI GPL EDITOR - BY FABLUG'), ('m_ready', '** READY **'), ('m_done', '** DONE **'),
             ('m_in', ' IN '), ('m_free', ' BYTES FREE'),

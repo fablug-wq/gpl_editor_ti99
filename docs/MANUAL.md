@@ -474,6 +474,19 @@ The console's own bytes have names in every program, with no `EQU`:
 | `SUBSTK` | `>8373` | subroutine stack pointer |
 | `FAC` | `>834A` | floating point accumulator; character set loaders read it |
 | `VPAB` | `>8356` | pointer to the PAB name length for DSRLNK |
+| `SCREEN` | `>0000` | VDP: the screen, 32×24 characters |
+| `SPRATT` | `>0300` | VDP: sprite attributes, 4 bytes a sprite |
+| `COLTAB` | `>0380` | VDP: colour table, a byte for each 8 characters |
+| `SPRMOT` | `>0780` | VDP: sprite motion table, used with `MOTION` |
+| `PATTAB` | `>0800` | VDP: character patterns, 8 bytes a character |
+| `SPRPAT` | `>0000` | VDP: sprite patterns |
+
+The VDP tables are where the console puts them when it starts a
+cartridge, and where the editor puts them before RUN. Sprite patterns
+start at `>0000`, under the screen: pattern n is at `>0000+8*n`, and the
+first free ones are from 116 (`>03A0`) up. A program that wants sprites
+to share the character patterns sets register 6 to 1 (`ST 1,#6`): then
+sprite pattern n is character n at `PATTAB`.
 
 A program can give any of these names a value of its own (`KEY EQU
 >8300`): its definition wins. Put such an `EQU` before the first line
