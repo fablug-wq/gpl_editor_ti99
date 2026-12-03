@@ -1313,6 +1313,7 @@ python3 xga99.py -c prog.gpl -n "MIO GIOCO"</pre>
     <tr><td>Errore <code>Unknown symbol</code> su un commento</td><td>Commento con <code>*</code> dopo gli operandi</td><td>Dopo un'istruzione usate <code>;</code></td></tr>
     <tr><td>Tutto spostato di una riga o colonna</td><td>Conteggio da 1 come in BASIC</td><td>In GPL si conta da 0</td></tr>
     <tr><td>Comportamenti strani dopo un po'</td><td>Variabili in indirizzi di sistema</td><td>Variabili fra <code>&gt;8300</code> e <code>&gt;833F</code></td></tr>
+    <tr><td><code>@KEY</code> o <code>@TIMER</code> leggono il byte sbagliato</td><td>Una vostra etichetta ha un nome di sistema, come <code>KEY</code>, <code>TIMER</code> o <code>MOTION</code>: xga99 usa la vostra senza avvisare</td><td>Scegliete un altro nome</td></tr>
   </tbody></table></div>
   <p>Per trovare un errore, fate scrivere al programma il valore delle variabili sospette in un angolo dello schermo, oppure guardate la scratchpad con il debugger dell'emulatore mentre il programma gira.</p>
 </section>

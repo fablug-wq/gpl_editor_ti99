@@ -1,0 +1,16 @@
+* COLORS - like CALL SCREEN and CALL COLOR
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'COLORS'
+start  all 32
+       back 6                  ; dark red border (VDP 6)
+       st >f0,v@>0380          ; white on transparent
+       move 31,v@>0380,v@>0381 ; copied to all 32 sets
+       fmt
+       row 11
+       col 9
+       htext 'WHITE LETTERS'
+       fend
+done   b done
+       end

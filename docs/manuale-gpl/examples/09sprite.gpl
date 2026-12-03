@@ -1,0 +1,15 @@
+* SPRITE - a ball crossing the screen
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'SPRITE'
+start  all 32
+       move 8,g@ball,v@>0400   ; sprite pattern (no. >80)
+       move 5,g@attr,v@>0300   ; position, pattern, color
+       move 4,g@speed,v@>0780  ; velocity
+       st 1,@>837a             ; one sprite in motion
+done   b done
+ball   byte >3c,>7e,>ff,>ff,>ff,>ff,>7e,>3c
+attr   byte 95,0,>80,>06,>d0   ; Y, X, pattern, color; >D0 = end
+speed  byte 0,16,0,0           ; Y vel., X vel., 2 system bytes
+       end

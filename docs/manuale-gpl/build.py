@@ -1,10 +1,14 @@
 #!/usr/bin/env python3
-"""Builds the GPL beginner's manual: src.html -> index.html (fonts, screenshots
-and the example programs inlined, so the page is one self-contained file)."""
+"""Builds the GPL beginner's manual, in Italian (src.html -> index.html) and in
+English (src.en.html -> gpl-manual.html): fonts, screenshots and the example
+programs are inlined, so each page is one self-contained file.
+
+    python3 build.py [it] [en]
+"""
 import base64, html, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-EX = os.path.join(HERE, "esempi")
+EX = os.path.join(HERE, "esempi")  # set per language by build()
 FONTS = os.path.join(HERE, "fonts")
 
 
@@ -80,8 +84,10 @@ def grid():
     return "".join(s)
 
 
-def build():
-    src = open(os.path.join(HERE, "src.html")).read()
+def build(src_name, ex_dir, out_name):
+    global EX
+    EX = os.path.join(HERE, ex_dir)
+    src = open(os.path.join(HERE, src_name)).read()
     src = src.replace("{{FONTS}}", fonts_css())
     src = src.replace("{{GRID}}", grid())
     src = re.sub(r"\{\{SHOT:([\w]+):([^}]*)\}\}", lambda m: shot(m.group(1), m.group(2)), src)
@@ -91,9 +97,15 @@ def build():
     left = re.findall(r"\{\{[^}]*\}\}", src)
     if left:
         sys.exit("unresolved placeholders: %s" % left)
-    open(os.path.join(HERE, "index.html"), "w").write(src)
-    print("index.html", len(src) // 1024, "KB")
+    open(os.path.join(HERE, out_name), "w").write(src)
+    print(out_name, len(src) // 1024, "KB")
 
+
+LANGS = {
+    "it": ("src.html", "esempi", "index.html"),
+    "en": ("src.en.html", "examples", "gpl-manual.html"),
+}
 
 if __name__ == "__main__":
-    build()
+    for lang in sys.argv[1:] or LANGS:
+        build(*LANGS[lang])

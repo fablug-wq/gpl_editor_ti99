@@ -1,0 +1,43 @@
+* WALKER - move the @ with E S D X; Q to quit
+       grom >6000
+       data >aa01,0,0,menu,0,0,0,0
+menu   data 0,start
+       stri 'WALKER'
+pos    equ >8300               ; position on the screen (word)
+start  all 32
+       back 2
+       st 5,@>8374
+       dst 368,@pos            ; row 11, column 16
+show   st '@',v@0(@pos)
+getkey scan
+       br getkey
+       st 32,v@0(@pos)         ; erases the @
+       ceq 'E',@>8375
+       bs up
+       ceq 'X',@>8375
+       bs down
+       ceq 'S',@>8375
+       bs left
+       ceq 'D',@>8375
+       bs right
+       ceq 'Q',@>8375
+       bs quit
+       b show
+up     dch 31,@pos             ; not on the top row?
+       br show
+       dsub 32,@pos
+       b show
+down   dch 735,@pos            ; not on the bottom row?
+       bs show
+       dadd 32,@pos
+       b show
+left   dceq 0,@pos
+       bs show
+       ddec @pos
+       b show
+right  dceq 767,@pos
+       bs show
+       dinc @pos
+       b show
+quit   exit
+       end
