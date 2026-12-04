@@ -177,10 +177,11 @@ stored: the editor answers with a message (section 13), and the line has
 to be typed again (FCTN-E fetches only stored lines). Labels are not checked at entry (a label
 may be defined later in the program): RUN checks them.
 
-When a line is entered, the editor *crunches* it, as TI BASIC does: it
-assembles what it can at once and keeps a compact form next to the text.
-That is why entering a line takes a moment (a quarter to half a second),
-and why RUN is quick.
+When a line is entered, the editor checks it and keeps its text in a
+compact form (a mnemonic or a frequent fragment such as `@>83` takes one
+byte), as TI BASIC keeps its lines in tokens. The checking and the
+assembling are done in machine code, so entering a line and RUN are
+quick.
 
 ---
 
@@ -317,7 +318,7 @@ Prints how many bytes are free for the listing.
 
 ### SAVE DSK1.NAME
 
-Saves the program as it is in memory, lines already crunched (an
+Saves the program as it is in memory, lines in their compact form (an
 INT/VAR 254 file). OLD loads such a file at once.
 
 ### SAVE DSK1.NAME,TEXT
@@ -330,12 +331,15 @@ listing that any later version of the editor reads.
 
 Loads a program saved by SAVE, or a listing saved by `SAVE ,TEXT`, or any
 DIS/VAR file of numbered lines (made on a PC, for instance). The program
-in memory is replaced. A text listing is crunched as it is loaded, about
-a quarter of a second a line: a long listing takes a while once; SAVE it
-afterwards (without `,TEXT`) and it loads at once. In a text file, lines
-that do not start with a number are skipped; a line with a mistake stops
-OLD with the message and its number, and the lines after it are crunched
-at the next RUN.
+in memory is replaced. A text listing is checked line by line as it is
+loaded (FROGGY's, 234 lines, in about 30 seconds, most of it the disk);
+SAVE it afterwards (without `,TEXT`) and it loads at once. In a text
+file, lines that do not start with a number are skipped. A line with a
+mistake is loaded as it is; at the end OLD says the first mistake and its
+line number, and RUN says it again until it is put right.
+
+OLD also reads the files the editor saved before December 2026 (the
+lines then carried their assembled form, which OLD leaves out).
 
 SAVE and OLD work with disks (or any device that takes variable records).
 The cassette (`CS1`, `CS2`) is refused with `* NO CASSETTE`: its routine
@@ -374,11 +378,12 @@ can see, or look at it with another statement.
 
 ### What RUN does
 
-1. Crunches any line that is still text only (after OLD).
-2. Pass 1: gives every label its value.
-3. Pass 2: writes the bytes into GRAM from `>E000` on.
-4. `CALL G@>E000`: your program runs.
-5. When your program executes `RTN`, the editor resets the VDP registers,
+1. Pass 1: gives every label its value and writes the bytes into GRAM
+   from `>E000` on.
+2. Pass 2: does again the lines that use a label defined further down
+   (its value was not known yet).
+3. `CALL G@>E000`: your program runs.
+4. When your program executes `RTN`, the editor resets the VDP registers,
    the colours, the character sets and the sprites, keeps what is on the
    screen, and prints `** DONE **`.
 
@@ -973,7 +978,7 @@ there is a gap in the walls, where you can move to the next lane in or
 out. A head-on crash costs a life, three end the game. With all the dots
 picked up, the next level starts, with both cars faster (up to level 9).
 
-Load it with `OLD DSK1.COLLISION` and RUN it (RUN takes about 45 seconds:
+Load it with `OLD DSK1.COLLISION` and RUN it (RUN takes about 3 seconds:
 the program is long). E, S, D, X, the arrows or joystick 1 choose the
 lane: press the way you want to go before or at a gap, and the car turns
 there. Q or the fire button makes your car faster while it is held. The
@@ -1025,8 +1030,8 @@ How it is made:
 `SAVE DSK1.NAME,TEXT` writes the listing as text, one record a line,
 exactly as LIST shows it. Any DIS/VAR file of numbered lines can be loaded
 with `OLD`, whatever its record length (lines longer than 111 characters
-are cut). A plain `SAVE` writes the crunched program, which only the
-editor reads.
+are cut). A plain `SAVE` writes the program in its compact form, which
+only the editor reads.
 
 On a PC, the repository's `tools/listing.py` converts between such
 listings and ordinary xga99 sources:
