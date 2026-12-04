@@ -1,0 +1,1475 @@
+* =====================================================================
+* The GPL assembler in 9900 machine code (xas99 syntax).
+*
+* The editor copies this code to the low memory expansion (>2000) and
+* calls it with XML >2n (table 2 is at >2000). An XML routine runs with
+* the GPL workspace (>83E0): R0-R10 are ours, R11 is the return address,
+* R12-R15 belong to the interpreter; the GROM address must come back as
+* it was (the interpreter reads its next instruction there).
+*
+* XML >20  assemble the program: two passes over the lines' text, the
+*          code into GRAM >E000 (pass 2), the symbol table after the
+*          program (the format the GPL side reads: 32 buckets, then
+*          [name 6][value][statement][next]). t0 = 1: also a table for
+*          CODE after the symbol table, its address in t1:
+*          [line][address][length][its first 32 bytes at most, even],
+*          0 at the end (the bytes kept: CODE needs no GRAM).
+*          An error: err, lnum, mode set, as the GPL walker leaves them.
+*
+* Registers: R9 = the parse pointer in LINE, R8 = the end of the line,
+* R10 = our stack (a routine that calls others keeps R11 there).
+* =====================================================================
+
+       COPY "fastequ.a99"
+
+GPLWS  EQU  >83E0
+R0LB   EQU  GPLWS+1
+R1LB   EQU  GPLWS+3
+GRMRA  EQU  >9802              GROM: read address
+GRMWD  EQU  >9C00              write data (GRAM)
+GRMWA  EQU  >9C02              write address
+QUOTE  EQU  39
+
+* the data, above the code and its tables (not copied)
+RETADR EQU  >3C00              the interpreter's return address
+GRSAVE EQU  >3C02              the GROM address to give back
+MODE   EQU  >3C04              1 pass 1, 2 pass 2
+LC     EQU  >3C06              location counter
+STLC   EQU  >3C08              lc at the start of the statement ($)
+SEQ    EQU  >3C0A              statement number
+LNUM   EQU  >3C0C              line number
+LP     EQU  >3C0E              the line's record
+NEXT   EQU  >3C10              the record after it
+SYMB   EQU  >3C12              the symbol table: buckets, then entries
+SYMEND EQU  >3C14              its end
+HSH    EQU  >3C16              hash of WBUF
+WLEN   EQU  >3C18              length of the word read
+WBUF   EQU  >3C1A              a word, 6 characters (>3C1A->3C1F)
+LBLN   EQU  >3C20              the line's label (6), its hash, a flag
+LBLH   EQU  >3C26
+HASLBL EQU  >3C28
+FWD    EQU  >3C2A              the expression has a forward label
+LBL    EQU  >3C2C              the expression has a label or $
+OPC    EQU  >3C2E              opcode
+FMT    EQU  >3C30              format
+FORSP  EQU  >3C32              FMT FOR stack pointer
+CODEON EQU  >3C34              1: the CODE table
+CODEP  EQU  >3C36              its next entry
+KIND   EQU  >3C38              operand kind (k_*)
+FLAGS  EQU  >3C3A              operand: 1 immediate ok, 2 word immediate,
+*                              4 G@ ok, 8 VDP register ok
+IXV    EQU  >3C3C              index byte
+OBP    EQU  >3C3E              the operand buffer being filled
+ADDR   EQU  >3C40              operand address
+AFWD   EQU  >3C42              ... forward
+KS     EQU  >3C44              MOVE: operand kinds
+KD     EQU  >3C46
+KL     EQU  >3C48
+TXFLG  EQU  >3C4A              text1: 1 count only
+TXCNT  EQU  >3C4C              ... the count
+ACC    EQU  >3C4E              expr: the sum
+CNT    EQU  >3C50              ... the terms
+SGN    EQU  >3C52              ... subtract the next term
+PEND   EQU  >3C54              the end of the program
+FENDA  EQU  >3C56              FEND: an address given
+MASK   EQU  >3C58              SB, RB, TBR: the bit's mask
+CODEB  EQU  >3C5A              CODE: where the line's bytes go (0: not kept)
+CODEN  EQU  >3C5C              ... how many (32 at most)
+OBS    EQU  >3C60              operand buffers: [length][4 bytes]
+OBD    EQU  >3C68
+OBL    EQU  >3C70
+FORSTK EQU  >3C80              FMT FOR stack (16 levels)
+FORTOP EQU  >3CA0
+LINE   EQU  >3CA0              the line's text, out of tokens (160)
+STKTOP EQU  >3F00              our stack, down from here
+
+       .defm ENTER
+       dect r10
+       mov  r11,*r10
+       .endm
+
+       .defm LEAVE
+       mov  *r10+,r11
+       b    *r11
+       .endm
+
+       AORG >2000
+       DATA ASM                XML >20
+
+* =====================================================================
+* XML >20: assemble the program
+* =====================================================================
+ASM    mov  r11,@RETADR
+       bl   @GSAVE
+       li   r10,STKTOP
+       sb   @G_ERR,@G_ERR
+       mov  @G_T0,@CODEON
+       sb   @G_HSYMOK,@G_HSYMOK
+       mov  @G_PEND,r0
+       mov  r0,@PEND
+       inc  r0                 the table at an even address
+       andi r0,>FFFE
+       mov  r0,@SYMB
+       li   r1,32              32 empty buckets
+asm1   clr  *r0+
+       dec  r1
+       jne  asm1
+       mov  r0,@SYMEND
+       li   r0,1
+       mov  r0,@MODE
+       bl   @PASS
+       li   r0,2
+       mov  r0,@MODE
+       li   r0,G_UCODE         pass 2 writes GRAM from >E000, in order
+       movb r0,@GRMWA
+       swpb r0
+       movb r0,@GRMWA
+       mov  @SYMEND,@CODEP
+       bl   @PASS
+       mov  @CODEON,r0
+       jeq  asm2
+       mov  @CODEP,r0          the CODE table's end
+       ci   r0,G_MEMTOP-2
+       jh   MEMFL
+       clr  *r0
+       mov  @SYMEND,@G_T1
+asm2   mov  @SYMEND,@G_SYMEND
+       mov  @SYMEND,@G_HSYMEND
+       li   r0,>0100
+       movb r0,@G_HSYMOK
+       mov  @LC,@G_LC
+       li   r0,>0200
+       movb r0,@G_MODE
+       jmp  DONE
+
+* errors: the code into err, the line and the pass for the message
+SYNERR li   r0,G_E_STMT
+       jmp  ERROR
+BADVAL li   r0,G_E_VAL
+       jmp  ERROR
+UNDEF  li   r0,G_E_UNDEF
+       jmp  ERROR
+DUPL   li   r0,G_E_DUP
+       jmp  ERROR
+MEMFL  li   r0,G_E_MEM
+       jmp  ERROR
+CANT   li   r0,G_E_CANT
+       jmp  ERROR
+RANGE  li   r0,G_E_RANGE
+       jmp  ERROR
+TOOLON li   r0,G_E_LONG
+       jmp  ERROR
+TOOLNG li   r0,G_E_NLONG
+ERROR  swpb r0
+       movb r0,@G_ERR
+       mov  @LNUM,@G_LNUM
+       mov  @MODE,r0
+       swpb r0
+       movb r0,@G_MODE
+DONE   bl   @GREST
+       mov  @RETADR,r11
+       b    *r11
+
+* the GROM address: kept, given back
+GSAVE  movb @GRMRA,r0
+       movb @GRMRA,@R0LB
+       dec  r0
+       mov  r0,@GRSAVE
+       rt
+GREST  movb @GRSAVE,@GRMWA
+       movb @GRSAVE+1,@GRMWA
+       rt
+
+* ---------------------------------------------------------------------
+* a pass over the program: each line's text out of tokens into LINE,
+* then the statement
+* [line][text length][text][object length][object] (object length
+* >FFFF: none), at any address (byte by byte)
+* ---------------------------------------------------------------------
+PASS   .ENTER
+       li   r0,G_UCODE
+       mov  r0,@LC
+       li   r0,FORSTK
+       mov  r0,@FORSP
+       clr  @SEQ
+       li   r0,G_PSTART
+       mov  r0,@LP
+ps1    c    @LP,@PEND
+       jhe  ps9
+       mov  @LP,r2
+       movb *r2+,r1
+       movb *r2+,@R1LB
+       mov  r1,@LNUM
+       clr  r3
+       movb *r2+,r3
+       swpb r3
+       mov  r2,r4
+       a    r3,r2
+       movb *r2+,r1
+       movb *r2+,@R1LB
+       ci   r1,>FFFF
+       jeq  ps2
+       a    r1,r2
+ps2    mov  r2,@NEXT
+       bl   @DECODE
+       mov  @LC,@STLC
+       clr  @CODEB             CODE: a line in its range keeps its bytes
+       mov  @CODEON,r0
+       jeq  ps5
+       mov  @MODE,r0
+       ci   r0,2
+       jne  ps5
+       c    @LNUM,@G_HSTEP
+       jh   ps5
+       c    @LNUM,@G_HNUM
+       jl   ps5
+       mov  @CODEP,r0
+       ci   r0,G_MEMTOP-40
+       jle  ps4
+       b    @MEMFL
+ps4    ai   r0,6
+       mov  r0,@CODEB
+       clr  @CODEN
+ps5    bl   @STMT
+       mov  @CODEB,r0          the entry, if it has bytes
+       jeq  ps3
+       c    @LC,@STLC
+       jeq  ps3
+       mov  @CODEP,r0
+       mov  @LNUM,*r0+
+       mov  @STLC,*r0+
+       mov  @LC,r1
+       s    @STLC,r1
+       mov  r1,*r0+
+       a    @CODEN,r0
+       inc  r0
+       andi r0,>FFFE
+       mov  r0,@CODEP
+ps3    inc  @SEQ
+       mov  @NEXT,@LP
+       jmp  ps1
+ps9    .LEAVE
+
+* the text at r4, r3 bytes, out of tokens into LINE: r9 its start, r8
+* its end (a mnemonic token: the name and a space, but none at the end;
+* a fragment token: its characters)
+DECODE li   r5,LINE
+dc1    mov  r3,r3
+       jeq  dc9
+       dec  r3
+       movb *r4+,r1
+       jlt  dct
+       movb r1,*r5+
+       jmp  dc1
+dct    srl  r1,8
+       andi r1,>7F
+       ci   r1,NTOK
+       jhe  dcf
+       mov  r1,r2              the mnemonic's entry: MNE + 12 * index
+       sla  r2,2
+       mov  r2,r0
+       sla  r2,1
+       a    r0,r2
+       ai   r2,MNE
+       li   r0,6
+dcm    cb   *r2,@BLANK
+       jeq  dcm2
+       movb *r2+,*r5+
+       dec  r0
+       jne  dcm
+dcm2   mov  r3,r3
+       jeq  dc9
+       movb @BLANK,*r5+
+       jmp  dc1
+dcf    ai   r1,-NTOK
+       sla  r1,1
+       mov  @FRTAB(r1),r2
+       clr  r0
+       movb *r2+,r0
+       swpb r0
+dcf1   movb *r2+,*r5+
+       dec  r0
+       jne  dcf1
+       jmp  dc1
+dc9    li   r9,LINE
+       mov  r5,r8
+       rt
+
+BLANK  BYTE ' ',0
+D32    DATA 32
+
+* =====================================================================
+* a statement: [label[:]] [mnemonic operands] [comment]
+* =====================================================================
+STMT   .ENTER
+       clr  @HASLBL
+       bl   @SKIPSP
+       mov  r1,r1
+       jeq  STDONE
+       ci   r1,'*'
+       jeq  STDONE
+       ci   r1,';'
+       jeq  STDONE
+       movb @CTYPE(r1),r2
+       andi r2,>0200
+       jne  st0
+       b    @SYNERR
+st0    bl   @GETWRD
+       bl   @PLUS
+       ci   r1,':'
+       jeq  stl1
+       bl   @FINDMN
+       mov  r3,r3
+       jne  STOP
+       jmp  stl2
+stl1   inc  r9
+stl2   mov  @WLEN,r0           a label
+       ci   r0,6
+       jle  stl3
+       b    @TOOLNG
+stl3   bl   @HASH
+       mov  @WBUF,@LBLN
+       mov  @WBUF+2,@LBLN+2
+       mov  @WBUF+4,@LBLN+4
+       mov  @HSH,@LBLH
+       seto @HASLBL
+       bl   @SKIPSP
+       mov  r1,r1
+       jeq  stlo
+       ci   r1,';'
+       jeq  stlo
+       movb @CTYPE(r1),r2
+       andi r2,>0200
+       jeq  stcmd
+       bl   @GETWRD
+       bl   @PLUS
+       bl   @FINDMN
+       mov  r3,r3
+       jne  STOP
+stcmd  mov  @LBLN,@WBUF        a command (SHOW X) in a program?
+       mov  @LBLN+2,@WBUF+2
+       mov  @LBLN+4,@WBUF+4
+       bl   @FINDCM
+       mov  r3,r3
+       jne  stc1
+       b    @SYNERR
+stc1   b    @CANT
+stlo   mov  @LC,r5             a label alone
+       clr  r6
+       bl   @DEFLBL
+STDONE .LEAVE
+
+STOP   mov  @FMT,r0
+       ci   r0,13              EQU: the label gets the value
+       jne  sto2
+       mov  @HASLBL,r0
+       jne  sto1
+       b    @SYNERR
+sto1   bl   @SKIPSP
+       bl   @EXPR
+       seto r6
+       bl   @DEFLBL
+       jmp  FIN
+sto2   mov  @HASLBL,r0
+       jeq  sto3
+       mov  @LC,r5
+       clr  r6
+       bl   @DEFLBL
+sto3   bl   @SKIPSP
+       mov  @FMT,r1
+       sla  r1,1
+       mov  @FTAB(r1),r1
+       b    *r1
+
+* the statement is done: the rest must be empty or a comment
+FIN    bl   @ENDST
+       jmp  STDONE
+
+FTAB   DATA F0,F1,F2,F3,F4,F5,F6,F7,F8,F9,F10,F11,F12,F13,F14,F15,F16
+       DATA F0,F18,F19,F20,F21,F22,F23,F24,F25
+
+* --- opcode alone (also FMT)
+F0     bl   @EMOPC
+       jmp  FIN
+
+* --- gs,gd
+F1     li   r0,1
+       mov  @OPC,r1
+       andi r1,1
+       jeq  f1a
+       ori  r0,2               D: word immediate
+f1a    mov  r0,@FLAGS
+       li   r0,OBS
+       mov  r0,@OBP
+       bl   @GADDR
+       mov  @KIND,@KS
+       bl   @COMMA
+       clr  @FLAGS
+       li   r0,OBD
+       mov  r0,@OBP
+       bl   @GADDR
+       mov  @OPC,r0
+       mov  @KS,r1
+       andi r1,G_K_IMM
+       jeq  f1b
+       ori  r0,2               immediate source
+f1b    swpb r0
+       bl   @EMIT
+       li   r4,OBD
+       bl   @PUTOB
+       li   r4,OBS
+       bl   @PUTOB
+       jmp  FIN
+
+* --- immediate byte
+F2     clr  @FLAGS
+F2_1   li   r0,OBS
+       mov  r0,@OBP
+       bl   @IMMOP
+F2_2   bl   @EMOPC
+       li   r4,OBS
+       bl   @PUTOB
+       jmp  FIN
+
+* --- B, CALL: a word
+F3     bl   @SKIPG
+       li   r0,2
+       mov  r0,@FLAGS
+       jmp  F2_1
+
+* --- BR, BS: 13 bits, the target in this GROM
+F4     bl   @SKIPG
+       bl   @EXPR
+       mov  @MODE,r0
+       ci   r0,1
+       jeq  f4a
+       mov  r5,r0
+       xor  @STLC,r0
+       andi r0,>E000
+       jeq  f4a
+       b    @RANGE
+f4a    mov  r5,r0
+       andi r0,>1F00
+       mov  @OPC,r1
+       swpb r1
+       soc  r1,r0
+       bl   @EMIT
+       mov  r5,r0
+       swpb r0
+       bl   @EMIT
+       b    @FIN
+
+* --- gd
+F5     clr  @FLAGS
+       li   r0,OBD
+       mov  r0,@OBP
+       bl   @GADDR
+       bl   @EMOPC
+       li   r4,OBD
+       bl   @PUTOB
+       b    @FIN
+
+* --- I/O imm,gs
+F6     clr  @FLAGS
+       li   r0,OBL
+       mov  r0,@OBP
+       bl   @IMMOP
+       bl   @COMMA
+       li   r0,1
+       mov  r0,@FLAGS
+       li   r0,OBS
+       mov  r0,@OBP
+       bl   @GADDR
+       bl   @EMOPC
+       li   r4,OBS
+       bl   @PUTOB
+       li   r4,OBL
+       bl   @PUTOB
+       b    @FIN
+
+* --- MOVE count,gs,gd
+F7     li   r0,3               count: word immediate or address
+       mov  r0,@FLAGS
+       li   r0,OBL
+       mov  r0,@OBP
+       bl   @GADDR
+       mov  @KIND,@KL
+       bl   @COMMA
+       li   r0,7               gs: also G@
+       mov  r0,@FLAGS
+       li   r0,OBS
+       mov  r0,@OBP
+       bl   @GADDR
+       mov  @KIND,@KS
+       bl   @COMMA
+       li   r0,12              gd: G@ or #, no immediate
+       mov  r0,@FLAGS
+       li   r0,OBD
+       mov  r0,@OBP
+       bl   @GADDR
+       mov  @KIND,@KD
+       li   r0,>2000
+       mov  @KD,r1
+       andi r1,G_K_GROM        R: gd not in GROM
+       jne  f7a
+       ori  r0,>1000
+f7a    mov  @KD,r1             V: gd a VDP register, or GROM indexed
+       andi r1,G_K_VREG
+       jne  f7b
+       mov  @KD,r1
+       andi r1,G_K_GROM
+       jeq  f7c
+       mov  @KD,r1
+       andi r1,G_K_IDX
+       jeq  f7c
+f7b    ori  r0,>0800
+f7c    mov  @KS,r1             C: gs not in GROM (or indirect)
+       andi r1,G_K_GROM
+       jeq  f7d
+       mov  @KS,r1
+       andi r1,G_K_IND
+       jeq  f7e
+f7d    ori  r0,>0400
+f7e    mov  @KS,r1             I: gs GROM indexed
+       andi r1,G_K_GROM
+       jeq  f7f
+       mov  @KS,r1
+       andi r1,G_K_IDX+G_K_IND
+       jeq  f7f
+       ori  r0,>0200
+f7f    mov  @KL,r1             N: immediate count
+       andi r1,G_K_IMM
+       jeq  f7g
+       ori  r0,>0100
+f7g    bl   @EMIT
+       li   r4,OBL
+       bl   @PUTOB
+       li   r4,OBD
+       bl   @PUTOB
+       li   r4,OBS
+       bl   @PUTOB
+       b    @FIN
+
+* --- RAND [imm]
+F8     bl   @ATOP
+       mov  r0,r0
+       jne  f8a
+       b    @F2
+f8a    bl   @EMOPC
+       li   r0,>FF00
+       bl   @EMIT
+       b    @FIN
+
+* --- BYTE list
+F9     clr  @FLAGS
+F9_1   li   r0,OBS
+       mov  r0,@OBP
+       bl   @IMMOP
+       li   r4,OBS
+       bl   @PUTOB
+       bl   @MORE
+       mov  r0,r0
+       jne  F9_1
+       b    @FIN
+
+* --- DATA list
+F10    li   r0,2
+       mov  r0,@FLAGS
+       jmp  F9_1
+
+* --- TEXT 'string' or >hex
+F11    clr  @TXFLG
+       bl   @TEXT1
+       b    @FIN
+
+* --- STRI: the length, then the text
+F12    bl   @TXCOUN
+       mov  @TXCNT,r0
+       swpb r0
+       bl   @EMIT
+       clr  @TXFLG
+       bl   @TEXT1
+       b    @FIN
+
+* --- EQU without a label (with one it is done above)
+F13    b    @SYNERR
+
+* --- END: the rest is ignored
+F14    b    @STDONE
+
+* --- BSS n
+F15    bl   @EXPR
+f15a   mov  r5,r5
+       jeq  f15b
+       clr  r0
+       bl   @EMIT
+       dec  r5
+       jmp  f15a
+f15b   b    @FIN
+
+* --- SB, RB, TBR bit,gd: OR, AND, CLOG with the byte 2**bit
+F16    bl   @EXPR
+       mov  @LBL,r0
+       jeq  f16a
+       b    @BADVAL
+f16a   clr  r6                 the mask (high byte)
+       ci   r5,8
+       jhe  f16b
+       li   r6,>0100
+       mov  r5,r0
+       jeq  f16b
+       sla  r6,0               shift by r0
+f16b   mov  r6,@MASK
+       bl   @COMMA
+       clr  @FLAGS
+       li   r0,OBD
+       mov  r0,@OBP
+       bl   @GADDR
+       mov  @OPC,r0
+       ci   r0,>B0             RB: AND with the mask inverted
+       jne  f16c
+       inv  @MASK
+f16c   ori  r0,2               immediate byte source
+       swpb r0
+       bl   @EMIT
+       li   r4,OBD
+       bl   @PUTOB
+       mov  @MASK,r0
+       bl   @EMIT
+       b    @FIN
+
+* --- HTEXT, VTEXT 'text': opcode + length-1, the text
+F18    bl   @TXCOUN
+       mov  @TXCNT,r0
+       jeq  f18e
+       ci   r0,32
+       jh   f18e
+       dec  r0
+       soc  @OPC,r0
+       swpb r0
+       bl   @EMIT
+       clr  @TXFLG
+       bl   @TEXT1
+       b    @FIN
+f18e   b    @BADVAL
+
+* --- HCHAR, VCHAR n,char[,char...]
+F19    bl   @COUNT
+       bl   @COMMA
+       clr  @FLAGS
+       b    @F9_1
+
+* --- COL+, ROW+ n
+F20    bl   @COUNT
+       b    @FIN
+
+* --- HSTR n,@address
+F21    bl   @COUNT
+       bl   @COMMA
+       clr  @FLAGS
+       li   r0,OBD
+       mov  r0,@OBP
+       bl   @GADDR
+       mov  @KIND,r0           plain CPU addresses only
+       jeq  f21a
+       b    @SYNERR
+f21a   li   r4,OBD
+       bl   @PUTOB
+       b    @FIN
+
+* --- BIAS imm or address
+F22    li   r0,1
+       mov  r0,@FLAGS
+       li   r0,OBS
+       mov  r0,@OBP
+       bl   @GADDR
+       mov  @KIND,r0
+       andi r0,G_K_IMM
+       jne  f22a
+       inc  @OPC               >FD: from an address
+f22a   b    @F2_2
+
+* --- ROW, COL n
+F23    clr  @FLAGS
+       b    @F2_1
+
+* --- FOR n: the loop starts after its byte
+F24    bl   @COUNT
+       mov  @FORSP,r0
+       ci   r0,FORTOP
+       jl   f24a
+       b    @BADVAL
+f24a   mov  @LC,*r0+
+       mov  r0,@FORSP
+       b    @FIN
+
+* --- FEND [address]: closes a FOR, or the FMT
+F25    clr  @FENDA
+       bl   @ATOP
+       mov  r0,r0
+       jne  f25a
+       bl   @EXPR
+       mov  r5,r6
+       seto @FENDA
+f25a   li   r0,>FB00
+       mov  @FORSP,r1
+       ci   r1,FORSTK
+       jeq  f25c               no FOR open: the end of the FMT
+       dect r1
+       mov  r1,@FORSP
+       mov  @FENDA,r2
+       jne  f25b
+       mov  *r1,r6
+f25b   bl   @EMIT
+       mov  r6,r0
+       bl   @EMIT
+       mov  r6,r0
+       swpb r0
+f25c   bl   @EMIT
+       b    @FIN
+
+* a count 1-32 (constant) into the opcode: opc + count-1, as a byte
+COUNT  .ENTER
+       bl   @EXPR
+       mov  @LBL,r0
+       jne  cnt9
+       mov  r5,r0
+       jeq  cnt9
+       ci   r0,32
+       jh   cnt9
+       dec  r0
+       soc  @OPC,r0
+       swpb r0
+       bl   @EMIT
+       .LEAVE
+cnt9   b    @BADVAL
+
+* the opcode out
+EMOPC  mov  @OPC,r0
+       swpb r0
+       jmp  EMIT
+
+* ---------------------------------------------------------------------
+* code out: the byte in r0's high byte at lc (GRAM in pass 2); lc moves
+* (uses r1 only)
+* ---------------------------------------------------------------------
+EMIT   mov  @MODE,r1
+       ci   r1,2
+       jne  em1
+       movb r0,@GRMWD
+       mov  @CODEB,r1          CODE: the first 32 kept
+       jeq  em1
+       c    @CODEN,@D32
+       jhe  em1
+       movb r0,*r1+
+       mov  r1,@CODEB
+       inc  @CODEN
+em1    inc  @LC
+       jeq  em2
+       rt
+em2    b    @TOOLON
+
+* the operand buffer at r4 out
+PUTOB  .ENTER
+       clr  r7
+       movb *r4+,r7
+       swpb r7
+       jeq  po2
+po1    movb *r4+,r0
+       bl   @EMIT
+       dec  r7
+       jne  po1
+po2    .LEAVE
+
+* ---------------------------------------------------------------------
+* a quoted string or >hex digits, out (TXFLG 1: only counted, TXCNT)
+* ---------------------------------------------------------------------
+TXCOUN .ENTER                  count it, the text pointer kept
+       mov  r9,r6
+       li   r0,1
+       mov  r0,@TXFLG
+       clr  @TXCNT
+       bl   @TEXT1
+       mov  r6,r9
+       .LEAVE
+
+TEXT1  .ENTER
+       bl   @CURCH
+       ci   r1,'>'
+       jeq  txh
+       ci   r1,QUOTE
+       jeq  tx0
+       b    @SYNERR
+tx0    inc  r9
+tx1    bl   @CURCH
+       mov  r1,r1
+       jne  tx1a
+       b    @SYNERR
+tx1a   inc  r9
+       ci   r1,QUOTE
+       jne  tx2
+       bl   @CURCH
+       ci   r1,QUOTE
+       jne  tx3
+       inc  r9                 '' is a quote
+tx2    bl   @EMC
+       jmp  tx1
+tx3    .LEAVE
+txh    inc  r9
+txh1   bl   @HEXDG
+       jlt  tx3
+       mov  r2,r3
+       sla  r3,4
+       inc  r9
+       bl   @HEXDG
+       jgt  txh2
+       jeq  txh2
+       b    @SYNERR
+txh2   soc  r2,r3
+       inc  r9
+       mov  r3,r1
+       bl   @EMC
+       jmp  txh1
+
+* the character in r1 out, or counted
+EMC    mov  @TXFLG,r0
+       jeq  emc1
+       inc  @TXCNT
+       rt
+emc1   mov  r1,r0
+       swpb r0
+       jmp  EMIT
+
+* ---------------------------------------------------------------------
+* labels
+* ---------------------------------------------------------------------
+* define the line's label as r5 (r6 non-zero: EQU)
+* pass 1: a new entry; pass 2: a label keeps its value, EQU may change
+DEFLBL .ENTER
+       mov  @LBLN,@WBUF
+       mov  @LBLN+2,@WBUF+2
+       mov  @LBLN+4,@WBUF+4
+       mov  @LBLH,@HSH
+       bl   @FINDSY
+       mov  @MODE,r1
+       ci   r1,1
+       jeq  dl3
+       mov  r3,r3
+       jeq  dl2
+       c    @6(r3),r5
+       jeq  dl2
+       mov  r6,r6
+       jne  dl1
+       b    @BADVAL
+dl1    mov  r5,@6(r3)
+dl2    .LEAVE
+dl3    mov  r3,r3
+       jeq  dl4
+       b    @DUPL
+dl4    mov  @SYMEND,r1
+       mov  r1,r2
+       ai   r2,12
+       ci   r2,G_MEMTOP
+       jle  dl5
+       b    @MEMFL
+dl5    mov  @WBUF,*r1+
+       mov  @WBUF+2,*r1+
+       mov  @WBUF+4,*r1+
+       mov  r5,*r1+
+       mov  @SEQ,*r1+
+       mov  @HSH,r3            first in its bucket
+       andi r3,>1F
+       sla  r3,1
+       a    @SYMB,r3
+       mov  *r3,*r1
+       mov  @SYMEND,*r3
+       mov  r2,@SYMEND
+       .LEAVE
+
+* is WBUF a label? r3 = its entry [name 6][value][statement][next] or 0
+FINDSY mov  @HSH,r3
+       andi r3,>1F
+       sla  r3,1
+       a    @SYMB,r3
+       mov  *r3,r3
+fs1    jeq  fs9
+       c    *r3,@WBUF
+       jne  fs2
+       c    @2(r3),@WBUF+2
+       jne  fs2
+       c    @4(r3),@WBUF+4
+       jeq  fs9
+fs2    mov  @10(r3),r3
+       jmp  fs1
+fs9    rt
+
+* is WBUF a predefined name? r3 = its entry [name 6][value] or 0
+FINDPR li   r3,PREDEF
+fp1    mov  *r3,r1
+       jeq  fp8
+       c    r1,@WBUF
+       jne  fp2
+       c    @2(r3),@WBUF+2
+       jne  fp2
+       c    @4(r3),@WBUF+4
+       jeq  fp9
+fp2    ai   r3,8
+       jmp  fp1
+fp8    clr  r3
+fp9    rt
+
+* is WBUF a command? r3 non-zero
+FINDCM li   r3,CMDTAB
+fc1    mov  *r3,r1
+       jeq  fc8
+       c    r1,@WBUF
+       jne  fc2
+       c    @2(r3),@WBUF+2
+       jne  fc2
+       c    @4(r3),@WBUF+4
+       jeq  fc9
+fc2    ai   r3,6
+       jmp  fc1
+fc8    clr  r3
+fc9    rt
+
+* the value of the label in WBUF (hash HSH): r5
+* the program's labels first, then the predefined console names; FWD
+* set when it is defined later (unless predefined) or unknown
+SYMVAL .ENTER
+       bl   @FINDSY
+       mov  r3,r3
+       jeq  sv2
+       mov  @6(r3),r5
+       c    @8(r3),@SEQ        defined after this statement?
+       jle  sv1
+       bl   @FINDPR            a predefined name: pass 1 knew a value
+       mov  r3,r3
+       jne  sv1
+       seto @FWD
+sv1    .LEAVE
+sv2    bl   @FINDPR
+       mov  r3,r3
+       jeq  sv3
+       mov  @6(r3),r5
+       .LEAVE
+sv3    clr  r5
+       seto @FWD
+       mov  @MODE,r0           pass 2: it must be known
+       ci   r0,1
+       jeq  sv1
+       b    @UNDEF
+
+* ---------------------------------------------------------------------
+* operands
+* ---------------------------------------------------------------------
+* an immediate operand into the buffer at OBP (FLAGS 2: a word)
+IMMOP  .ENTER
+       bl   @EXPR
+       mov  @OBP,r4
+       mov  r4,r3
+       inc  r3
+       mov  @FLAGS,r0
+       andi r0,2
+       jeq  im1
+       movb r5,*r3+
+       swpb r5
+       movb r5,*r3+
+       li   r0,>0200
+       jmp  im2
+im1    swpb r5
+       movb r5,*r3+
+       li   r0,>0100
+im2    movb r0,*r4
+       .LEAVE
+
+* a general address into the buffer at OBP; its kind in KIND
+GADDR  .ENTER
+       clr  @KIND
+       bl   @CURCH
+       ci   r1,'V'
+       jne  ga1
+       bl   @PEEK
+       ci   r2,'@'
+       jne  ga0
+       li   r0,G_K_VDP
+       jmp  ga2
+ga0    ci   r2,'*'
+       jne  gaimm
+       li   r0,G_K_VDP+G_K_IND
+       jmp  ga2
+ga1    ci   r1,'G'
+       jne  ga3
+       bl   @PEEK
+       ci   r2,'@'
+       jne  gaimm
+       mov  @FLAGS,r2
+       andi r2,4
+       jne  ga1a
+       b    @SYNERR
+ga1a   li   r0,G_K_GROM
+ga2    mov  r0,@KIND
+       inct r9
+       jmp  gaadr
+ga3    ci   r1,'@'
+       jne  ga4
+       inc  r9
+       jmp  gaadr
+ga4    ci   r1,'*'
+       jne  ga5
+       li   r0,G_K_IND
+       mov  r0,@KIND
+       inc  r9
+       jmp  gaadr
+ga5    ci   r1,'#'
+       jne  gaimm
+       mov  @FLAGS,r2
+       andi r2,8
+       jne  ga5a
+       b    @SYNERR
+ga5a   li   r0,G_K_VREG
+       mov  r0,@KIND
+       inc  r9
+       jmp  gaadr
+gaimm  mov  @FLAGS,r2
+       andi r2,1
+       jne  gai1
+       b    @SYNERR
+gai1   li   r0,G_K_IMM
+       mov  r0,@KIND
+       bl   @IMMOP
+       .LEAVE
+gaadr  bl   @EXPR              the address, then (@index)
+       mov  r5,@ADDR
+       mov  @FWD,@AFWD
+       clr  @IXV
+       bl   @CURCH
+       ci   r1,'('
+       jne  ga6
+       inc  r9
+       bl   @CURCH
+       ci   r1,'@'
+       jne  gaix
+       inc  r9
+gaix   bl   @EXPR
+       bl   @CURCH
+       ci   r1,')'
+       jeq  gaix1
+       b    @SYNERR
+gaix1  inc  r9
+       li   r0,G_K_IDX
+       soc  r0,@KIND
+       bl   @IXVAL
+ga6    bl   @GENOP
+       .LEAVE
+
+* the index r5: a scratchpad address; IXV = its low byte
+IXVAL  ci   r5,>00FF
+       jh   ix1
+       ai   r5,>8300
+ix1    mov  @MODE,r0
+       ci   r0,1
+       jeq  ix2
+       ci   r5,>8300
+       jl   ix3
+       ci   r5,>83FF
+       jh   ix3
+ix2    andi r5,>FF
+       mov  r5,@IXV
+       rt
+ix3    b    @BADVAL
+
+* the bytes of a general address into the buffer at OBP:
+* KIND, ADDR, AFWD (the long form), IXV
+GENOP  mov  @OBP,r4
+       mov  r4,r3
+       inc  r3
+       mov  @KIND,r0
+       mov  @ADDR,r6
+       mov  r0,r2
+       andi r2,G_K_VREG
+       jeq  gn2
+       mov  @MODE,r1           VDP register 0-7
+       ci   r1,1
+       jeq  gn1
+       ci   r6,7
+       jle  gn1
+       b    @BADVAL
+gn1    swpb r6
+       movb r6,*r3+
+       jmp  gnend
+gn2    mov  r0,r2
+       andi r2,G_K_GROM
+       jeq  gn3
+       movb r6,*r3+
+       swpb r6
+       movb r6,*r3+
+       jmp  gn9
+gn3    mov  r0,r2              CPU addresses count from >8300
+       andi r2,G_K_VDP
+       jeq  gn4
+       mov  r0,r2
+       andi r2,G_K_IND
+       jeq  gn5
+gn4    ai   r6,->8300
+       mov  r0,r2              form I: >8300->837F
+       andi r2,G_K_VDP+G_K_IND+G_K_IDX
+       jne  gn5
+       mov  @AFWD,r2
+       jne  gn5
+       ci   r6,>007F
+       jh   gn5
+       swpb r6
+       movb r6,*r3+
+       jmp  gnend
+gn5    li   r2,>8000
+       mov  r0,r1
+       andi r1,G_K_IDX
+       jeq  gn6
+       ori  r2,>4000
+gn6    mov  r0,r1
+       andi r1,G_K_VDP
+       jeq  gn7
+       ori  r2,>2000
+gn7    mov  r0,r1
+       andi r1,G_K_IND
+       jeq  gn8
+       ori  r2,>1000
+gn8    mov  @AFWD,r1           forward: the long form
+       jne  gn10
+       ci   r6,>0F00
+       jhe  gn10
+       mov  r6,r1              form II
+       andi r1,>FF00
+       soc  r1,r2
+       movb r2,*r3+
+       swpb r6
+       movb r6,*r3+
+       jmp  gn9
+gn10   ori  r2,>0F00           form IV
+       movb r2,*r3+
+       movb r6,*r3+
+       swpb r6
+       movb r6,*r3+
+gn9    mov  r0,r1              the index byte last
+       andi r1,G_K_IDX
+       jeq  gnend
+       mov  @IXV,r1
+       swpb r1
+       movb r1,*r3+
+gnend  s    r4,r3
+       dec  r3
+       swpb r3
+       movb r3,*r4
+       rt
+
+* ---------------------------------------------------------------------
+* expressions: terms joined by + and -; r5 the value, FWD a forward
+* label in it, LBL a label or $ in it
+* term: decimal, >hex, 'c', 'cc', $, a label
+* ---------------------------------------------------------------------
+EXPR   .ENTER
+       clr  @FWD
+       clr  @LBL
+       clr  @ACC
+       clr  @CNT
+       clr  @SGN
+       bl   @CURCH
+       ci   r1,'-'
+       jne  ex1
+       seto @SGN
+       inc  r9
+ex1    mov  @CNT,r0
+       ci   r0,6
+       jne  ex1a
+       b    @SYNERR
+ex1a   inc  @CNT
+       bl   @TERM
+       mov  @SGN,r0
+       jeq  ex2
+       s    r5,@ACC
+       jmp  ex3
+ex2    a    r5,@ACC
+ex3    bl   @CURCH
+       clr  @SGN
+       ci   r1,'+'
+       jeq  ex4
+       ci   r1,'-'
+       jne  ex5
+       seto @SGN
+ex4    inc  r9
+       jmp  ex1
+ex5    mov  @ACC,r5
+       .LEAVE
+
+TERM   .ENTER
+       bl   @CURCH
+       ci   r1,'>'
+       jne  tm1
+       inc  r9
+       bl   @HEXNUM
+       jmp  tm9
+tm1    movb @CTYPE(r1),r2
+       andi r2,>0100
+       jeq  tm2
+       bl   @DECNUM
+       jmp  tm9
+tm2    ci   r1,QUOTE
+       jne  tm3
+       inc  r9
+       bl   @CURCH
+       mov  r1,r1
+       jeq  tme
+       mov  r1,r5
+       inc  r9
+       bl   @CURCH
+       ci   r1,QUOTE
+       jeq  tm2a
+       mov  r1,r1              'AB': >4142
+       jeq  tme
+       swpb r5
+       a    r1,r5
+       inc  r9
+       bl   @CURCH
+       ci   r1,QUOTE
+       jne  tme
+tm2a   inc  r9
+       jmp  tm9
+tm3    seto @LBL
+       ci   r1,'$'
+       jne  tm4
+       inc  r9
+       mov  @STLC,r5
+       jmp  tm9
+tm4    movb @CTYPE(r1),r2
+       andi r2,>0200
+       jeq  tme
+       bl   @GETWRD
+       mov  @WLEN,r0
+       ci   r0,6
+       jle  tm4a
+       b    @TOOLNG
+tm4a   bl   @HASH
+       bl   @SYMVAL
+tm9    .LEAVE
+tme    b    @SYNERR
+
+* a decimal number into r5 (a digit at r9)
+DECNUM clr  r5
+dn1    c    r9,r8
+       jhe  dn9
+       clr  r1
+       movb *r9,r1
+       swpb r1
+       ci   r1,'0'
+       jl   dn9
+       ci   r1,'9'
+       jh   dn9
+       mov  r5,r0
+       sla  r5,2
+       a    r0,r5
+       sla  r5,1
+       ai   r1,-'0'
+       a    r1,r5
+       inc  r9
+       jmp  dn1
+dn9    rt
+
+* hexadecimal digits into r5 (one at least)
+HEXNUM .ENTER
+       clr  r5
+       clr  r3
+hx1    bl   @HEXDG
+       jlt  hx9
+       sla  r5,4
+       a    r2,r5
+       inc  r9
+       inc  r3
+       jmp  hx1
+hx9    mov  r3,r3
+       jne  hx10
+       b    @SYNERR
+hx10   .LEAVE
+
+* the hex digit at r9: r2 its value, or -1 (the status says which)
+HEXDG  seto r2
+       c    r9,r8
+       jhe  hd9
+       clr  r1
+       movb *r9,r1
+       swpb r1
+       ci   r1,'0'
+       jl   hd9
+       ci   r1,'9'
+       jh   hd1
+       mov  r1,r2
+       ai   r2,-'0'
+       rt
+hd1    ci   r1,'A'
+       jl   hd9
+       ci   r1,'F'
+       jh   hd9
+       mov  r1,r2
+       ai   r2,-55
+       rt
+hd9    mov  r2,r2
+       rt
+
+* ---------------------------------------------------------------------
+* scanning (r9 the text pointer, r8 its end)
+* ---------------------------------------------------------------------
+* r1 = the character at r9 (0 at the end)
+CURCH  clr  r1
+       c    r9,r8
+       jhe  cc1
+       movb *r9,r1
+       swpb r1
+cc1    rt
+
+* r2 = the character after it
+PEEK   clr  r2
+       mov  r9,r0
+       inc  r0
+       c    r0,r8
+       jhe  pk1
+       movb *r0,r2
+       swpb r2
+pk1    rt
+
+SKIPSP c    r9,r8
+       jhe  CURCH
+       cb   *r9,@BLANK
+       jne  CURCH
+       inc  r9
+       jmp  SKIPSP
+
+* a word (letters, digits, _ /) into WBUF (6 kept, spaces after), its
+* length in WLEN; r1 = the character after it
+GETWRD li   r0,>2020
+       mov  r0,@WBUF
+       mov  r0,@WBUF+2
+       mov  r0,@WBUF+4
+       clr  r3
+gw1    c    r9,r8
+       jhe  gw3
+       clr  r1
+       movb *r9,r1
+       swpb r1
+       movb @CTYPE(r1),r2
+       andi r2,>0400
+       jeq  gw3
+       ci   r3,6
+       jhe  gw2
+       movb *r9,@WBUF(r3)
+gw2    inc  r3
+       inc  r9
+       jmp  gw1
+gw3    mov  r3,@WLEN
+       jmp  CURCH
+
+* COL+ and ROW+: the + belongs to the word
+PLUS   ci   r1,'+'
+       jne  pl1
+       mov  @WLEN,r3
+       ci   r3,5
+       jh   pl1
+       movb *r9,@WBUF(r3)
+       inc  @WLEN
+       inc  r9
+pl1    jmp  CURCH
+
+* HSH = a hash of WBUF (the low byte of the sum of its three words)
+HASH   mov  @WBUF,r0
+       a    @WBUF+2,r0
+       a    @WBUF+4,r0
+       andi r0,>FF
+       mov  r0,@HSH
+       rt
+
+* is WBUF a mnemonic? r3 = its entry (0: no); OPC and FMT set
+FINDMN mov  @WLEN,r3
+       ci   r3,6
+       jh   fm8
+       mov  @WBUF,r3
+       a    @WBUF+2,r3
+       a    @WBUF+4,r3
+       andi r3,>3F
+       sla  r3,1
+       mov  @MNHASH(r3),r3
+fm1    jeq  fm9
+       c    *r3,@WBUF
+       jne  fm2
+       c    @2(r3),@WBUF+2
+       jne  fm2
+       c    @4(r3),@WBUF+4
+       jne  fm2
+       clr  r1
+       movb @6(r3),r1
+       swpb r1
+       mov  r1,@FMT
+       clr  r1
+       movb @7(r3),r1
+       swpb r1
+       mov  r1,@OPC
+       rt
+fm2    mov  @8(r3),r3
+       jmp  fm1
+fm8    clr  r3
+fm9    rt
+
+* an optional G@ before a branch address
+SKIPG  .ENTER
+       bl   @CURCH
+       ci   r1,'G'
+       jne  sg1
+       bl   @PEEK
+       ci   r2,'@'
+       jne  sg1
+       inct r9
+sg1    .LEAVE
+
+COMMA  .ENTER
+       bl   @SKIPSP
+       ci   r1,','
+       jeq  cm1
+       b    @SYNERR
+cm1    inc  r9
+       bl   @SKIPSP
+       .LEAVE
+
+* another item after a comma? r0 non-zero
+MORE   .ENTER
+       bl   @CURCH
+       clr  r0
+       ci   r1,','
+       jne  mo1
+       inc  r9
+       bl   @SKIPSP
+       seto r0
+mo1    .LEAVE
+
+* nothing more on the line (end, a space, a comment)? r0 non-zero
+ATOP   .ENTER
+       bl   @CURCH
+       seto r0
+       mov  r1,r1
+       jeq  at1
+       ci   r1,' '
+       jeq  at1
+       ci   r1,';'
+       jeq  at1
+       clr  r0
+at1    .LEAVE
+
+* the statement must end here (the end, a space, a comment)
+ENDST  .ENTER
+       bl   @ATOP
+       mov  r0,r0
+       jne  es1
+       b    @SYNERR
+es1    .LEAVE
+
+       EVEN
+       COPY "fasttab.a99"
+
+       END

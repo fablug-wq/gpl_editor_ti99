@@ -385,7 +385,6 @@ dd_4    rtn
 * both assemble the program first (without running it)
 * ---------------------------------------------------------------------
 c_code  call lrange
-        call asmall
         b    asmlist
 
 * line number, >address, then up to 32 bytes
@@ -415,8 +414,10 @@ cl_1    st   32,@ch
         b    flush
 
 c_labs  call asmall
-        dst  @pend,@t2
-        dadd 64,@t2              ; the entries, in the order defined
+        dst  @pend,@t2           ; the entries, in the order defined (the
+        dinc @t2                 ; table at the even address from pend)
+        dand >fffe,@t2
+        dadd 64,@t2
 lb_1    dche @symend,@t2
         bs   lb_3
         dst  obuf,@op

@@ -50,67 +50,36 @@ f_bit   equ  16                 ; SB, RB, TBR bit,gd
 * =====================================================================
 * RUN: crunch what is stored as text only, then the two passes
 * =====================================================================
-asmall  call recrall
-        clr  @hsymok
-        dst  @pend,@symend       ; 32 empty hash buckets, then the labels
-        move 64,g@zeros,@0(@symend)
-        dadd 64,@symend
-        st   1,@mode
-        call asmpass
-        st   2,@mode
-        call asmpass
-        dst  @symend,@hsymend
-        st   1,@hsymok
-        rtn
+asmall  dclr @t0
+asmx    move fastlen,g@fastbin,@>2000   ; the 9900 assembler (fast.a99)
+        xml  >20
+        cz   @err
+        bs   am_1
+        b    error
+am_1    rtn
 
-asmpass dst  ucode,@lc
-        dst  forstk,@forsp
-        dclr @seq
-        dst  pstart,@lp
-ap_1    dche @pend,@lp
-        bs   ap_2
-        dst  @0(@lp),@lnum
-        clr  @t4
-        st   @2(@lp),@t4+1
-        dst  @lp,@p
-        dadd 3,@p
-        dadd @t4,@p              ; the object length
-        dst  @0(@p),@t6
-        dinct @p                 ; the object
-        dst  @p,@lp
-        dadd @t6,@lp             ; the next line
-        dst  @lp,@oend
-        call walk
-        dinc @seq
-        b    ap_1
-ap_2    rtn
-
-* CODE: after the two passes, the lines hnum..hstep with their bytes
-asmlist st   5,@mode
-        dst  ucode,@lc
-        dst  forstk,@forsp
-        dclr @seq
-        dst  pstart,@lp
-al_1    dche @pend,@lp
+* CODE: the lines hnum..hstep with their bytes, from the table the 9900
+* assembler left at t1: [line][address][length][first bytes, 32 at most,
+* even]..., 0 at the end
+asmlist dst  1,@t0
+        call asmx
+        dst  @t1,@lp
+al_1    dst  @0(@lp),@lnum
+        dcz  @lnum
         bs   al_3
-        dst  @0(@lp),@lnum
-        dst  @lp,@p
-        call recsz
-        dadd @t1,@lp
-        dst  @lp,@oend
-        dst  @lp,@p
-        dsub @t6,@p
-        dst  @lc,@obs            ; where the line's code starts
-        dst  xbuf,@xp            ; its bytes are kept there
-        call walk
-        dch  @hstep,@lnum
-        bs   al_3
-        dche @hnum,@lnum
+        dst  @2(@lp),@obs        ; where the line's code starts
+        dst  @obs,@lc
+        dadd @4(@lp),@lc
+        dst  @4(@lp),@t0         ; its first bytes into xbuf
+        dch  32,@t0
         br   al_2
-        dceq @obs,@lc            ; no code (comment, EQU)
-        bs   al_2
+        dst  32,@t0
+al_2    move @t0,@6(@lp),@xbuf
+        dinc @t0
+        dand >fffe,@t0
+        dadd 6,@t0
+        dadd @t0,@lp             ; (codeln uses t0, t2, t3)
         call codeln
-al_2    dinc @seq
         b    al_1
 al_3    clr  @mode
         rtn
@@ -405,11 +374,15 @@ fp_2    dadd 8,@t4
         b    fp_1
 
 * is wbuf a label? cond, sp = its entry [name 6][value][stmt][next]
+* (the table starts at the even address from pend)
 findsym clr  @t4
         st   @hsh,@t4+1
         and  >1f,@t4+1
         dsll 1,@t4
-        dadd @pend,@t4
+        dst  @pend,@sp
+        dinc @sp
+        dand >fffe,@sp
+        dadd @sp,@t4
         dst  @0(@t4),@sp
 fs_1    dcz  @sp
         bs   retno

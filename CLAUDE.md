@@ -12,7 +12,9 @@ cd tests && python3 -m unittest test_editor -v  # about 3 minutes
 
 - Every change keeps the tests green; a new feature comes with a test in
   the emulator, and new syntax with a corpus line compared to xga99.
-- The editor stays in GPL. `BR`/`BS` stay within their GROM (the build
+- The editor is in GPL; the assembler's heavy work is in 9900 machine
+  code (src/fast.a99, xas99 syntax, copied to >2000 and called with
+  XML), where speed matters. `BR`/`BS` stay within their GROM (the build
   checks); mind byte versus word operations (`DECT` vs `DDECT`).
 - tools/ext/ti99-headless is only read; anything the tests need from
   js99er goes in tools/gram_card.cjs.

@@ -1124,4 +1124,11 @@ memful  st   e_mem,@err
         aorg 0
         copy "tables.gpl"
 
+* =====================================================================
+* GROM 6: the 9900 assembler (src/fast.a99), copied to >2000 to run
+* =====================================================================
+        grom >c000
+        aorg 0
+        copy "fastbin.gpl"
+
         end
