@@ -289,6 +289,7 @@ footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
     <figure>{{SHOT:01ciao:Lo schermo del TI con la scritta CIAO MONDO!}}<figcaption>Dopo <b>RUN</b>. Premete un tasto e l'editor scrive <code>** DONE **</code>.</figcaption></figure>
   </div>
   <p>Scrivete <code>LIST</code> per rivedere il programma, poi <code>RUN</code>. L'editor assembla le righe, le mette nella GRAM e le esegue: compare CIAO MONDO!. Premete un tasto: il programma finisce con <code>RTN</code>, l'editor scrive <code>** DONE **</code> e aspetta un nuovo comando.</p>
+  <p><code>LIST</code> ha alcune varianti. <code>LIST 100-150</code> mostra solo le righe da 100 a 150. <code>LIST WIDE</code> mostra il listato su uno schermo a 40 colonne, con etichette, istruzioni e operandi incolonnati; un tasto riporta l'editor a 32 colonne. <code>LIST NOLINE</code> lo mostra senza numeri, come un sorgente: un'istruzione sbagliata (<code>SACN</code> per <code>SCAN</code>) resta sul bordo sinistro, presa per un'etichetta, e salta all'occhio. Durante un listato SPACE fa una pausa e FCTN-4 lo ferma.</p>
   <p>Per correggere una riga scrivete <code>EDIT</code> e il suo numero (oppure il numero e FCTN-X): la riga torna sulla linea di input, la cambiate e premete ENTER. Se una riga ha un errore, l'editor la rifiuta subito con un messaggio, come fa il BASIC.</p>
 
   <h3>Riga per riga</h3>
@@ -305,7 +306,7 @@ footer{font:400 14px Archivo,sans-serif;color:var(--mute)}
 
 <section class="chapter" id="editorpc">
   <h2 class="ch">Editor o PC: cosa cambia</h2>
-  <p>Il GPL si può scrivere in due modi: sul TI con il GPL Editor, come in questa guida, oppure sul PC con l'assemblatore <b>xga99</b>, per farne una cartuccia. Il linguaggio è lo stesso e le istruzioni danno gli stessi byte; cambia ciò che sta intorno al programma. Ecco CIAO nei due modi.</p>
+  <p>Il GPL si può scrivere in due modi: sul TI con il GPL Editor, come in questa guida, oppure sul PC con l'assemblatore <b>xga99</b>, per farne una cartuccia. Il linguaggio è lo stesso e le istruzioni danno gli stessi byte; cambia ciò che sta intorno al programma. Ecco CIAO nei due modi. Nell'editor, <code>LIST NOLINE</code> mostra il vostro programma proprio nella forma di destra, senza numeri e incolonnato.</p>
   <div class="cols">
     <div><h4>Nel GPL Editor</h4>{{LIST:01ciao}}</div>
     <div><h4>Sul PC, per xga99</h4>
@@ -333,6 +334,7 @@ ATTESA SCAN
     <tr><td>Prima di RUN l'editor prepara lo schermo: caratteri del BASIC con le minuscole, nero su trasparente</td><td>La cartuccia trova solo i caratteri da 32 a 95, neri su sfondo ciano</td></tr>
     <tr><td>Espressioni con <code>+</code> e <code>-</code></td><td>Anche <code>*</code> e <code>/</code>, e i numeri binari</td></tr>
     <tr><td>Un commento solo dopo gli operandi, o su una riga che inizia con <code>*</code></td><td>Commenti dopo <code>;</code> anche dopo le istruzioni senza operandi</td></tr>
+    <tr><td>Etichette e nomi di 6 caratteri al massimo</td><td>Anche più lunghi</td></tr>
     <tr><td>Direttive <code>EQU</code>, <code>BYTE</code>, <code>DATA</code>, <code>TEXT</code>, <code>STRI</code>, <code>BSS</code></td><td>Anche <code>GROM</code>, <code>AORG</code>, <code>COPY</code></td></tr>
   </table></div>
 
@@ -411,7 +413,7 @@ VOCE2  DATA 0,GIOCO2
   <div class="cols">
     <div>
       <p>Il <b>numero</b> va da 1 a 32767 e decide l'ordine delle righe, come in BASIC. Un numero da solo cancella la riga.</p>
-      <p>L'<b>etichetta</b> (<code>CICLO</code>) è un nome a vostra scelta che vale l'indirizzo della riga: serve come destinazione dei salti. Contano i primi 6 caratteri, lettere, cifre e <code>_</code>, cominciando con una lettera. Una riga senza etichetta ha uno spazio dopo il numero. Un'etichetta non può avere il nome di un'istruzione (<code>BACK</code>, <code>ALL</code>, <code>EXIT</code>...), a meno di metterle i due punti: <code>DOVE: RTN</code>.</p>
+      <p>L'<b>etichetta</b> (<code>CICLO</code>) è un nome a vostra scelta che vale l'indirizzo della riga: serve come destinazione dei salti. Al massimo 6 caratteri, lettere, cifre e <code>_</code>, cominciando con una lettera: un nome più lungo dà <code>* NAME TOO LONG</code>. Una riga senza etichetta ha uno spazio dopo il numero. Un'etichetta non può avere il nome di un'istruzione (<code>BACK</code>, <code>ALL</code>, <code>EXIT</code>...), a meno di metterle i due punti: <code>DOVE: RTN</code>.</p>
       <p>Il <b>commento</b> va dopo gli operandi, dopo uno spazio; qui lo facciamo iniziare con <code>;</code>. Un'istruzione senza operandi (<code>SCAN</code>, <code>RTN</code>, <code>FMT</code>) non può avere un commento sulla stessa riga. Una riga che inizia con <code>*</code> è tutta un commento. Le lettere diventano maiuscole quando premete ENTER, tranne quelle tra apici.</p>
       <p>Negli operandi si possono scrivere espressioni con <code>+</code> e <code>-</code>: <code>V@&gt;0160+15</code> è la riga 11, colonna 15 dello schermo. L'editor non conosce <code>*</code> e <code>/</code>: scrivete il valore già calcolato.</p>
     </div>
@@ -421,6 +423,7 @@ VOCE2  DATA 0,GIOCO2
         <tr><td><code>65</code></td><td>65</td><td>Decimale</td></tr>
         <tr><td><code>&gt;41</code></td><td>65</td><td>Esadecimale</td></tr>
         <tr><td><code>'A'</code></td><td>65</td><td>Codice del carattere</td></tr>
+        <tr><td><code>'00'</code></td><td><code>&gt;3030</code></td><td>Due caratteri: una parola</td></tr>
         <tr><td><code>-1</code></td><td><code>&gt;FF</code></td><td>In una parola <code>&gt;FFFF</code></td></tr>
       </table>
     </div>
@@ -458,7 +461,7 @@ DST <i>origine</i>,<i>destinazione</i></p>
 <pre>100  ST 0,@&gt;8300</pre><p class="r">--N = 0</p>
 <pre>100  ST 'A',V@0</pre><p class="r">--una A in alto a sinistra</p>
 <pre>100  DST 368,@&gt;8302</pre><p class="r">--&gt;8302 = &gt;01, &gt;8303 = &gt;70</p>
-<pre>100  DST &gt;3030,V@30</pre><p class="r">--scrive 00 in alto a destra<br>  (&gt;30 è il codice di '0')</p>
+<pre>100  DST '00',V@30</pre><p class="r">--scrive 00 in alto a destra</p>
     </aside></div></div>
 
   <div class="entry" id="i-clr"><h3>CLR <small>DCLR</small></h3><p class="what">(Clear: azzera)</p>
@@ -1149,6 +1152,7 @@ python3 xga99.py prog.gpl -o PROGG.bin -L prog.lst</pre>
     <thead><tr><th>Sintomo</th><th>Causa probabile</th><th>Rimedio</th></tr></thead><tbody>
     <tr><td><code>* INCORRECT STATEMENT</code> su una riga con un commento</td><td>Commento dopo un'istruzione senza operandi (<code>SCAN</code>, <code>RTN</code>, <code>FMT</code>...)</td><td>Mettete il commento su una riga che inizia con <code>*</code></td></tr>
     <tr><td><code>* INCORRECT STATEMENT</code> con un <code>*</code> negli operandi</td><td>L'editor non conosce <code>*</code> e <code>/</code> nelle espressioni</td><td>Scrivete il valore: <code>V@160</code> invece di <code>V@32*5</code></td></tr>
+    <tr><td><code>* NAME TOO LONG</code></td><td>Un'etichetta o un nome di più di 6 caratteri</td><td>Accorciatelo: <code>CONTAT</code> invece di <code>CONTATORE</code></td></tr>
     <tr><td>Un'etichetta presa per un'istruzione</td><td>L'etichetta ha il nome di un'istruzione, come <code>BACK</code> o <code>EXIT</code></td><td>Un altro nome, o i due punti: <code>BACK:</code></td></tr>
     <tr><td>Il TI si blocca alla fine del programma</td><td>Manca <code>RTN</code>: l'interprete esegue i dati che seguono</td><td>Finite con <code>RTN</code>; se il TI è bloccato, FCTN = (QUIT) e riscegliete GPL EDITOR</td></tr>
     <tr><td>Una condizione non funziona mai, o sempre</td><td>Fra il confronto e <code>BS</code>/<code>BR</code> c'è un'istruzione che spegne COND</td><td>Il salto va subito dopo il confronto</td></tr>
