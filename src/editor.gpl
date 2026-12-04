@@ -75,11 +75,15 @@ restscr move 8,g@vregs,#0
         call g@>004a
         move 8,g@curpat,v@>08f0  ; character 30: the cursor
         st   >d0,v@>300          ; no sprites
+        clr  @klatch
         clr  @>837a
         st   5,@kbmode
         rtn
 
 vregs   byte >00,>e0,>00,>0e,>01,>06,>00,>07
+* LIST WIDE: text mode, 40x24, black on cyan, its screen at >0400->07BF
+* (free in graphics mode: the 32-column screen at >0000 stays as it is)
+wregs   byte >00,>f0,>01,>0e,>01,>06,>00,>17
 curpat  byte >ff,>ff,>ff,>ff,>ff,>ff,>ff,>ff
 
 * scroll the screen up one row, blank the bottom row
@@ -144,7 +148,11 @@ divtab  data 10000,1000,100,10,1
 flush   dst  obuf,@p
         dst  @op,@t4
         dsub obuf,@t4
-fu_1    call scroll
+        ceq  1,@wide
+        bs   fw
+        ceq  2,@wide
+        bs   fr
+fu_1    call scrollk
         dcz  @t4
         bs   fu_3
         dst  @t4,@t3
@@ -156,20 +164,93 @@ fu_2    move @t3,@0(@p),v@738
         dsub @t3,@t4
         dcz  @t4
         br   fu_1
-fu_3    ceq  @timer,@brkt        ; FCTN-4 (CLEAR) stops LIST, CODE, LABELS:
-        bs   fu_4                ; looked for once a frame at most
-        st   @timer,@brkt
-        scan
+* FCTN-4 (CLEAR) stops LIST, CODE, LABELS; SPACE pauses them until SPACE
+* again. The key is looked for once a frame at most, also while the
+* screen scrolls (kpoll), and taken here, at the end of a printed line.
+fu_3    call kpoll
+        ceq  2,@klatch
+        bs   brk
+        ceq  32,@klatch
         br   fu_4
+fu_p    scan                     ; the pause
+        br   fu_p
         ceq  2,@key
         bs   brk
-fu_4    rtn
+        ceq  32,@key
+        br   fu_p
+        st   @timer,@brkt
+fu_4    clr  @klatch
+        rtn
+
+* a key for flush: FCTN-4 or SPACE pressed since the last frame looked
+* at goes to klatch (not while LIST WIDE refills the screen)
+kpoll   ceq  @timer,@brkt
+        bs   kp_1
+        ceq  2,@wide
+        bs   kp_1
+        st   @timer,@brkt
+        scan
+        br   kp_1
+        ceq  2,@key
+        bs   kp_2
+        ceq  32,@key
+        br   kp_1
+kp_2    st   @key,@klatch
+kp_1    rtn
+
+* scroll for flush: as scroll, in four parts with kpoll between them (a
+* MOVE from VDP to VDP holds the interrupts: the whole screen takes
+* frames, and a key pressed meanwhile would be missed)
+scrollk move 184,v@32,v@0
+        call kpoll
+        move 184,v@216,v@184
+        call kpoll
+        move 184,v@400,v@368
+        call kpoll
+        move 184,v@584,v@552
+        move 32,g@blanks,v@736
+        rtn
+
+* flush on the 40-column screen: the rows that go on are indented to
+* the operand column (t0, t2 are LIST's range: not used here)
+fw      dst  >0798,@t1           ; t1: the VDP address of the row's text,
+        dst  40,@t5              ; t5: the room on it; first row: column 0
+fw_1    move 230,v@>0428,v@>0400 ; scroll, in parts (see scrollk)
+        call kpoll
+        move 230,v@>050e,v@>04e6
+        call kpoll
+        move 230,v@>05f4,v@>05cc
+        call kpoll
+        move 230,v@>06da,v@>06b2
+        st   32,v@>0798
+        move 39,v@>0798,v@>0799
+        dcz  @t4
+        bs   fu_3
+        dst  @t4,@t3
+        dch  @t5,@t3
+        br   fw_2
+        dst  @t5,@t3
+fw_2    move @t3,@0(@p),v*t1
+        dadd @t3,@p
+        dsub @t3,@t4
+        dcz  @t4
+        bs   fu_3
+        dst  @colb,@t1           ; the next row: from the operand column
+        dsub obuf-13,@t1
+        dst  40,@t5
+        dsub @t1,@t5
+        dadd >0798,@t1
+        b    fw_1
 
 * the break: drop the frames, back to the prompt
 brk     st   @errsp,@sstack
         st   5,@kbmode
         clr  @hedit
         clr  @hnumon
+        clr  @klatch
+        ceq  1,@wide             ; LIST WIDE: back to 32 columns
+        br   main
+        call wideoff
         b    main
 
 * the message for err, with the line number when assembling a program
@@ -639,28 +720,29 @@ ls_1    ceq  '-',@ch
         br   ls_2
         call decnum
         dst  @val,@t2
-ls_2    clr  @nolin              ; NOLINE?
-        call skipsp
+ls_2    clr  @nolin              ; NOLINE, WIDE (either order)?
+        clr  @wide
+ls_2a   call skipsp
         call atend
         bs   ls_2b
         call isalpha
         br   ls_bad
-        call getword
-        dceq 6,@wlen
-        br   ls_bad
-        move 6,g@nolstr,@pdbuf
-        dceq @pdbuf,@wbuf
-        br   ls_bad
-        dceq @pdbuf+2,@wbuf+2
-        br   ls_bad
-        dceq @pdbuf+4,@wbuf+4
-        br   ls_bad
+        call getword             ; (wbuf padded with spaces)
+        dst  nolstr,@p
+        call iskw
+        br   ls_w
         st   1,@nolin
-        call skipsp
-        call atend
-        bs   ls_2b
+        b    ls_2a
+ls_w    dst  widstr,@p
+        call iskw
+        br   ls_bad
+        st   1,@wide
+        b    ls_2a
 ls_bad  b    synerr
-ls_2b   dst  pstart,@lp
+ls_2b   cz   @wide
+        bs   ls_2c
+        call wideon
+ls_2c   dst  pstart,@lp
 ls_3    dche @pend,@lp
         bs   ls_5
         dst  @0(@lp),@n
@@ -668,30 +750,140 @@ ls_3    dche @pend,@lp
         bs   ls_5
         dche @t0,@n
         br   ls_4
-        call listln
+        cz   @wide               ; WIDE: keep it in the ring
+        bs   ls_3b
+        dst  @ridx,@t1
+        dst  @lp,@ring(@t1)
+        dinct @t1
+        dceq 48,@t1
+        br   ls_3a
+        dclr @t1
+ls_3a   dst  @t1,@ridx
+ls_3b   call listln
 ls_4    dst  @lp,@p
         call nextrec
         dst  @p,@lp
         b    ls_3
-ls_5    rtn
+ls_5    cz   @wide               ; WIDE: at the end, wait for a key
+        bs   ls_7
+ls_6    scan
+        br   ls_6
+        call wideoff
+ls_7    rtn
+
+* is wbuf (wlen) the 6 characters at GROM p? cond
+iskw    dch  6,@wlen
+        bs   iw_1
+        move 6,g@0(@p),@pdbuf
+        dceq @pdbuf,@wbuf
+        br   iw_1
+        dceq @pdbuf+2,@wbuf+2
+        br   iw_1
+        dceq @pdbuf+4,@wbuf+4
+        rtnc
+iw_1    rtn
 
 nolstr  text 'NOLINE'
+widstr  text 'WIDE  '
+
+* LIST WIDE: the 40-column screen, empty; an empty ring
+wideon  st   32,v@>0400
+        move 959,v@>0400,v@>0401
+        move 8,g@wregs,#0
+        st   >f0,@>83d4          ; (the console restores R1 from it)
+        dclr @t1
+wn_1    dclr @ring(@t1)
+        dinct @t1
+        dceq 48,@t1
+        br   wn_1
+        dclr @ridx
+        rtn
+
+* back to 32 columns: the ring's lines, the last first, written on the
+* 32-column screen (still hidden) from its bottom row up, as LIST would
+* have left them (no scrolling: fast); then its registers
+wideoff st   2,@wide
+        st   32,v@0
+        move 767,v@0,v@1
+        dst  738,@t2             ; t2: the row the line ends on (fr)
+        dst  @ridx,@t0           ; t0: the entry
+wf_1    dcz  @t0
+        br   wf_2
+        dst  48,@t0
+wf_2    ddect @t0
+        dst  @ring(@t0),@lp
+        dcz  @lp
+        bs   wf_3
+        dst  @0(@lp),@n
+        call listln
+        dch  738,@t2             ; the screen full?
+        bs   wf_3
+        dceq @ridx,@t0           ; all 24?
+        br   wf_1
+wf_3    move 8,g@vregs,#0
+        st   >e0,@>83d4
+        clr  @wide
+        rtn
+
+* flush for wideoff: obuf's rows end on row t2 (VDP address of its
+* column 2), then t2 goes up above them; rows above the screen are
+* left out
+fr      dclr @t5                 ; t5: rows less one
+        dst  @t4,@t3
+fr_1    dch  28,@t3
+        br   fr_2
+        dsub 28,@t3
+        dinc @t5
+        b    fr_1
+fr_2    dsll 5,@t5
+        dst  @t2,@t1             ; t1: the first row
+        dsub @t5,@t1
+        dst  @t1,@t2
+        dsub 32,@t2
+fr_3    dcz  @t4
+        bs   fu_4
+        dst  @t4,@t3
+        dch  28,@t3
+        br   fr_4
+        dst  28,@t3
+fr_4    dch  738,@t1             ; above the screen?
+        bs   fr_5
+        move @t3,@0(@p),v*t1
+fr_5    dadd @t3,@p
+        dsub @t3,@t4
+        dadd 32,@t1
+        b    fr_3
 
 * print the line at lp (NOLINE: no number; label, mnemonic and
-* operands in columns 0, 7 and 13)
+* operands in columns 0, 7 and 13; WIDE: the number in 5 columns, then
+* the same columns from column 6)
 listln  dst  obuf,@op
         cz   @nolin
         br   li_0
-        dst  @n,@val             ; (numout uses t3, t4)
+        ceq  1,@wide
+        br   li_w2
+        dclr @t3                 ; WIDE: spaces for the digits n has not
+li_w1   move 2,g@divtab(@t3),@t4
+        dch  @n,@t4
+        br   li_w2
+        st   32,@ch
+        call putc
+        dinct @t3
+        dceq 8,@t3
+        br   li_w1
+li_w2   dst  @n,@val             ; (numout uses t3, t4)
         call numout
         st   32,@ch
         call putc
-li_0    dst  @lp,@t6
+li_0    dst  @op,@colb
+        dst  @lp,@t6
         dadd 3,@t6
         clr  @t3
         st   @2(@lp),@t3+1
         cz   @nolin
         br   li_n
+        ceq  1,@wide
+        bs   li_n
 li_d    call decode
         b    flush
 li_n    dst  @t6,@t5             ; t5: the end of the text
@@ -715,7 +907,8 @@ li_3    dceq @t1,@t6             ; the label: up to a space or a token
         call putc
         dinc @t6
         b    li_3
-li_4    dst  obuf+7,@t4          ; the mnemonic in column 7
+li_4    dst  @colb,@t4           ; the mnemonic in column 7
+        dadd 7,@t4
         call pad
         dst  @t1,@t6
         dst  1,@t3
@@ -734,7 +927,8 @@ li_7    dst  @t5,@t3
         dsub @t6,@t3
         dcz  @t3
         bs   flush
-        dst  obuf+13,@t4
+        dst  @colb,@t4
+        dadd 13,@t4
         call pad
         b    li_d
 

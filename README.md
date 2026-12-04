@@ -55,7 +55,7 @@ their labels.
 | Command | |
 |---|---|
 | `NEW` | erase the program and start the editor again |
-| `LIST [n][-m]` | the program, or lines n to m (`LIST 100`, `LIST 100-`, `LIST -200`); `LIST NOLINE`: as a source, without numbers, in columns; FCTN-4 stops it, and CODE and LABELS |
+| `LIST [n][-m]` | the program, or lines n to m (`LIST 100`, `LIST 100-`, `LIST -200`); `LIST NOLINE`: as a source, without numbers, in columns; `LIST WIDE`: on a 40-column screen, in columns (with NOLINE too); SPACE pauses it, FCTN-4 stops it, and CODE and LABELS |
 | `RUN` | assemble the program into GRAM `>E000` and call it |
 | `NUM [start][,step]` | offer line numbers (100, 10); ENTER on a number alone ends |
 | `RES [start][,step]` | number the lines again (GPL refers to labels, not lines) |

@@ -235,6 +235,7 @@ class Commands(unittest.TestCase):
         """Without GRAM (an emulator with it off): said at the start, and
         RUN and immediate statements refuse instead of doing nothing."""
         with Editor(gram=False) as e:
+            e.wait_prompt()
             rows = [r.strip() for r in e.screen() if r.strip()]
             self.assertEqual(rows[:3], ["TI GPL EDITOR - BY FABLUG", "** READY **",
                                         "* NO GRAM: RUN NEEDS GRAM"])
@@ -272,6 +273,7 @@ class Commands(unittest.TestCase):
             e.enter("EDIT 99")
             self.assertEqual(last(e), ["* BAD LINE NUMBER", ">"])
             e.type("EDIT 20\r{LEFT}{LEFT}{LEFT}{LEFT}{LEFT}{LEFT}{LEFT}X{DOWN}")
+            e.wait_prompt()
             self.assertEqual(last(e, 2), ["* INCORRECT STATEMENT", ">"])   # editing ends
             self.assertEqual(e.program()[1], (20, "ST 5,@>8300"))
 
@@ -520,6 +522,75 @@ class Programs(unittest.TestCase):
             self.assertEqual(listed("LIST 30-50 NOLINE"), ["LOOP   SCAN", "       BR    LOOP", "SACN"])
             e.enter("LIST NOLIN")
             self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* INCORRECT STATEMENT")
+
+    def test_list_wide(self):
+        """LIST WIDE: the 40-column text mode; the number in 5 columns, then
+        label, mnemonic and operands in columns 6, 13 and 19; rows that go
+        on start at the operand column. At the end a key brings back the
+        32-column screen, the lines listed there as LIST shows them."""
+        lines = ["10 START ALL 32", "20  DST >0900,@FAC", "30 LOOP SCAN", "40   BR LOOP",
+                 "50 SACN", "60 * ST @>8300 IN A COMMENT", "70 X:  ST   @>8300,@>8302",
+                 "12345  MOVE >0010,G@TABLE1+8,V@>0300"]
+        with Editor() as e:
+            for l in lines:
+                e.enter(l)
+            def wide(cmd):
+                e.type(cmd)
+                e.m.press("ENTER")
+                e.m.wait_input()
+                self.assertEqual(e.m.screen_mode(), "text")
+                return [r.rstrip() for r in e.screen() if r.strip()]
+            self.assertEqual(wide("LIST WIDE"),
+                             ["   10 START  ALL   32", "   20        DST   >0900,@FAC",
+                              "   30 LOOP   SCAN", "   40        BR    LOOP", "   50 SACN",
+                              "   60 * ST @>8300 IN A COMMENT", "   70 X:     ST    @>8300,@>8302",
+                              "12345        MOVE  >0010,G@TABLE1+8,V@>0", "                   300"])
+            e.m.press("A")
+            e.wait_prompt()
+            self.assertEqual(e.m.screen_mode(), "graphics")
+            rows = [r.strip() for r in e.screen() if r.strip()]
+            self.assertEqual(rows[:3], ["10 START ALL 32", "20  DST >0900,@FAC", "30 LOOP SCAN"])
+            self.assertEqual(rows[-3:], ["12345  MOVE >0010,G@TABLE1+8", ",V@>0300", ">"])
+            for cmd in ["LIST 30-50 NOLINE WIDE", "LIST 30-50 WIDE NOLINE"]:
+                self.assertEqual(wide(cmd), ["LOOP   SCAN", "       BR    LOOP", "SACN"])
+                e.m.press("ENTER")
+                e.wait_prompt()
+                self.assertEqual([r[2:].rstrip() for r in e.screen() if r.strip()],
+                                 ["LOOP   SCAN", "       BR    LOOP", "SACN", ""])
+            e.enter("LIST WIDER")
+            self.assertEqual(e.m.screen_mode(), "graphics")
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* INCORRECT STATEMENT")
+            e.enter("SHOW 1")                               # and the editor goes on
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], ">0001  1")
+
+    def test_list_pause_and_break(self):
+        """SPACE pauses LIST until SPACE again; FCTN-4 stops it, and LIST
+        WIDE then shows the 32-column screen where it got to."""
+        for wide in (False, True):
+            with Editor() as e:
+                e.load([(n, " MOVE >0010,G@TABLE1+8,V@>0300") for n in range(100, 3100, 10)])
+                e.type("LIST WIDE" if wide else "LIST")
+                e.m.press("ENTER")
+                e.m.frames(60)
+                e.m.press("SPACE")
+                e.m.frames(30)                      # the line in print ends first
+                paused = e.screen()
+                e.m.frames(120)
+                self.assertEqual(e.screen(), paused)
+                e.m.press("SPACE")
+                e.m.frames(60)
+                self.assertNotEqual(e.screen(), paused)
+                e.m.press("FCTN", "4")
+                e.wait_prompt()
+                self.assertEqual(e.m.screen_mode(), "graphics")
+                rows = [r.strip() for r in e.screen() if r.strip()]
+                self.assertEqual(rows[-1], ">")
+                self.assertEqual(rows[-2], "@>0300")
+                last = int(rows[-3].split()[0])
+                self.assertTrue(100 < last < 1000)
+                self.assertEqual(rows[-5], "%d  MOVE >0010,G@TABLE1+8,V" % (last - 10))
+                e.enter("SHOW 1")
+                self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], ">0001  1")
 
     def test_names_six_characters(self):
         """A label or a name in an expression has 6 characters at most."""

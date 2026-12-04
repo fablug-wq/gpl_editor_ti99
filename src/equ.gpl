@@ -102,6 +102,13 @@ gkey    equ  >a43d              ; the key that ended getline: 13, 10, 11 (0: EDI
 pstart  equ  >a460              ; program: [line][len][text][olen][object]
 memtop  equ  >ff00              ; text + symbols must stay below this
 pdbuf   equ  >ff00              ; findpre: a predefined name's entry (8 bytes)
+wide    equ  >ff08              ; LIST WIDE: 1 the 40-column screen shows,
+*                                 2 the 32-column screen is being refilled
+ridx    equ  >ff0a              ; LIST WIDE: the oldest entry of ring (offset)
+klatch  equ  >ff09              ; flush: a key seen while scrolling (2, 32)
+colb    equ  >ff0c              ; listln: where the line's text starts in obuf
+ring    equ  >ff10              ; LIST WIDE: the last 24 lines listed
+*                                 (record addresses, 0: none; to >FF3F)
 
 maxlen  equ  111                ; longest input line
 ucode   equ  >e000              ; GRAM where RUN puts the program

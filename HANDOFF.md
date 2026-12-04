@@ -39,8 +39,28 @@ then at RUN the symbol table (32 hash buckets, then entries), up to
 `>A43E` brkt (flush looks for FCTN-4 once a frame), `>A43F` nolin (LIST
 NOLINE: listln finds the line's mnemonic token, puts the label, pads to
 column 7, decodes the token, skips spaces and space fragments (tksp3,
-tksp2) and pads to column 13). Names longer than 6 characters stop at
+tksp2) and pads to column 13; colb, where the text starts in obuf, is the
+base of those columns). Names longer than 6 characters stop at
 crunch (labels at cr_l2, names in terms at tm_4): NAME TOO LONG.
+
+LIST WIDE (`>FF08->FF3F`: wide, klatch, ridx, colb, ring): wideon puts
+the VDP in text mode (wregs) with its screen at `>0400->07BF`, free in
+graphics mode, so the 32-column screen at `>0000` stays; `>83D4` gets R1
+too (the console restores R1 from it on a key). listln puts the number in
+5 columns and the NOLINE columns from colb; flush goes to fw (40
+columns, rows that go on indented to the operand column). c_list keeps the
+record address of each line it lists in a ring of 24. wideoff (at the
+end after a key, or from brk) writes those lines, the last first, on
+the 32-column screen from its bottom row up (fr: no scrolling, about
+1 s), then puts back vregs. wide is 2 meanwhile: flush goes to fr and
+does not look at the keys.
+
+The keys of a listing: a MOVE from VDP to VDP of a whole screen holds the
+interrupts for several frames, and KSCAN only sees a key that is down
+when it is called. So flush scrolls in parts (scrollk, fw) and kpoll,
+between them, looks at the keys once a frame; FCTN-4 or SPACE goes to
+klatch, taken at the end of the printed line (fu_3): FCTN-4 to brk, SPACE
+to the pause (fu_p). getline still uses scroll.
 
 Predefined names (gentables.py PREDEF, table `predef` in GROM 5):
 symval looks in the program's labels first, then findpre. A label of the

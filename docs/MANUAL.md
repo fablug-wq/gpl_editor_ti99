@@ -220,8 +220,31 @@ SACN
 A line longer than 28 characters goes on at the left edge of the next
 row. With no numbers there is no line to EDIT: for that, LIST again.
 
-FCTN-4 (CLEAR) stops a listing and brings back the prompt; it stops CODE
-and LABELS too. A running program has no break (section 7).
+`LIST WIDE` shows the listing on a 40-column screen (the VDP's text
+mode, as in the Editor/Assembler's editor): 40 characters a row, two
+colours, no sprites. The line number takes 5 columns, then come the
+label in column 6, the mnemonic in 13, the operands in 19; a line that
+does not fit goes on in the operand column of the next row:
+
+```
+   10 START  ALL   32
+   20        DST   >0900,@FAC
+   30 LOOP   SCAN
+   40        BR    LOOP
+12345        MOVE  >0010,G@TABLE1+8,V@>0
+                   300
+```
+
+`LIST NOLINE WIDE` (or `WIDE NOLINE`, also with a range) has the columns
+of NOLINE, 0, 7 and 13, and goes on in column 13. At the end of the
+listing the 40-column screen stays until a key is pressed; then the
+editor is back at 32 columns, with the last lines listed as LIST shows
+them (FCTN-4 brings it back there too). The 40-column screen is only a
+view: the line editor stays at 32 columns.
+
+SPACE pauses a listing (CODE and LABELS too) until SPACE again.
+FCTN-4 (CLEAR) stops it and brings back the prompt. A running program
+has no break (section 7).
 
 ### RUN
 
