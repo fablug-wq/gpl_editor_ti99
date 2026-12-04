@@ -545,6 +545,48 @@ FRS11   BYTE 3
         TEXT 'V@>'
 FRS12   BYTE 3
         TEXT ',@>'
+* the fragments longest first: [length][characters][token], 0 at the end
+FRORD
+        BYTE 5
+        TEXT ',@>83'
+        BYTE >F0
+        BYTE 4
+        TEXT '@>83'
+        BYTE >ED
+        BYTE 4
+        TEXT ',V@>'
+        BYTE >EF
+        BYTE 3
+        TEXT ',G@'
+        BYTE >F1
+        BYTE 3
+        TEXT '   '
+        BYTE >F2
+        BYTE 3
+        TEXT '>83'
+        BYTE >F3
+        BYTE 3
+        TEXT ',V*'
+        BYTE >F7
+        BYTE 3
+        TEXT 'V@>'
+        BYTE >F8
+        BYTE 3
+        TEXT ',@>'
+        BYTE >F9
+        BYTE 2
+        TEXT '00'
+        BYTE >EE
+        BYTE 2
+        TEXT '@>'
+        BYTE >F4
+        BYTE 2
+        TEXT '  '
+        BYTE >F5
+        BYTE 2
+        TEXT '>0'
+        BYTE >F6
+        BYTE 0
         EVEN
 * character classes (as in tables.gpl)
 CTYPE
@@ -557,24 +599,6 @@ CTYPE
         BYTE 0,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32
         BYTE 32,32,32,32,32,32,32,32,32,32,32,0,0,0,0,0
         BSS  128             (tokens: none of the classes)
-* word characters (letters, digits, _ /): 1
-WCH
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1
-        BYTE 1,1,1,1,1,1,1,1,1,1,0,0,0,0,0,0
-        BYTE 0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
-        BYTE 1,1,1,1,1,1,1,1,1,1,1,0,0,0,0,1
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
-        BYTE 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 * predefined names: [name 6][value], 0 at the end
 PREDEF
         TEXT 'MAXMEM'

@@ -2,9 +2,10 @@
 """dist/EXAMPLES.DSK: the programs in examples/ (FIRST is the one of the
 manual's first session) and the examples of the GPL guide, docs/html/esempi
 (Italian, I01CIAO...) and docs/html/examples (English, E01HELLO...), saved
-by the editor itself (SAVE DSK1.NAME: crunched, so OLD loads them at once).
-The listings are loaded into the editor in the emulator, crunched with CODE
-and saved; this takes a few minutes."""
+by the editor itself (SAVE DSK1.NAME: in tokens, so OLD loads them at
+once). The listings go on a second disk as DIS/VAR files; the editor, in
+the emulator, loads each with OLD (checked and put in tokens) and saves
+it; this takes a few minutes."""
 import glob
 import os
 import subprocess
@@ -41,15 +42,22 @@ def programs():
 def mkdisk(path=os.path.join(ROOT, "dist", "EXAMPLES.DSK")):
     from harness import Editor
     os.makedirs(os.path.dirname(path), exist_ok=True)
+    xdm = [sys.executable, os.path.join(XDT99, "xdm99.py")]
     with tempfile.TemporaryDirectory() as d:
         blank = os.path.join(d, "blank.dsk")
-        subprocess.run([sys.executable, os.path.join(XDT99, "xdm99.py"), blank, "-X", "sssd",
-                        "-n", "GPLEDITOR"], check=True)
-        with Editor(dsk={1: blank}) as e:
-            for name, f in programs():
-                e.enter("NEW")
-                e.load(listing(f))
-                e.command("CODE 1")                # crunches every line, shows none
+        subprocess.run(xdm + [blank, "-X", "sssd", "-n", "GPLEDITOR"], check=True)
+        src = os.path.join(d, "src.dsk")           # the listings, as text
+        subprocess.run(xdm + [src, "-X", "dssd", "-n", "LISTINGS"], check=True)
+        progs = programs()
+        for k, (name, f) in enumerate(progs):
+            txt = os.path.join(d, f"s{k}.txt")
+            with open(txt, "w") as out:
+                for num, text in listing(f):
+                    out.write(f"{num} {text}\n")
+            subprocess.run(xdm + [src, "-a", txt, "-f", "DIS/VAR128", "-n", f"S{k}"], check=True)
+        with Editor(dsk={1: blank, 2: src}) as e:
+            for k, (name, f) in enumerate(progs):
+                e.command(f"OLD DSK2.S{k}", max_frames=60000)
                 rows = [r.strip() for r in e.screen() if r.strip()]
                 if rows[-2].startswith("*"):
                     raise SystemExit(f"{name}: {rows[-2]}")

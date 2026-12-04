@@ -5,72 +5,7 @@
 ntok    equ  109               ; tokens >80+: mnemonics, then fragments
 tksp3   equ  >f2               ; the tokens of 3 and 2 spaces
 tksp2   equ  >f5
-* mnemonic hash: 64 chains of entries name(6), format, opcode, next, index
-mnhash
-        data 0
-        data 0
-        data mn_37
-        data mn_7
-        data mn_27
-        data mn_4
-        data mn_85
-        data mn_10
-        data mn_6
-        data mn_33
-        data mn_54
-        data 0
-        data mn_55
-        data mn_76
-        data mn_35
-        data mn_52
-        data 0
-        data mn_93
-        data mn_19
-        data mn_18
-        data mn_1
-        data mn_29
-        data mn_3
-        data 0
-        data mn_59
-        data 0
-        data mn_16
-        data 0
-        data 0
-        data 0
-        data 0
-        data 0
-        data mn_0
-        data 0
-        data mn_90
-        data 0
-        data mn_99
-        data mn_28
-        data mn_21
-        data mn_40
-        data mn_9
-        data mn_108
-        data 0
-        data 0
-        data mn_36
-        data mn_23
-        data 0
-        data mn_78
-        data 0
-        data mn_75
-        data mn_15
-        data mn_2
-        data mn_5
-        data mn_30
-        data mn_22
-        data mn_11
-        data 0
-        data mn_32
-        data mn_34
-        data mn_81
-        data mn_104
-        data mn_61
-        data mn_89
-        data mn_48
+* mnemonics by token index: name(6), format, opcode, next, index (decode)
 mn_0    text 'H     '
         byte 0,>09
         data mn_20
@@ -508,8 +443,7 @@ mn_108  text 'FEND  '
         data 0
         byte 108
 
-* fragments by their token, and by their first character:
-* [length][5 characters][token], longest first, 0 at the end
+* fragments by their token (decode)
 frtab
         data frs_0
         data frs_1
@@ -537,56 +471,6 @@ frs_9   stri '>0'
 frs_10  stri ',V*'
 frs_11  stri 'V@>'
 frs_12  stri ',@>'
-fr_20
-        stri '   '
-        byte 0,0
-        byte >f2
-        stri '  '
-        byte 0,0,0
-        byte >f5
-        byte 0
-fr_2c
-        stri ',@>83'
-        byte >f0
-        stri ',V@>'
-        byte 0
-        byte >ef
-        stri ',G@'
-        byte 0,0
-        byte >f1
-        stri ',V*'
-        byte 0,0
-        byte >f7
-        stri ',@>'
-        byte 0,0
-        byte >f9
-        byte 0
-fr_30
-        stri '00'
-        byte 0,0,0
-        byte >ee
-        byte 0
-fr_3e
-        stri '>83'
-        byte 0,0
-        byte >f3
-        stri '>0'
-        byte 0,0,0
-        byte >f6
-        byte 0
-fr_40
-        stri '@>83'
-        byte 0
-        byte >ed
-        stri '@>'
-        byte 0,0,0
-        byte >f4
-        byte 0
-fr_56
-        stri 'V@>'
-        byte 0,0
-        byte >f8
-        byte 0
 
 * character classes: 1 digit, 2 letter or _, 4 word character, 8 hex digit,
 * 16 a fragment starts with it, 32 lower case letter, 64 quote

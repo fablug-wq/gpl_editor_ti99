@@ -322,6 +322,33 @@ class Commands(unittest.TestCase):
             e.enter("OLD DSK9.X")
             self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* I/O ERROR")
 
+    def test_old_format1_and_mistakes(self):
+        """OLD reads the older format (lines with their objects: left out);
+        a listing with a mistake loads whole, the first mistake said at
+        the end, and RUN says it again."""
+        with Editor(dsk={1: os.path.join(ROOT, "tests", "format1.dsk")}) as e:
+            e.command("OLD DSK1.HELLO")
+            self.assertEqual(e.program()[0], (100, "* HELLO: FMT WRITES ON THE SCREEN"))
+            e.type("RUN")
+            e.m.press("ENTER")
+            e.m.wait_text("HELLO, WORLD!", max_frames=3000, offset=0)
+            e.m.frames(30)
+            e.m.press("A")
+            e.m.wait_text("** DONE **", max_frames=600)
+            e.command("OLD DSK1.COLLISION")
+            self.assertEqual(len(e.program()), 396)
+            e.type("RUN")
+            e.m.press("ENTER")
+            e.m.wait_text("LEVEL 1", max_frames=3000, offset=0)
+        with Editor() as e:
+            e.load([" RTN", " ST 300,@>8300", " CLR #9", " RTN"])   # mistakes: as OLD
+            e.enter("SAVE DSK1.SRC,TEXT")                              # of a PC file
+            e.enter("NEW")
+            e.command("OLD DSK1.SRC")
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* INCORRECT STATEMENT IN 30")
+            self.assertEqual([t for n, t in e.program()], [" RTN", " ST 300,@>8300", " CLR #9", " RTN"])
+            self.assertEqual(run(e)[-2], "* INCORRECT STATEMENT IN 30")
+
     def test_save_text(self):
         """SAVE ,TEXT: a listing (DIS/VAR); OLD crunches it as it loads."""
         prog = ["START ALL 32", " MOVE 5,G@MSG,V@>2000", " RTN", "MSG TEXT 'Hello'"]
@@ -335,12 +362,12 @@ class Commands(unittest.TestCase):
                              [f"{(i + 1) * 10} {l}" for i, l in enumerate(prog)])
             e.enter("SAVE DSK1.BIN")
             f = e.m.files(1)["BIN"]
-            self.assertEqual((f["reclen"], f["records"][0]), (254, b"GPLED\x01"))
+            self.assertEqual((f["reclen"], f["records"][0]), (254, b"GPLED\x02"))
             self.assertEqual(len(f["records"]), 1 + len(prog))
             e.enter("NEW")
             e.command("OLD DSK1.SRC")
             self.assertEqual([t for n, t in e.program()], prog)
-            self.assertNotIn(0xFFFF, e.object_lengths())          # crunched already
+            self.assertLess(e.text_bytes(), sum(map(len, prog)))  # in tokens already
             e.enter("SAVE DSK1.X,LIST")
             self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* BAD NAME")
 
@@ -393,7 +420,7 @@ class Programs(unittest.TestCase):
                                        ("CHARS", None, "A"), ("FIRST", "HELLO", "A"),
                                        ("I01CIAO", "CIAO MONDO!", "A"), ("E01HELLO", "HELLO WORLD!", "A")]:
                 e.command("OLD DSK1." + name)
-                self.assertNotIn(0xFFFF, e.object_lengths())      # saved crunched
+                self.assertLess(e.text_bytes(), sum(len(t) for n, t in e.program()))  # in tokens
                 e.enter("ALL 32")
                 e.type("RUN")
                 e.m.press("ENTER")

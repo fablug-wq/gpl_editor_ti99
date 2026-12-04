@@ -1,12 +1,13 @@
 * ---------------------------------------------------------------------
 * SAVE / OLD
-* SAVE DSK1.X       the program as it is in memory, crunched: an INT/VAR
-*                   254 file, a record "GPLED" 1, then a record a line
-*                   (a line too long for a record goes as text only)
+* SAVE DSK1.X       the program as it is in memory (texts in tokens): an
+*                   INT/VAR 254 file, a record "GPLED" 2, then a record
+*                   a line [line][length][text]
 * SAVE DSK1.X,TEXT  the listing as a DIS/VAR file, a line a record
 *                   ("100 ST 1,@>8300"), to read and write on a PC
-* OLD DSK1.X        either: the first at once, the second crunched as it
-*                   is loaded
+* OLD DSK1.X        either: the first at once (format 1, older: the
+*                   lines' objects left out), the second checked and put
+*                   in tokens as it is loaded
 * The PAB is at VDP >1000, the name at >100A, the record at >1080.
 * ---------------------------------------------------------------------
 pab     equ  >1000
@@ -76,32 +77,12 @@ sb_2    dche @pend,@lp
         bs   close
         dst  @lp,@p
         call recsz
-        dch  254,@t1
-        bs   sb_3
         move @t1,@0(@lp),v@pabbuf
-        b    sb_4
-sb_3    dst  @0(@lp),@obuf       ; too long: as text only
-        dst  obuf+3,@op
-        dst  @lp,@t6
-        dadd 3,@t6
-        clr  @t3
-        st   @2(@lp),@t3+1
-        call decode
-        dst  @op,@t1
-        dsub obuf+3,@t1
-        st   @t1+1,@obuf+2
-        dst  >ffff,@0(@op)
-        dinct @op
-        dst  @op,@t1
-        dsub obuf,@t1
-        move @t1,@obuf,v@pabbuf
-sb_4    st   @t1+1,v@pab+5
+        st   @t1+1,v@pab+5
         st   3,v@pab             ; WRITE
         call dsr
         bs   ioerr2
-        dst  @lp,@p
-        call nextrec
-        dst  @p,@lp
+        dadd @t1,@lp
         b    sb_2
 
 c_old   move 10,g@pabtpl,v@pab
@@ -109,7 +90,7 @@ c_old   move 10,g@pabtpl,v@pab
         st   >1c,v@pab+1         ; INT/VAR, INPUT: saved by SAVE?
         call dsr
         bs   ol_t
-        st   2,v@pab             ; its first record: "GPLED" 1?
+        st   2,v@pab             ; its first record: "GPLED", 1 or 2?
         call dsr
         bs   ol_tc
         ceq  6,v@pab+5
@@ -120,9 +101,14 @@ c_old   move 10,g@pabtpl,v@pab
         br   ol_tc
         dceq @opw+2,@t1
         br   ol_tc
-        dceq @opw+4,@t2
+        ceq  @opw+4,@t2
         br   ol_tc
-        call newprog
+        st   @opw+5,@fmt         ; the format
+        ceq  2,@fmt
+        bs   ol_v
+        ceq  1,@fmt
+        br   ol_tc
+ol_v    call newprog
 ob_1    st   2,v@pab             ; a line a record, into place
         call dsr
         br   ob_2
@@ -131,13 +117,16 @@ ob_1    st   2,v@pab             ; a line a record, into place
         b    ioerr2
 ob_2    clr  @t1
         st   v@pab+5,@t1+1
-        dst  @pend,@t0
+        ceq  1,@fmt              ; format 1: [line][length][text], then
+        br   ob_2a               ; the object, left out
+        st   v@pabbuf+2,@t1+1
+        dadd 3,@t1
+ob_2a   dst  @pend,@t0
         dadd @t1,@t0
         dch  memtop,@t0
         bs   ob_3
         move @t1,v@pabbuf,@0(@pend)
         dadd @t1,@pend
-        st   1,@hraw             ; a long line may come as text only
         call savest
         b    ob_1
 ob_3    call close
@@ -150,6 +139,7 @@ ol_t    st   >14,v@pab+1         ; DIS/VAR, INPUT, SEQUENTIAL
         br   ol_0
         b    ioerr
 ol_0    call newprog
+        clr  @olerr
 ol_1    st   2,v@pab             ; READ
         call dsr
         br   ol_2
@@ -185,22 +175,32 @@ ol_3    move @ilen,v@pabbuf,@ibuf
 ol_4    dst  @tp,@t5
         call atend
         bs   ol_1
-        call findln
-        br   ol_5
+        dst  @n,@lnum            ; checked, in tokens (obuf, t4 bytes)
+        st   4,@mode
+        call chkold
+        cz   @err
+        bs   ol_6
+        cz   @olerr              ; a mistake: the first is said at the end;
+        br   ol_7                ; the line is kept as it is (RUN says it)
+        st   @err,@olerr
+        dst  @n,@olerln
+ol_7    dst  @tend,@t4
+        dsub @t5,@t4
+        move @t4,@0(@t5),@obuf
+ol_6    call findln
+        br   ol_8
         call delln
-ol_5    st   1,@hraw
-        dst  xbuf,@xp            ; no object: the text only, plain
-        dst  >ffff,@mnpos        ; (encode copies it all as a comment)
-        dst  @t5,@cmpos
-        call insln
-        clr  @t4                 ; object length >FFFF: crunch at RUN
-        st   @2(@p),@t4+1
-        dadd @p,@t4
-        dst  >ffff,@3(@t4)
+ol_8    call insln
         b    ol_1
 
-ol_9    call close           ; crunch the lines now: RUN is quick then
-        b    recrall
+ol_9    call close
+        cz   @olerr
+        bs   ol_10
+        st   @olerr,@err
+        dst  @olerln,@lnum
+        st   4,@mode
+        b    error
+ol_10   rtn
 
 * CLOSE the file
 close   st   1,v@pab
@@ -258,7 +258,7 @@ fn_4    st   e_cass,@err
         b    error
 
 magic   text 'GPLED'
-        byte 1                   ; the format: crunched lines, tokens
+        byte 2                   ; the format: [line][length][text in tokens]
 w_text  text 'TEXT  '
 
 * opcode, flags, buffer, record length, count, record, offset, name length
@@ -462,17 +462,8 @@ hxd     add  '0',@ch
 xd_1    b    putc
 
 * SHOW expr: its value, >hex and decimal
-c_show  st    3,@mode             ; labels must be known
-        call skipsp
-        dst  xbuf,@ep
-        call expr
-        call skipsp
-        call atend
-        bs   pq_1
-        b    synerr
-pq_1    dst  >ffff,@seq
-        dst  xbuf,@p
-        call eval
+c_show  call skipsp
+        call xshow
         dst  obuf,@op
         st   '>',@ch
         call putc

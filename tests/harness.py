@@ -77,12 +77,11 @@ class Editor:
         for i, l in enumerate(lines):
             num, text = l if isinstance(l, tuple) else (10 * (i + 1), l)
             t = text.encode("ascii")
-            data += bytes([num >> 8, num & 255, len(t)]) + t + b"\xff\xff"   # text only
+            data += bytes([num >> 8, num & 255, len(t)]) + t     # plain text (no tokens)
         self.m.poke(PSTART, bytes(data))
         end = PSTART + len(data)
         self.m.poke(HPEND, bytes([end >> 8, end & 255]))
         self.m.poke(HSYMOK, b"\0")
-        self.m.poke(0xA00D, b"\1")           # text-only lines are there
 
     def text_bytes(self):
         """The bytes the stored texts take (in tokens)."""
@@ -93,21 +92,7 @@ class Editor:
             ln = mem[i + 2]
             total += ln
             i += 3 + ln
-            olen = (mem[i] << 8) | mem[i + 1]
-            i += 2 + (0 if olen == 0xFFFF else olen)
         return total
-
-    def object_lengths(self):
-        """The object length field of every record (>FFFF: text only)."""
-        end = self.m.word(HPEND)
-        mem = self.m.ram(PSTART, end - PSTART)
-        out, i = [], 0
-        while i < len(mem):
-            i += 3 + mem[i + 2]
-            olen = (mem[i] << 8) | mem[i + 1]
-            out.append(olen)
-            i += 2 + (0 if olen == 0xFFFF else olen)
-        return out
 
     def program(self):
         """The program in the 32K: [(number, text)]."""
@@ -118,8 +103,6 @@ class Editor:
             n, ln = (mem[i] << 8) | mem[i + 1], mem[i + 2]
             out.append((n, detoken(mem[i + 3:i + 3 + ln])))
             i += 3 + ln
-            olen = (mem[i] << 8) | mem[i + 1]
-            i += 2 + (0 if olen == 0xFFFF else olen)
         return out
 
     def gram(self, addr, n):

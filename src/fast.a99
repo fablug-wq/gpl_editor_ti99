@@ -22,6 +22,16 @@
 *          [line][address][length][its first 32 bytes at most, even],
 *          0 at the end (the bytes kept: CODE needs no GRAM).
 *          An error: err, lnum, mode set, as the GPL walker leaves them.
+* XML >21  check the statement tp..tend (plain text, upper case) as a line
+*          typed (mode 0) or loaded by OLD (mode 4: the message says the
+*          line, lnum), and put its text in tokens into obuf, t4 bytes:
+*          its mnemonic >80 + index (with the space after it), frequent
+*          fragments one byte each (outside quotes and the comment).
+* XML >22  the immediate statement tp..tend into GRAM >DF00, RTN after it
+*          (labels: the program's, if its symbol table is valid).
+* XML >23  SHOW: the expression at tp (the rest only spaces): val.
+* XML >24  the line n: p = it or where it goes, t0 = 1 if it is there.
+* XML >25  ibuf (ilen) to upper case outside quotes, trailing spaces away.
 *
 * Registers: R9 = the parse pointer in LINE, R8 = the end of the line,
 * R10 = our stack (a routine that calls others keeps R11 there).
@@ -32,71 +42,79 @@
 GPLWS  EQU  >83E0
 R0LB   EQU  GPLWS+1
 R1LB   EQU  GPLWS+3
+R2LB   EQU  GPLWS+5
 GRMRA  EQU  >9802              GROM: read address
 GRMWD  EQU  >9C00              write data (GRAM)
 GRMWA  EQU  >9C02              write address
 QUOTE  EQU  39
 
 * the data, above the code and its tables (not copied)
-RETADR EQU  >3C00              the interpreter's return address
-GRSAVE EQU  >3C02              the GROM address to give back
-MODE   EQU  >3C04              1 pass 1, 2 pass 2
-LC     EQU  >3C06              location counter
-STLC   EQU  >3C08              lc at the start of the statement ($)
-SEQ    EQU  >3C0A              statement number
-LNUM   EQU  >3C0C              line number
-LP     EQU  >3C0E              the line's record
-NEXT   EQU  >3C10              the record after it
-SYMB   EQU  >3C12              the symbol table: buckets, then entries
-SYMEND EQU  >3C14              its end
-HSH    EQU  >3C16              hash of WBUF
-WLEN   EQU  >3C18              length of the word read
-WBUF   EQU  >3C1A              a word, 6 characters (>3C1A->3C1F)
-LBLN   EQU  >3C20              the line's label (6), its hash, a flag
-LBLH   EQU  >3C26
-HASLBL EQU  >3C28
-FWD    EQU  >3C2A              the expression has a forward label
-LBL    EQU  >3C2C              the expression has a label or $
-OPC    EQU  >3C2E              opcode
-FMT    EQU  >3C30              format
-FORSP  EQU  >3C32              FMT FOR stack pointer
-CODEON EQU  >3C34              1: the CODE table
-CODEP  EQU  >3C36              its next entry
-KIND   EQU  >3C38              operand kind (k_*)
-FLAGS  EQU  >3C3A              operand: 1 immediate ok, 2 word immediate,
+RETADR EQU  >3D60              the interpreter's return address
+GRSAVE EQU  >3D62              the GROM address to give back
+MODE   EQU  >3D64              1 pass 1, 2 pass 2
+LC     EQU  >3D66              location counter
+STLC   EQU  >3D68              lc at the start of the statement ($)
+SEQ    EQU  >3D6A              statement number
+LNUM   EQU  >3D6C              line number
+LP     EQU  >3D6E              the line's record
+NEXT   EQU  >3D70              the record after it
+SYMB   EQU  >3D72              the symbol table: buckets, then entries
+SYMEND EQU  >3D74              its end
+HSH    EQU  >3D76              hash of WBUF
+WLEN   EQU  >3D78              length of the word read
+WBUF   EQU  >3D7A              a word, 6 characters (>3C1A->3C1F)
+LBLN   EQU  >3D80              the line's label (6), its hash, a flag
+LBLH   EQU  >3D86
+HASLBL EQU  >3D88
+FWD    EQU  >3D8A              the expression has a forward label
+LBL    EQU  >3D8C              the expression has a label or $
+OPC    EQU  >3D8E              opcode
+FMT    EQU  >3D90              format
+FORSP  EQU  >3D92              FMT FOR stack pointer
+CODEON EQU  >3D94              1: the CODE table
+CODEP  EQU  >3D96              its next entry
+KIND   EQU  >3D98              operand kind (k_*)
+FLAGS  EQU  >3D9A              operand: 1 immediate ok, 2 word immediate,
 *                              4 G@ ok, 8 VDP register ok
-IXV    EQU  >3C3C              index byte
-OBP    EQU  >3C3E              the operand buffer being filled
-ADDR   EQU  >3C40              operand address
-AFWD   EQU  >3C42              ... forward
-KS     EQU  >3C44              MOVE: operand kinds
-KD     EQU  >3C46
-KL     EQU  >3C48
-TXFLG  EQU  >3C4A              text1: 1 count only
-TXCNT  EQU  >3C4C              ... the count
-ACC    EQU  >3C4E              expr: the sum
-CNT    EQU  >3C50              ... the terms
-SGN    EQU  >3C52              ... subtract the next term
-PEND   EQU  >3C54              the end of the program
-FENDA  EQU  >3C56              FEND: an address given
-MASK   EQU  >3C58              SB, RB, TBR: the bit's mask
-CODEB  EQU  >3C5A              CODE: where the line's bytes go (0: not kept)
-CODEN  EQU  >3C5C              ... how many (32 at most)
-NOTFIN EQU  >3C78              pass 1: the line needs pass 2 (a forward label)
-FIXP   EQU  >3C7A              pass 1: those lines, down from memtop
-FALLBK EQU  >3C7C              pass 2 over every line after all
-FIXQ   EQU  >3C7E              pass 2: the next of those lines
-ENDLC  EQU  >3C5E              lc at the end of pass 1
-OBS    EQU  >3C60              operand buffers: [length][4 bytes]
-OBD    EQU  >3C68
-OBL    EQU  >3C70
-FORSTK EQU  >3C80              FMT FOR stack (16 levels)
-FORTOP EQU  >3CA0
-LINE   EQU  >3CA0              the line's text, out of tokens (160)
-PUSED  EQU  >3D40              pass 1 took this predefined name's value (32)
-PRELN  EQU  >3D60              pass 1: the line took a predefined name's value
-SHADW  EQU  >3D62              ... and the program defines that name later
-STKTOP EQU  >3F00              our stack, down from here
+IXV    EQU  >3D9C              index byte
+OBP    EQU  >3D9E              the operand buffer being filled
+ADDR   EQU  >3DA0              operand address
+AFWD   EQU  >3DA2              ... forward
+KS     EQU  >3DA4              MOVE: operand kinds
+KD     EQU  >3DA6
+KL     EQU  >3DA8
+TXFLG  EQU  >3DAA              text1: 1 count only
+TXCNT  EQU  >3DAC              ... the count
+ACC    EQU  >3DAE              expr: the sum
+CNT    EQU  >3DB0              ... the terms
+SGN    EQU  >3DB2              ... subtract the next term
+PEND   EQU  >3DB4              the end of the program
+FENDA  EQU  >3DB6              FEND: an address given
+MASK   EQU  >3DB8              SB, RB, TBR: the bit's mask
+CODEB  EQU  >3DBA              CODE: where the line's bytes go (0: not kept)
+CODEN  EQU  >3DBC              ... how many (32 at most)
+NOTFIN EQU  >3DD8              pass 1: the line needs pass 2 (a forward label)
+FIXP   EQU  >3DDA              pass 1: those lines, down from memtop
+FALLBK EQU  >3DDC              pass 2 over every line after all
+FIXQ   EQU  >3DDE              pass 2: the next of those lines
+ENDLC  EQU  >3DBE              lc at the end of pass 1
+WRITE  EQU  >3EC4              the code goes into GRAM (not when checking)
+GMODE  EQU  >3EC6              the mode an error message reports
+MNPOS  EQU  >3EC8              check: where the mnemonic is (>FFFF: none)
+MNEND  EQU  >3ECA              ... its end
+MNIDX  EQU  >3ECC              ... its index
+CMPOS  EQU  >3ECE              ... where the comment starts (the rest)
+TSTART EQU  >3ED0              ... where the text starts
+OBS    EQU  >3DC0              operand buffers: [length][4 bytes]
+OBD    EQU  >3DC8
+OBL    EQU  >3DD0
+FORSTK EQU  >3DE0              FMT FOR stack (16 levels)
+FORTOP EQU  >3E00
+LINE   EQU  >3E00              the line's text, out of tokens (160)
+PUSED  EQU  >3EA0              pass 1 took this predefined name's value (32)
+PRELN  EQU  >3EC0              pass 1: the line took a predefined name's value
+SHADW  EQU  >3EC2              ... and the program defines that name later
+STKTOP EQU  >4000              our stack, down from here
 
        .defm ENTER
        dect r10
@@ -110,6 +128,33 @@ STKTOP EQU  >3F00              our stack, down from here
 
        AORG >2000
        DATA ASM                XML >20
+       DATA CHECK              XML >21
+       DATA IMM                XML >22
+       DATA SHOW               XML >23
+       DATA FINDLN             XML >24
+       DATA UPCASE             XML >25
+       DATA 0,0,0,0,0,0,0,0,0
+       DATA LOADER             XML >2F
+
+* XML >2F: the rest of this code from GROM (t0: its GROM address, t1:
+* its length) to >2000 on; the GPL side copies the first 96 bytes, past
+* to here, itself (this rewrites itself with the same bytes)
+LOADER movb @GRMRA,r2          the GROM address, kept
+       movb @GRMRA,@R2LB
+       dec  r2
+       mov  @G_T0,r0
+       movb r0,@GRMWA
+       swpb r0
+       movb r0,@GRMWA
+       mov  @G_T1,r1
+       li   r3,>2000
+ld1    movb @>9800,*r3+
+       dec  r1
+       jne  ld1
+       movb r2,@GRMWA
+       swpb r2
+       movb r2,@GRMWA
+       rt
 
 * =====================================================================
 * XML >20: assemble the program
@@ -118,6 +163,7 @@ ASM    mov  r11,@RETADR
        bl   @GSAVE
        li   r10,STKTOP
        sb   @G_ERR,@G_ERR
+       seto @WRITE
        mov  @G_T0,@CODEON
        sb   @G_HSYMOK,@G_HSYMOK
        mov  @G_PEND,r0
@@ -196,12 +242,237 @@ TOOLNG li   r0,G_E_NLONG
 ERROR  swpb r0
        movb r0,@G_ERR
        mov  @LNUM,@G_LNUM
-       mov  @MODE,r0
-       swpb r0
+       mov  @MODE,r0           passes 1, 2: the mode; else GMODE
+       ci   r0,1
+       jeq  err1
+       ci   r0,2
+       jeq  err1
+       mov  @GMODE,r0
+err1   swpb r0
        movb r0,@G_MODE
 DONE   bl   @GREST
        mov  @RETADR,r11
        b    *r11
+
+* =====================================================================
+* XML >21: check the statement, its text in tokens into obuf
+* =====================================================================
+CHECK  mov  r11,@RETADR
+       bl   @GSAVE
+       li   r10,STKTOP
+       sb   @G_ERR,@G_ERR
+       clr  @WRITE
+       clr  @MODE
+       clr  r0
+       movb @G_MODE,r0
+       swpb r0
+       mov  r0,@GMODE
+       mov  @G_LNUM,@LNUM
+       bl   @SETUP
+       mov  r9,@TSTART
+       bl   @STMT
+       bl   @ENCODE
+       b    @DONE
+
+* =====================================================================
+* XML >22: the immediate statement into GRAM >DF00, RTN after it
+* =====================================================================
+IMM    mov  r11,@RETADR
+       bl   @GSAVE
+       li   r10,STKTOP
+       bl   @SETIMM
+       li   r0,G_ICODE
+       mov  r0,@LC
+       mov  r0,@STLC
+       movb r0,@GRMWA
+       swpb r0
+       movb r0,@GRMWA
+       bl   @STMT
+       clr  r0                 RTN
+       bl   @EMIT
+       b    @DONE
+
+* =====================================================================
+* XML >23: SHOW expr: val
+* =====================================================================
+SHOW   mov  r11,@RETADR
+       bl   @GSAVE
+       li   r10,STKTOP
+       bl   @SETIMM
+       li   r0,G_ICODE
+       mov  r0,@STLC
+       bl   @EXPR
+       mov  r5,@G_VAL
+       bl   @SKIPSP
+       mov  r1,r1
+       jeq  sho1
+       b    @SYNERR
+sho1   b    @DONE
+
+* =====================================================================
+* XML >24: the line n: p = its record or where it goes; t0 = 1: found
+* (no GROM touched: nothing to keep)
+* =====================================================================
+FINDLN li   r2,G_PSTART
+       mov  @G_N,r3
+       mov  @G_PEND,r4
+fl1    c    r2,r4
+       jhe  fl8
+       movb *r2,r0             its number (at any address)
+       movb @1(r2),@R0LB
+       c    r0,r3
+       jeq  fl9
+       jh   fl8
+       clr  r0
+       movb @2(r2),r0
+       swpb r0
+       a    r0,r2
+       inct r2
+       inc  r2
+       jmp  fl1
+fl8    clr  r0
+       jmp  fl10
+fl9    li   r0,1
+fl10   mov  r0,@G_T0
+       mov  r2,@G_P
+       rt
+
+* =====================================================================
+* XML >25: ibuf, ilen bytes: letters to upper case outside quotes, the
+* trailing spaces away (ilen)
+* =====================================================================
+UPCASE li   r2,G_IBUF
+       mov  @G_ILEN,r3
+       clr  r4                 in quotes
+       li   r5,>2000           a - A
+up1    dec  r3
+       jlt  up5
+       movb *r2,r0
+       cb   r0,@UPQ
+       jne  up2
+       inv  r4
+       jmp  up4
+up2    mov  r4,r4
+       jne  up4
+       cb   r0,@UPA
+       jl   up4
+       cb   r0,@UPZ
+       jh   up4
+       sb   r5,*r2
+up4    inc  r2
+       jmp  up1
+up5    mov  @G_ILEN,r3         the trailing spaces
+       li   r2,G_IBUF-1
+       a    r3,r2
+up6    mov  r3,r3
+       jeq  up7
+       cb   *r2,@BLANK
+       jne  up7
+       dec  r2
+       dec  r3
+       jmp  up6
+up7    mov  r3,@G_ILEN
+       rt
+UPQ    BYTE QUOTE
+UPA    TEXT 'a'
+UPZ    TEXT 'z'
+       EVEN
+
+* immediate (mode 3): the program's labels if its table is valid
+SETIMM .ENTER
+       sb   @G_ERR,@G_ERR
+       seto @WRITE
+       li   r0,3
+       mov  r0,@MODE
+       mov  r0,@GMODE
+       seto @SEQ               no label is "later"
+       clr  @SYMB
+       movb @G_HSYMOK,r0
+       jeq  si1
+       mov  @G_PEND,r0
+       inc  r0
+       andi r0,>FFFE
+       mov  r0,@SYMB
+si1    bl   @SETUP
+       .LEAVE
+
+* the text tp..tend to parse: r9, r8
+SETUP  mov  @G_TP,r9
+       mov  @G_TEND,r8
+       li   r0,FORSTK
+       mov  r0,@FORSP
+       li   r0,>FFFF
+       mov  r0,@MNPOS
+       clr  @CODEB
+       rt
+
+* the text TSTART..r8 in tokens into obuf; t4 its length, op its end
+* (as encode in asm.gpl did: the mnemonic the check found, at MNPOS, with
+* the space after it; fragments outside quotes, up to the comment)
+ENCODE mov  @TSTART,r4
+       li   r5,G_OBUF
+       clr  r7                 in quotes
+ec1    c    r4,r8
+       jhe  ec9
+       c    r4,@CMPOS          the comment: as it is
+       jeq  ec6
+       c    r4,@MNPOS
+       jne  ec2
+       mov  @MNEND,r0          the mnemonic: at the end, or with a space
+       c    r0,r8              after it (that goes in); else plain
+       jhe  ec3
+       cb   *r0,@BLANK
+       jne  ec2
+       inc  r0
+ec3    mov  @MNIDX,r1
+       ori  r1,>80
+       swpb r1
+       movb r1,*r5+
+       mov  r0,r4
+       jmp  ec1
+ec2    movb *r4,r1
+       srl  r1,8
+       ci   r1,QUOTE
+       jne  ec4
+       inv  r7
+       jmp  ec5
+ec4    mov  r7,r7
+       jne  ec5
+       li   r2,FRORD           the longest fragment here, if any:
+ec7    clr  r3                 [length][characters][token]...0
+       movb *r2+,r3
+       jeq  ec5
+       swpb r3
+       mov  r4,r0
+       a    r3,r0
+       c    r0,r8
+       jh   ec8a
+       mov  r4,r0
+       mov  r3,r6
+ec8    cb   *r2+,*r0+
+       jne  ec8b
+       dec  r6
+       jne  ec8
+       movb *r2,*r5+           the same: its token
+       a    r3,r4
+       jmp  ec1
+ec8b   dec  r6                 (past the characters left, the token)
+       a    r6,r2
+       inc  r2
+       jmp  ec7
+ec8a   a    r3,r2
+       inc  r2
+       jmp  ec7
+ec5    movb *r4+,*r5+
+       jmp  ec1
+ec6    c    r4,r8
+       jhe  ec9
+       movb *r4+,*r5+
+       jmp  ec6
+ec9    mov  r5,@G_SP
+       ai   r5,-G_OBUF
+       mov  r5,@G_T4
+       rt
 
 * GRAM written from >E000 on
 GRAM0  li   r0,G_UCODE
@@ -281,9 +552,7 @@ GREST  movb @GRSAVE,@GRMWA
 
 * ---------------------------------------------------------------------
 * a pass over the program: each line's text out of tokens into LINE,
-* then the statement
-* [line][text length][text][object length][object] (object length
-* >FFFF: none), at any address (byte by byte)
+* then the statement; the records at any address (read byte by byte)
 * ---------------------------------------------------------------------
 PASS   .ENTER
        li   r0,G_UCODE
@@ -360,7 +629,8 @@ ps3    inc  @SEQ
        jmp  ps1
 ps9    .LEAVE
 
-* the record at r2: LNUM, its text at r4 (r3 bytes), NEXT the next one
+* the record at r2 [line][length][text]: LNUM, its text at r4 (r3
+* bytes), NEXT the next one
 RECRD  movb *r2+,r1
        movb *r2+,@R1LB
        mov  r1,@LNUM
@@ -369,12 +639,7 @@ RECRD  movb *r2+,r1
        swpb r3
        mov  r2,r4
        a    r3,r2
-       movb *r2+,r1
-       movb *r2+,@R1LB
-       ci   r1,>FFFF
-       jeq  rr1
-       a    r1,r2
-rr1    mov  r2,@NEXT
+       mov  r2,@NEXT
        rt
 
 * the text at r4, r3 bytes, out of tokens into LINE: r9 its start, r8
@@ -431,8 +696,10 @@ st00   ci   r1,'*'
        andi r2,>0200
        jne  st0
        b    @SYNERR
-st0    bl   @GETWRD
+st0    mov  r9,@MNPOS
+       bl   @GETWRD
        bl   @PLUS
+       mov  r9,@MNEND
        ci   r1,':'
        jeq  stl1
        bl   @FINDMN
@@ -440,7 +707,13 @@ st0    bl   @GETWRD
        jne  STOP
        jmp  stl2
 stl1   inc  r9
-stl2   mov  @WLEN,r0           a label
+stl2   mov  @MODE,r0           a label (none in an immediate statement)
+       ci   r0,3
+       jne  stl2a
+       b    @SYNERR
+stl2a  li   r0,>FFFF
+       mov  r0,@MNPOS
+       mov  @WLEN,r0
        ci   r0,6
        jle  stl3
        b    @TOOLNG
@@ -462,8 +735,10 @@ stl3   bl   @HASH
 stl4   movb @CTYPE(r1),r2
        andi r2,>0200
        jeq  stcmd
+       mov  r9,@MNPOS
        bl   @GETWRD
        bl   @PLUS
+       mov  r9,@MNEND
        bl   @FINDMN
        mov  r3,r3
        jne  STOP
@@ -478,7 +753,8 @@ stc1   b    @CANT
 stlo   mov  @LC,r5             a label alone
        clr  r6
        bl   @DEFLBL
-STDONE .LEAVE
+STDONE mov  r9,@CMPOS          (the rest: spaces and a comment)
+       .LEAVE
 
 STOP   mov  @FMT,r0
        ci   r0,13              EQU: the label gets the value
@@ -562,6 +838,8 @@ F3     bl   @SKIPG
 * --- BR, BS: 13 bits, the target in this GROM
 F4     bl   @SKIPG
        bl   @EXPR
+       mov  @MODE,r0           (checking: not checked, as crunch did)
+       jeq  f4a
        bl   @P1FWD
        jeq  f4a
        mov  r5,r0
@@ -874,13 +1152,16 @@ FALLF  mov  @FWD,r0
        seto @FALLBK
 fa1    rt
 
-* pass 1 and the expression has a forward label? EQ set
+* is the value not known yet (a label when checking, a forward label in
+* pass 1)? EQ set: no check on it
 P1FWD  mov  @FWD,r0
        jeq  p1f1
        mov  @MODE,r0
        ci   r0,1
-       rt
+       jle  p1f2
 p1f1   inc  r0                 NE
+       rt
+p1f2   clr  r0                 EQ
        rt
 
 * the opcode out
@@ -892,7 +1173,9 @@ EMOPC  mov  @OPC,r0
 * code out: the byte in r0's high byte at lc (GRAM in pass 2); lc moves
 * (uses r1 only)
 * ---------------------------------------------------------------------
-EMIT   movb r0,@GRMWD
+EMIT   mov  @WRITE,r1
+       jeq  em1
+       movb r0,@GRMWD
        mov  @CODEB,r1          CODE: the first 32 kept
        jeq  em1
        c    @CODEN,@D32
@@ -981,7 +1264,10 @@ emc1   mov  r1,r0
 * ---------------------------------------------------------------------
 * define the line's label as r5 (r6 non-zero: EQU)
 * pass 1: a new entry; pass 2: a label keeps its value, EQU may change
-DEFLBL .ENTER
+DEFLBL mov  @MODE,r0           checking: nothing to define
+       jne  dl0
+       rt
+dl0    .ENTER
        mov  @LBLN,@WBUF
        mov  @LBLN+2,@WBUF+2
        mov  @LBLN+4,@WBUF+4
@@ -1023,7 +1309,9 @@ dl5    mov  @WBUF,*r1+
        .LEAVE
 
 * is WBUF a label? r3 = its entry [name 6][value][statement][next] or 0
-FINDSY mov  @HSH,r3
+FINDSY mov  @SYMB,r3            no table: none
+       jeq  fs9
+       mov  @HSH,r3
        andi r3,>1F
        sla  r3,1
        a    @SYMB,r3
@@ -1072,7 +1360,12 @@ fc9    rt
 * the value of the label in WBUF (hash HSH): r5
 * the program's labels first, then the predefined console names; FWD
 * set when it is defined later (unless predefined) or unknown
-SYMVAL .ENTER
+SYMVAL mov  @MODE,r0           checking: no values (not a constant)
+       jne  sv0
+       clr  r5
+       seto @FWD
+       rt
+sv0    .ENTER
        bl   @FINDSY
        mov  r3,r3
        jeq  sv2
@@ -1209,11 +1502,11 @@ ga6    bl   @GENOP
 IXVAL  ci   r5,>00FF
        jh   ix1
        ai   r5,>8300
-ix1    mov  @FWD,r0            (not known in pass 1: not checked)
+ix1    mov  @FWD,r0            (not known yet: not checked)
        jeq  ix1a
        mov  @MODE,r0
        ci   r0,1
-       jeq  ix2
+       jle  ix2
 ix1a
        ci   r5,>8300
        jl   ix3
@@ -1234,11 +1527,11 @@ GENOP  mov  @OBP,r4
        mov  r0,r2
        andi r2,G_K_VREG
        jeq  gn2
-       mov  @AFWD,r1           VDP register 0-7 (not known: not checked)
+       mov  @AFWD,r1           VDP register 0-7 (not known yet: not checked)
        jeq  gn0
        mov  @MODE,r1
        ci   r1,1
-       jeq  gn1
+       jle  gn1
 gn0
        ci   r6,7
        jle  gn1
@@ -1391,6 +1684,9 @@ tm3    seto @LBL
        jne  tm4
        inc  r9
        mov  @STLC,r5
+       mov  @MODE,r0           checking: not a constant
+       jne  tm9
+       seto @FWD
        jmp  tm9
 tm4    movb @CTYPE(r1),r2
        andi r2,>0200
@@ -1509,7 +1805,8 @@ gw1    c    r9,r8
        jhe  gw3
        movb *r9,r1
        srl  r1,8
-       movb @WCH(r1),r2
+       movb @CTYPE(r1),r2
+       andi r2,>0400
        jeq  gw3
        ci   r3,6
        jhe  gw2
@@ -1564,6 +1861,10 @@ fm1    jeq  fm9
        movb @7(r3),r1
        swpb r1
        mov  r1,@OPC
+       clr  r1
+       movb @10(r3),r1
+       swpb r1
+       mov  r1,@MNIDX
        rt
 fm2    mov  @8(r3),r3
        jmp  fm1

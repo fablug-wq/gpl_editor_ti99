@@ -84,7 +84,7 @@ hsymend equ  >a006              ; saved end of the symbol table
 hnum    equ  >a008              ; NUM, RES, DEL: start / first line
 hstep   equ  >a00a              ; step / last line
 hnumon  equ  >a00c              ; NUM is on (byte)
-hraw    equ  >a00d              ; lines stored as text only may be there (byte)
+hfast   equ  >a00d              ; the 9900 code is at >2000 (byte)
 forsp   equ  >a00e              ; FMT FOR stack pointer
 forstk  equ  >a440              ; FMT FOR stack (16 levels)
 ibuf    equ  >a010              ; input buffer, 112 bytes
@@ -99,7 +99,7 @@ hedit   equ  >a43c              ; a line is being edited (byte)
 brkt    equ  >a43e              ; flush: the frame the break key was looked for
 nolin   equ  >a43f              ; LIST NOLINE: no numbers, columns
 gkey    equ  >a43d              ; the key that ended getline: 13, 10, 11 (0: EDIT)
-pstart  equ  >a460              ; program: [line][len][text][olen][object]
+pstart  equ  >a460              ; program: [line][len][text in tokens]
 memtop  equ  >ff00              ; text + symbols must stay below this
 pdbuf   equ  >ff00              ; findpre: a predefined name's entry (8 bytes)
 wide    equ  >ff08              ; LIST WIDE: 1 the 40-column screen shows,
@@ -107,6 +107,8 @@ wide    equ  >ff08              ; LIST WIDE: 1 the 40-column screen shows,
 ridx    equ  >ff0a              ; LIST WIDE: the oldest entry of ring (offset)
 klatch  equ  >ff09              ; flush: a key seen while scrolling (2, 32)
 colb    equ  >ff0c              ; listln: where the line's text starts in obuf
+olerr   equ  >ff40              ; OLD of a listing: the first mistake (byte)
+olerln  equ  >ff42              ; ... its line
 ring    equ  >ff10              ; LIST WIDE: the last 24 lines listed
 *                                 (record addresses, 0: none; to >FF3F)
 
