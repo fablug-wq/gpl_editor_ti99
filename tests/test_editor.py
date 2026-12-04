@@ -68,6 +68,22 @@ class Assembler(unittest.TestCase):
         self.same_as_xga99(own, listing.predef_equs(own) + own)
         self.assertEqual(listing.predef_equs(own), ["JOYY    EQU  >8376", "TIMER   EQU  >8379"])
 
+    def test_pass2_only_where_needed(self):
+        """Pass 1 writes the code; pass 2 does again only the lines with a
+        forward label (also the first statement) and, when the program
+        defines a predefined name it used before, the lines that took a
+        predefined value; an EQU or BSS with a forward label makes pass 2
+        go over every line. The bytes are xga99's all the same."""
+        self.same_as_xga99([" RTN", " B L2", " CALL L3", " DATA L2,L3+2,$", "L2 DATA Y",
+                            " BR L3", "X EQU Y+1", " DATA X,N", "Y EQU 5",
+                            "L3 MOVE 2,G@L2,V@>0100", " BSS N", "N EQU 3", " RTN"])
+        own = [" RTN", " ST @MOTION,@>8300", " DST @TIMER,@KEY", "MOTION EQU >8301", " RTN"]
+        self.same_as_xga99(own, listing.predef_equs(own) + own)
+        with Editor() as e:                       # a predefined value taken first: its
+            e.load([" RTN", " ST @MOTION,@>8300",  # size changes in pass 2, as before
+                    "L DATA 0", "MOTION BYTE 0"])
+            self.assertEqual(run(e)[-2], "* BAD VALUE IN 30")
+
     def test_every_mnemonic(self):
         """A line for every entry of the mnemonic table."""
         sample = {0: "{}", 1: "{} 1,@>8300", 2: "{} 5", 3: "{} >6000", 4: "{} $",

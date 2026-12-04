@@ -7,8 +7,15 @@
 * R12-R15 belong to the interpreter; the GROM address must come back as
 * it was (the interpreter reads its next instruction there).
 *
-* XML >20  assemble the program: two passes over the lines' text, the
-*          code into GRAM >E000 (pass 2), the symbol table after the
+* XML >20  assemble the program: pass 1 over the lines' text defines the
+*          labels and writes the code into GRAM >E000; pass 2 does again
+*          only the lines with a forward label (their sizes cannot change:
+*          a forward label takes the long form), and the lines that took
+*          a predefined name's value when the program defines that name
+*          later. Pass 2 goes over every line, as the GPL walker did, when
+*          a size may change: an EQU, BSS or FEND with a forward label, a
+*          line done again with another size; and for CODE (its table).
+*          The symbol table after the
 *          program (the format the GPL side reads: 32 buckets, then
 *          [name 6][value][statement][next]). t0 = 1: also a table for
 *          CODE after the symbol table, its address in t1:
@@ -75,12 +82,20 @@ FENDA  EQU  >3C56              FEND: an address given
 MASK   EQU  >3C58              SB, RB, TBR: the bit's mask
 CODEB  EQU  >3C5A              CODE: where the line's bytes go (0: not kept)
 CODEN  EQU  >3C5C              ... how many (32 at most)
+NOTFIN EQU  >3C78              pass 1: the line needs pass 2 (a forward label)
+FIXP   EQU  >3C7A              pass 1: those lines, down from memtop
+FALLBK EQU  >3C7C              pass 2 over every line after all
+FIXQ   EQU  >3C7E              pass 2: the next of those lines
+ENDLC  EQU  >3C5E              lc at the end of pass 1
 OBS    EQU  >3C60              operand buffers: [length][4 bytes]
 OBD    EQU  >3C68
 OBL    EQU  >3C70
 FORSTK EQU  >3C80              FMT FOR stack (16 levels)
 FORTOP EQU  >3CA0
 LINE   EQU  >3CA0              the line's text, out of tokens (160)
+PUSED  EQU  >3D40              pass 1 took this predefined name's value (32)
+PRELN  EQU  >3D60              pass 1: the line took a predefined name's value
+SHADW  EQU  >3D62              ... and the program defines that name later
 STKTOP EQU  >3F00              our stack, down from here
 
        .defm ENTER
@@ -115,17 +130,35 @@ asm1   clr  *r0+
        dec  r1
        jne  asm1
        mov  r0,@SYMEND
+       li   r0,PUSED           no predefined name taken yet
+       li   r1,16
+asm1a  clr  *r0+
+       dec  r1
+       jne  asm1a
+       li   r0,G_MEMTOP        pass 1 (writing GRAM too)
+       mov  r0,@FIXP
+       clr  @FALLBK
        li   r0,1
        mov  r0,@MODE
+       bl   @GRAM0
        bl   @PASS
+       mov  @LC,@ENDLC
+       clr  @SHADW
+       bl   @SHADOW            a predefined name defined by the program?
        li   r0,2
        mov  r0,@MODE
-       li   r0,G_UCODE         pass 2 writes GRAM from >E000, in order
-       movb r0,@GRMWA
-       swpb r0
-       movb r0,@GRMWA
+       mov  @CODEON,r0
+       jne  asmf
+       mov  @FALLBK,r0
+       jne  asmf
+       bl   @FIXUP             pass 2: the lines with forward labels
+       mov  @ENDLC,@LC
+       mov  @FALLBK,r0
+       jeq  asmd
+asmf   bl   @GRAM0             pass 2: every line
        mov  @SYMEND,@CODEP
        bl   @PASS
+asmd
        mov  @CODEON,r0
        jeq  asm2
        mov  @CODEP,r0          the CODE table's end
@@ -170,6 +203,72 @@ DONE   bl   @GREST
        mov  @RETADR,r11
        b    *r11
 
+* GRAM written from >E000 on
+GRAM0  li   r0,G_UCODE
+       movb r0,@GRMWA
+       swpb r0
+       movb r0,@GRMWA
+       rt
+
+* pass 2 over the lines pass 1 kept: [record][statement][lc][lc after]
+* from memtop down; a size that changed: every line after all
+FIXUP  .ENTER
+       li   r0,G_MEMTOP-8
+       mov  r0,@FIXQ
+fx1    c    @FIXQ,@FIXP
+       jl   fx9
+       mov  @FIXQ,r7
+       mov  @2(r7),r0          a line that took a predefined name's value:
+       jlt  fxc                again only if the program defines it
+fx0    mov  r0,@SEQ
+       mov  *r7,@LP
+       mov  @4(r7),r0
+       mov  r0,@LC
+       mov  r0,@STLC
+       movb r0,@GRMWA
+       swpb r0
+       movb r0,@GRMWA
+       li   r0,FORSTK
+       mov  r0,@FORSP
+       mov  @LP,r2
+       bl   @RECRD
+       bl   @DECODE
+       bl   @STMT
+       mov  @FIXQ,r7
+       c    @LC,@6(r7)
+       jeq  fx2
+       seto @FALLBK
+       jmp  fx9
+fxc    mov  @SHADW,r1
+       jeq  fx2
+       andi r0,>7FFF
+       jmp  fx0
+fx2    mov  @FIXQ,r7
+       ai   r7,-8
+       mov  r7,@FIXQ
+       jmp  fx1
+fx9    .LEAVE
+
+* did pass 1 take a predefined name's value that the program defines
+* later? SHADW set (pass 2 takes the program's)
+SHADOW .ENTER
+       li   r6,PREDEF
+       li   r7,PUSED
+sh1    mov  *r6,@WBUF
+       jeq  sh9
+       movb *r7+,r0
+       jeq  sh2
+       mov  @2(r6),@WBUF+2
+       mov  @4(r6),@WBUF+4
+       bl   @HASH
+       bl   @FINDSY
+       mov  r3,r3
+       jeq  sh2
+       seto @SHADW
+sh2    ai   r6,8
+       jmp  sh1
+sh9    .LEAVE
+
 * the GROM address: kept, given back
 GSAVE  movb @GRMRA,r0
        movb @GRMRA,@R0LB
@@ -197,22 +296,11 @@ PASS   .ENTER
 ps1    c    @LP,@PEND
        jhe  ps9
        mov  @LP,r2
-       movb *r2+,r1
-       movb *r2+,@R1LB
-       mov  r1,@LNUM
-       clr  r3
-       movb *r2+,r3
-       swpb r3
-       mov  r2,r4
-       a    r3,r2
-       movb *r2+,r1
-       movb *r2+,@R1LB
-       ci   r1,>FFFF
-       jeq  ps2
-       a    r1,r2
-ps2    mov  r2,@NEXT
+       bl   @RECRD
        bl   @DECODE
        mov  @LC,@STLC
+       clr  @NOTFIN
+       clr  @PRELN
        clr  @CODEB             CODE: a line in its range keeps its bytes
        mov  @CODEON,r0
        jeq  ps5
@@ -231,7 +319,29 @@ ps4    ai   r0,6
        mov  r0,@CODEB
        clr  @CODEN
 ps5    bl   @STMT
-       mov  @CODEB,r0          the entry, if it has bytes
+       mov  @MODE,r0           pass 1: a line with a forward label kept,
+       ci   r0,1               one that took a predefined name's value
+       jne  ps6                kept with its statement number >8000+
+       mov  @SEQ,r2
+       mov  @NOTFIN,r0
+       jne  ps8
+       mov  @PRELN,r0
+       jeq  ps6
+       ori  r2,>8000
+ps8
+       mov  @FIXP,r0
+       ai   r0,-8
+       mov  r0,r1
+       ai   r1,-2
+       c    r1,@SYMEND
+       jhe  ps7
+       b    @MEMFL
+ps7    mov  r0,@FIXP
+       mov  @LP,*r0+
+       mov  r2,*r0+
+       mov  @STLC,*r0+
+       mov  @LC,*r0
+ps6    mov  @CODEB,r0          the entry, if it has bytes
        jeq  ps3
        c    @LC,@STLC
        jeq  ps3
@@ -250,40 +360,43 @@ ps3    inc  @SEQ
        jmp  ps1
 ps9    .LEAVE
 
+* the record at r2: LNUM, its text at r4 (r3 bytes), NEXT the next one
+RECRD  movb *r2+,r1
+       movb *r2+,@R1LB
+       mov  r1,@LNUM
+       clr  r3
+       movb *r2+,r3
+       swpb r3
+       mov  r2,r4
+       a    r3,r2
+       movb *r2+,r1
+       movb *r2+,@R1LB
+       ci   r1,>FFFF
+       jeq  rr1
+       a    r1,r2
+rr1    mov  r2,@NEXT
+       rt
+
 * the text at r4, r3 bytes, out of tokens into LINE: r9 its start, r8
-* its end (a mnemonic token: the name and a space, but none at the end;
-* a fragment token: its characters)
+* its end. A mnemonic token stays (one byte >80 + index: STMT takes it
+* as it is); a fragment token becomes its characters.
 DECODE li   r5,LINE
-dc1    mov  r3,r3
-       jeq  dc9
-       dec  r3
+dc1    dec  r3
+       jlt  dc9
        movb *r4+,r1
        jlt  dct
        movb r1,*r5+
        jmp  dc1
-dct    srl  r1,8
-       andi r1,>7F
-       ci   r1,NTOK
+dct    mov  r1,r2
+       srl  r2,8
+       andi r2,>7F
+       ci   r2,NTOK
        jhe  dcf
-       mov  r1,r2              the mnemonic's entry: MNE + 12 * index
-       sla  r2,2
-       mov  r2,r0
-       sla  r2,1
-       a    r0,r2
-       ai   r2,MNE
-       li   r0,6
-dcm    cb   *r2,@BLANK
-       jeq  dcm2
-       movb *r2+,*r5+
-       dec  r0
-       jne  dcm
-dcm2   mov  r3,r3
-       jeq  dc9
-       movb @BLANK,*r5+
+       movb r1,*r5+            a mnemonic
        jmp  dc1
-dcf    ai   r1,-NTOK
-       sla  r1,1
-       mov  @FRTAB(r1),r2
+dcf    ai   r2,-NTOK
+       sla  r2,1
+       mov  @FRTAB(r2),r2
        clr  r0
        movb *r2+,r0
        swpb r0
@@ -306,7 +419,11 @@ STMT   .ENTER
        bl   @SKIPSP
        mov  r1,r1
        jeq  STDONE
-       ci   r1,'*'
+       ci   r1,>80             a mnemonic token
+       jl   st00
+       bl   @MNTOK
+       jmp  STOP
+st00   ci   r1,'*'
        jeq  STDONE
        ci   r1,';'
        jeq  STDONE
@@ -338,7 +455,11 @@ stl3   bl   @HASH
        jeq  stlo
        ci   r1,';'
        jeq  stlo
-       movb @CTYPE(r1),r2
+       ci   r1,>80             a mnemonic token
+       jl   stl4
+       bl   @MNTOK
+       jmp  STOP
+stl4   movb @CTYPE(r1),r2
        andi r2,>0200
        jeq  stcmd
        bl   @GETWRD
@@ -367,6 +488,7 @@ STOP   mov  @FMT,r0
        b    @SYNERR
 sto1   bl   @SKIPSP
        bl   @EXPR
+       bl   @FALLF
        seto r6
        bl   @DEFLBL
        jmp  FIN
@@ -440,8 +562,7 @@ F3     bl   @SKIPG
 * --- BR, BS: 13 bits, the target in this GROM
 F4     bl   @SKIPG
        bl   @EXPR
-       mov  @MODE,r0
-       ci   r0,1
+       bl   @P1FWD
        jeq  f4a
        mov  r5,r0
        xor  @STLC,r0
@@ -599,6 +720,7 @@ F14    b    @STDONE
 
 * --- BSS n
 F15    bl   @EXPR
+       bl   @FALLF
 f15a   mov  r5,r5
        jeq  f15b
        clr  r0
@@ -709,6 +831,7 @@ F25    clr  @FENDA
        mov  r0,r0
        jne  f25a
        bl   @EXPR
+       bl   @FALLF
        mov  r5,r6
        seto @FENDA
 f25a   li   r0,>FB00
@@ -744,6 +867,22 @@ COUNT  .ENTER
        .LEAVE
 cnt9   b    @BADVAL
 
+* a forward label where a size or a later value depends on it: pass 2
+* over every line
+FALLF  mov  @FWD,r0
+       jeq  fa1
+       seto @FALLBK
+fa1    rt
+
+* pass 1 and the expression has a forward label? EQ set
+P1FWD  mov  @FWD,r0
+       jeq  p1f1
+       mov  @MODE,r0
+       ci   r0,1
+       rt
+p1f1   inc  r0                 NE
+       rt
+
 * the opcode out
 EMOPC  mov  @OPC,r0
        swpb r0
@@ -753,10 +892,7 @@ EMOPC  mov  @OPC,r0
 * code out: the byte in r0's high byte at lc (GRAM in pass 2); lc moves
 * (uses r1 only)
 * ---------------------------------------------------------------------
-EMIT   mov  @MODE,r1
-       ci   r1,2
-       jne  em1
-       movb r0,@GRMWD
+EMIT   movb r0,@GRMWD
        mov  @CODEB,r1          CODE: the first 32 kept
        jeq  em1
        c    @CODEN,@D32
@@ -869,7 +1005,7 @@ dl3    mov  r3,r3
 dl4    mov  @SYMEND,r1
        mov  r1,r2
        ai   r2,12
-       ci   r2,G_MEMTOP
+       c    r2,@FIXP
        jle  dl5
        b    @MEMFL
 dl5    mov  @WBUF,*r1+
@@ -952,6 +1088,12 @@ sv2    bl   @FINDPR
        mov  r3,r3
        jeq  sv3
        mov  @6(r3),r5
+       seto @PRELN
+       mov  r3,r1              noted (see SHADOW)
+       ai   r1,-PREDEF
+       srl  r1,3
+       seto r0
+       movb r0,@PUSED(r1)
        .LEAVE
 sv3    clr  r5
        seto @FWD
@@ -1067,9 +1209,12 @@ ga6    bl   @GENOP
 IXVAL  ci   r5,>00FF
        jh   ix1
        ai   r5,>8300
-ix1    mov  @MODE,r0
+ix1    mov  @FWD,r0            (not known in pass 1: not checked)
+       jeq  ix1a
+       mov  @MODE,r0
        ci   r0,1
        jeq  ix2
+ix1a
        ci   r5,>8300
        jl   ix3
        ci   r5,>83FF
@@ -1089,9 +1234,12 @@ GENOP  mov  @OBP,r4
        mov  r0,r2
        andi r2,G_K_VREG
        jeq  gn2
-       mov  @MODE,r1           VDP register 0-7
+       mov  @AFWD,r1           VDP register 0-7 (not known: not checked)
+       jeq  gn0
+       mov  @MODE,r1
        ci   r1,1
        jeq  gn1
+gn0
        ci   r6,7
        jle  gn1
        b    @BADVAL
@@ -1200,7 +1348,10 @@ ex3    bl   @CURCH
 ex4    inc  r9
        jmp  ex1
 ex5    mov  @ACC,r5
-       .LEAVE
+       mov  @FWD,r0
+       jeq  ex6
+       seto @NOTFIN
+ex6    .LEAVE
 
 TERM   .ENTER
        bl   @CURCH
@@ -1323,7 +1474,7 @@ CURCH  clr  r1
        c    r9,r8
        jhe  cc1
        movb *r9,r1
-       swpb r1
+       srl  r1,8
 cc1    rt
 
 * r2 = the character after it
@@ -1337,11 +1488,15 @@ PEEK   clr  r2
 pk1    rt
 
 SKIPSP c    r9,r8
-       jhe  CURCH
-       cb   *r9,@BLANK
-       jne  CURCH
+       jhe  sk9
+       movb *r9,r1
+       srl  r1,8
+       ci   r1,' '
+       jne  sk8
        inc  r9
        jmp  SKIPSP
+sk9    clr  r1
+sk8    rt
 
 * a word (letters, digits, _ /) into WBUF (6 kept, spaces after), its
 * length in WLEN; r1 = the character after it
@@ -1352,11 +1507,9 @@ GETWRD li   r0,>2020
        clr  r3
 gw1    c    r9,r8
        jhe  gw3
-       clr  r1
        movb *r9,r1
-       swpb r1
-       movb @CTYPE(r1),r2
-       andi r2,>0400
+       srl  r1,8
+       movb @WCH(r1),r2
        jeq  gw3
        ci   r3,6
        jhe  gw2
@@ -1416,6 +1569,25 @@ fm2    mov  @8(r3),r3
        jmp  fm1
 fm8    clr  r3
 fm9    rt
+
+* the mnemonic token r1 at r9: OPC, FMT; r9 past it
+MNTOK  andi r1,>7F
+       mov  r1,r3              its entry: MNE + 12 * index
+       sla  r3,2
+       mov  r3,r0
+       sla  r3,1
+       a    r0,r3
+       ai   r3,MNE
+       clr  r1
+       movb @6(r3),r1
+       swpb r1
+       mov  r1,@FMT
+       clr  r1
+       movb @7(r3),r1
+       swpb r1
+       mov  r1,@OPC
+       inc  r9
+       rt
 
 * an optional G@ before a branch address
 SKIPG  .ENTER

@@ -235,6 +235,12 @@ def generate_a99(buckets, nxt):
                 v |= 64
             row.append(str(v))
         L.append('        BYTE ' + ','.join(row))
+    L.append('        BSS  128             (tokens: none of the classes)')
+    L += ['* word characters (letters, digits, _ /): 1', 'WCH']
+    for base in range(0, 256, 16):
+        L.append('        BYTE ' + ','.join(
+            '1' if (chr(c).isdigit() or 'A' <= chr(c) <= 'Z' or chr(c) in '_/') and c < 128 else '0'
+            for c in range(base, base + 16)))
     L += ['* predefined names: [name 6][value], 0 at the end', 'PREDEF']
     for name, v in PREDEF:
         L.append(f'        TEXT {a99_text(name.ljust(6))}')
