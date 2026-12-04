@@ -337,6 +337,10 @@ that do not start with a number are skipped; a line with a mistake stops
 OLD with the message and its number, and the lines after it are crunched
 at the next RUN.
 
+SAVE and OLD work with disks (or any device that takes variable records).
+The cassette (`CS1`, `CS2`) is refused with `* NO CASSETTE`: its routine
+in the console takes fixed records only.
+
 ### BYE
 
 Back to the title screen. The program stays in memory (section 7).
@@ -1080,6 +1084,7 @@ line number.
 | `* BAD NAME` | SAVE or OLD without a file name, or SAVE with something other than `,TEXT` after it |
 | `* NO GRAM` | RUN or an immediate statement, and the cartridge memory is not writable (section 1) |
 | `* NAME TOO LONG` | a label or a name of more than 6 characters |
+| `* NO CASSETTE` | SAVE or OLD to `CS1` or `CS2`: the cassette is not supported |
 
 ---
 

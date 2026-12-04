@@ -247,8 +247,14 @@ fn_1    call curch
 fn_2    dcz  @t4
         bs   fn_3
         st   @t4+1,v@pab+9
-        rtn
+        ceq  1,@t4+1
+        bs   fn_5
+        dceq >4353,v@pab+10      ; "CS": the console's cassette DSR takes
+        bs   fn_4                ; fixed records only, SAVE and OLD write
+fn_5    rtn                      ; and read variable ones: refused
 fn_3    st   e_name,@err
+        b    error
+fn_4    st   e_cass,@err
         b    error
 
 magic   text 'GPLED'

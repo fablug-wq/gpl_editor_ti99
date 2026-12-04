@@ -524,6 +524,19 @@ class Programs(unittest.TestCase):
             e.enter("LIST NOLIN")
             self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* INCORRECT STATEMENT")
 
+    def test_no_cassette(self):
+        """SAVE and OLD refuse CS1, CS2 (the cassette takes fixed records
+        only) before calling the DSR; the program stays."""
+        with Editor() as e:
+            e.enter("10 START RTN")
+            for cmd in ["SAVE CS1", "SAVE CS2,TEXT", "OLD CS1", "OLD CS1.X"]:
+                e.enter(cmd)
+                self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* NO CASSETTE")
+            e.enter("SAVE C")                               # one character: not CS
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "* I/O ERROR")
+            e.enter("LIST")
+            self.assertEqual([r.strip() for r in e.screen() if r.strip()][-2], "10 START RTN")
+
     def test_list_wide(self):
         """LIST WIDE: the 40-column text mode; the number in 5 columns, then
         label, mnemonic and operands in columns 6, 13 and 19; rows that go

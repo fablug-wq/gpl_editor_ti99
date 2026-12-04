@@ -90,7 +90,7 @@ in the 32K. The same holds after `BYE` or `EXIT`.
 Errors: `* INCORRECT STATEMENT`, `* BAD VALUE`, `* UNDEFINED LABEL`,
 `* DUPLICATE LABEL`, `* BRANCH OUT OF RANGE`, `* PROGRAM TOO LONG`,
 `* MEMORY FULL`, `* BAD LINE NUMBER`, `* CAN'T DO THAT`, `* I/O ERROR`,
-`* BAD NAME`, `* NO GRAM`; during RUN with ` IN` and the line number.
+`* BAD NAME`, `* NO GRAM`, `* NAME TOO LONG`, `* NO CASSETTE`; during RUN with ` IN` and the line number.
 
 ## The GPL it accepts
 
