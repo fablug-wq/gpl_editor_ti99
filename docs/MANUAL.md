@@ -799,9 +799,12 @@ Tables in your program are GRAM: read them with MOVE:
 
 ## 11. The example programs
 
-`EXAMPLES.DSK` (in `dist/`) has seven programs, saved by the editor: load
-one with `OLD DSK1.HELLO` and RUN it. The listings are in `examples/` in
-the repository too.
+`EXAMPLES.DSK` (in `dist/`) has the programs of this section, saved by
+the editor: load one with `OLD DSK1.HELLO` and RUN it. The listings are
+in `examples/` in the repository too. The disk also has `FIRST`, the
+program of the first session (section 2), and the examples of the GPL
+guide (`docs/html`), numbered as there: `I01CIAO` to `I10OMINO` in
+Italian, `E01HELLO` to `E10WALKER` in English.
 
 ### HELLO — FMT
 

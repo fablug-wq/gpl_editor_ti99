@@ -160,7 +160,10 @@ editor: `OLD DSK1.HELLO`, `SPRITE`, `KEYS`, `COUNT`, `CHARS`,
 `FROGGY`, a Frogger-like game in 234 lines (the cars are sprites the
 console moves by itself, as in TI's Car Wars), and `COLLISION`, a game in
 the style of the arcade Head On in 396 lines (four lanes of dots, a car
-of the computer coming the other way; keys or joystick).
+of the computer coming the other way; keys or joystick). Then `FIRST`,
+the program of the manual's first session, and the examples of the GPL
+guide, numbered as there: `I01CIAO`... `I10OMINO` (Italian) and
+`E01HELLO`... `E10WALKER` (English).
 
 ## A program as a cartridge of its own
 

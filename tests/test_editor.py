@@ -374,7 +374,8 @@ class Programs(unittest.TestCase):
         with Editor(dsk={1: disk}) as e:
             for name, shown, after in [("HELLO", "HELLO, WORLD!", "A"), ("SPRITE", "PRESS A KEY", "A"),
                                        ("KEYS", None, "GPL!\r"), ("COUNT", None, None),
-                                       ("CHARS", None, "A")]:
+                                       ("CHARS", None, "A"), ("FIRST", "HELLO", "A"),
+                                       ("I01CIAO", "CIAO MONDO!", "A"), ("E01HELLO", "HELLO WORLD!", "A")]:
                 e.command("OLD DSK1." + name)
                 self.assertNotIn(0xFFFF, e.object_lengths())      # saved crunched
                 e.enter("ALL 32")
