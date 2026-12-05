@@ -32,6 +32,7 @@
 * XML >23  SHOW: the expression at tp (the rest only spaces): val.
 * XML >24  the line n: p = it or where it goes, t0 = 1 if it is there.
 * XML >25  ibuf (ilen) to upper case outside quotes, trailing spaces away.
+* XML >26  insert: the t3 bytes from p move up by t1 (from the last down).
 *
 * Registers: R9 = the parse pointer in LINE, R8 = the end of the line,
 * R10 = our stack (a routine that calls others keeps R11 there).
@@ -133,7 +134,8 @@ STKTOP EQU  >4000              our stack, down from here
        DATA SHOW               XML >23
        DATA FINDLN             XML >24
        DATA UPCASE             XML >25
-       DATA 0,0,0,0,0,0,0,0,0
+       DATA MOVEUP             XML >26
+       DATA 0,0,0,0,0,0,0,0
        DATA LOADER             XML >2F
 
 * XML >2F: the rest of this code from GROM (t0: its GROM address, t1:
@@ -336,6 +338,23 @@ fl9    li   r0,1
 fl10   mov  r0,@G_T0
        mov  r2,@G_P
        rt
+
+* =====================================================================
+* XML >26: make room for a line: the t3 bytes from p move up by t1, the
+* last first (they overlap)
+* =====================================================================
+MOVEUP mov  @G_T3,r3
+       jeq  mu9
+       mov  @G_P,r2
+       a    r3,r2              the end of what moves
+       mov  r2,r4
+       a    @G_T1,r4           where it ends after
+mu1    dec  r2
+       dec  r4
+       movb *r2,*r4
+       dec  r3
+       jne  mu1
+mu9    rt
 
 * =====================================================================
 * XML >25: ibuf, ilen bytes: letters to upper case outside quotes, the

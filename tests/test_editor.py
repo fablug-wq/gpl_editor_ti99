@@ -349,6 +349,30 @@ class Commands(unittest.TestCase):
             self.assertEqual([t for n, t in e.program()], [" RTN", " ST 300,@>8300", " CLR #9", " RTN"])
             self.assertEqual(run(e)[-2], "* INCORRECT STATEMENT IN 30")
 
+    def test_insert_in_long_program(self):
+        """A line inserted or changed with more listing after it than there
+        is free memory: what follows moves up in place (it used to go
+        through a spare place, past >FFFF onto the 9900 code at >2000)."""
+        prog = [(10 * (i + 1), " BYTE 1,2,3,4,5,6,7,8,9,10,11,12,13,14") for i in range(500)]
+        with Editor() as e:
+            e.load(prog)
+            e.command("SIZE")
+            free = int(e.last_lines(3)[-2].split()[0])
+            self.assertLess(free, 5000)
+            e.enter("5 * HEAD")
+            e.enter("6 * AND MORE")
+            e.enter("2500 BYTE 9")
+            e.enter("2505 * MIDDLE")
+            prog[249] = (2500, " BYTE 9")
+            prog[250:250] = [(2505, " * MIDDLE")]
+            prog[0:0] = [(5, " * HEAD"), (6, " * AND MORE")]
+            self.assertEqual([(n, t.strip()) for n, t in e.program()],
+                             [(n, t.strip()) for n, t in prog])
+            e.enter("7 * STILL TYPING")
+            self.assertEqual(e.program()[2], (7, "* STILL TYPING"))
+            fast = open(os.path.join(ROOT, "build", "fast.bin"), "rb").read()[:0x1D60]
+            self.assertEqual(e.m.ram(0x2000, len(fast)), fast)    # (not its data)
+
     def test_save_text(self):
         """SAVE ,TEXT: a listing (DIS/VAR); OLD crunches it as it loads."""
         prog = ["START ALL 32", " MOVE 5,G@MSG,V@>2000", " RTN", "MSG TEXT 'Hello'"]

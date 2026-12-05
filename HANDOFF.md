@@ -117,6 +117,7 @@ symbol table starts at an even address.
 | `>23` | SHOW: the expression's value in val |
 | `>24` | findln: the line n, p and t0 = 1 if found |
 | `>25` | upcase (ibuf, ilen) |
+| `>26` | insln: the t3 bytes from p up by t1, the last byte first (needs only the new line's room; the old way, through a spare place above, wrapped past `>FFFF` onto this code in a long program) |
 | `>2F` | LOADER |
 
 The parser (STMT) mirrors the old GPL crunch and walker in one: DECODE

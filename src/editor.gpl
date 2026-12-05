@@ -1028,23 +1028,17 @@ recput  dst  @n,@0(@p)
         move @t4,@0(@t5),@3(@p)
         rtn
 
-* insert line n at p
-insln   call recprep
-        dst  @pend,@t3
-        dsub @p,@t3              ; what follows
+* insert line n at p: what follows it moves up (in 9900 code: the copy
+* goes from the last byte down, as the two overlap)
+insln   call fastld              ; (it may use t0, t1)
+        call recprep
         dst  @pend,@t0
-        dadd 640,@t0
-        dadd @t3,@t0
+        dadd @t1,@t0
         dch  memtop,@t0
         bs   memful
-        dcz  @t3
-        bs   il_1
-        dst  @pend,@t2           ; move it up through a spare place
-        dadd 640,@t2
-        move @t3,@0(@p),@0(@t2)
-        dst  @p,@t0
-        dadd @t1,@t0
-        move @t3,@0(@t2),@0(@t0)
+        dst  @pend,@t3
+        dsub @p,@t3              ; what follows
+        xml  >26
 il_1    call recput
         dadd @t1,@pend
         clr  @hsymok
