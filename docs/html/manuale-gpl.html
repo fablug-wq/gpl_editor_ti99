@@ -359,7 +359,7 @@ ATTESA SCAN
     <tr><td>Finisce con <code>RTN</code>: si torna all'editor</td><td>Finisce con <code>EXIT</code> (si torna al titolo) o con un ciclo infinito</td></tr>
     <tr><td>Prima di RUN l'editor prepara lo schermo: caratteri del BASIC con le minuscole, nero su trasparente</td><td>La cartuccia trova solo i caratteri da 32 a 95, neri su sfondo ciano</td></tr>
     <tr><td>Espressioni con <code>+</code> e <code>-</code></td><td>Anche <code>*</code> e <code>/</code>, e i numeri binari</td></tr>
-    <tr><td>Un commento solo dopo gli operandi, o su una riga che inizia con <code>*</code></td><td>Commenti dopo <code>;</code> anche dopo le istruzioni senza operandi</td></tr>
+    <tr><td>Un commento dopo uno spazio; dopo un'istruzione senza operandi, solo dopo <code>;</code></td><td>Un commento dopo due spazi o <code>;</code>; dopo un'istruzione senza operandi, qualunque testo. Con <code>;</code> si scrive uguale nei due modi</td></tr>
     <tr><td>Etichette e nomi di 6 caratteri al massimo</td><td>Anche più lunghi</td></tr>
     <tr><td>Direttive <code>EQU</code>, <code>BYTE</code>, <code>DATA</code>, <code>TEXT</code>, <code>STRI</code>, <code>BSS</code></td><td>Anche <code>GROM</code>, <code>AORG</code>, <code>COPY</code></td></tr>
   </table></div>
@@ -440,7 +440,7 @@ VOCE2  DATA 0,GIOCO2
     <div>
       <p>Il <b>numero</b> va da 1 a 32767 e decide l'ordine delle righe, come in BASIC. Un numero da solo cancella la riga.</p>
       <p>L'<b>etichetta</b> (<code>CICLO</code>) è un nome a vostra scelta che vale l'indirizzo della riga: serve come destinazione dei salti. Al massimo 6 caratteri, lettere, cifre e <code>_</code>, cominciando con una lettera: un nome più lungo dà <code>* NAME TOO LONG</code>. Una riga senza etichetta ha uno spazio dopo il numero. Un'etichetta non può avere il nome di un'istruzione (<code>BACK</code>, <code>ALL</code>, <code>EXIT</code>...), a meno di metterle i due punti: <code>DOVE: RTN</code>.</p>
-      <p>Il <b>commento</b> va dopo gli operandi, dopo uno spazio; qui lo facciamo iniziare con <code>;</code>. Un'istruzione senza operandi (<code>SCAN</code>, <code>RTN</code>, <code>FMT</code>) non può avere un commento sulla stessa riga. Una riga che inizia con <code>*</code> è tutta un commento. Le lettere diventano maiuscole quando premete ENTER, tranne quelle tra apici.</p>
+      <p>Il <b>commento</b> va dopo gli operandi. Fatelo sempre iniziare con <code>;</code>: è la buona pratica, perché così la riga si assembla uguale anche sul PC con xga99. Anche un'istruzione senza operandi (<code>SCAN</code>, <code>RTN</code>, <code>FMT</code>) può avere un commento, ma solo dopo <code>;</code>: <code>RTN ;TORNA</code>. Una riga che inizia con <code>*</code> è tutta un commento. Le lettere diventano maiuscole quando premete ENTER, tranne quelle tra apici.</p>
       <p>Negli operandi si possono scrivere espressioni con <code>+</code> e <code>-</code>: <code>V@&gt;0160+15</code> è la riga 11, colonna 15 dello schermo. L'editor non conosce <code>*</code> e <code>/</code>: scrivete il valore già calcolato.</p>
     </div>
     <div>

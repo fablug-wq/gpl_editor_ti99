@@ -333,7 +333,7 @@ WAIT   SCAN
     <tr><td>It ends with <code>RTN</code>: back to the editor</td><td>It ends with <code>EXIT</code> (back to the title screen) or an endless loop</td></tr>
     <tr><td>Before RUN the editor sets up the screen: BASIC's characters with lower case, black on transparent</td><td>The cartridge finds only characters 32 to 95, black on a cyan background</td></tr>
     <tr><td>Expressions with <code>+</code> and <code>-</code></td><td>Also <code>*</code> and <code>/</code>, and binary numbers</td></tr>
-    <tr><td>A comment only after the operands, or on a line starting with <code>*</code></td><td>Comments after <code>;</code> even after instructions with no operands</td></tr>
+    <tr><td>A comment after a space; after an instruction without operands, only after <code>;</code></td><td>A comment after two spaces or <code>;</code>; after an instruction without operands, any text. With <code>;</code> you write it the same both ways</td></tr>
     <tr><td>Labels and names of 6 characters at most</td><td>Longer ones too</td></tr>
     <tr><td>Directives <code>EQU</code>, <code>BYTE</code>, <code>DATA</code>, <code>TEXT</code>, <code>STRI</code>, <code>BSS</code></td><td>Also <code>GROM</code>, <code>AORG</code>, <code>COPY</code></td></tr>
   </table></div>
@@ -414,7 +414,7 @@ ENTRY2 DATA 0,GAME2
     <div>
       <p>The <b>number</b> goes from 1 to 32767 and sets the order of the lines, as in BASIC. A number on its own deletes the line.</p>
       <p>The <b>label</b> (<code>LOOP</code>) is a name of your choice standing for the line's address: it is used as a branch target. At most 6 characters: letters, digits and <code>_</code>, starting with a letter; a longer name gives <code>* NAME TOO LONG</code>. A line without a label has a space after the number. A label cannot have the name of an instruction (<code>BACK</code>, <code>ALL</code>, <code>EXIT</code>...), unless you give it a colon: <code>WHERE: RTN</code>.</p>
-      <p>The <b>comment</b> goes after the operands, after a space; here we start it with <code>;</code>. An instruction without operands (<code>SCAN</code>, <code>RTN</code>, <code>FMT</code>) cannot have a comment on the same line. A line starting with <code>*</code> is all comment. Letters become upper case when you press ENTER, except those between quotes.</p>
+      <p>The <b>comment</b> goes after the operands. Always start it with <code>;</code>: it is good practice, because then the line assembles the same on a PC with xga99. An instruction without operands (<code>SCAN</code>, <code>RTN</code>, <code>FMT</code>) can have a comment too, but only after <code>;</code>: <code>RTN ;BACK</code>. A line starting with <code>*</code> is all comment. Letters become upper case when you press ENTER, except those between quotes.</p>
       <p>Operands can hold expressions with <code>+</code> and <code>-</code>: <code>V@&gt;0160+15</code> is row 11, column 15 of the screen. The editor does not know <code>*</code> and <code>/</code>: write the value already worked out.</p>
     </div>
     <div>
