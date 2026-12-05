@@ -172,6 +172,14 @@ number [label[:]] [mnemonic [operands]] [comment]
 - **comment**: anything after the operands and a space. A line that
   starts with `*` or `;` is all comment.
 
+  Good practice: start a comment after a statement with `;`, as in
+  `ST 1,@>8300 ;SET THE FLAG` and `RTN ;BACK`. The editor takes a comment
+  after a single space, but xga99 does not always: it wants two spaces
+  or `;` (after one space it still reads operands), after an instruction
+  without operands (`RTN`, `FMT`) it takes anything as a comment, and
+  after `RAND` or `FEND` it reads the next word as an operand. With `;`
+  a listing assembles the same here and on a PC.
+
 Each line is checked when you press ENTER. A line with a mistake is not
 stored: the editor answers with a message (section 13), and the line has
 to be typed again (FCTN-E fetches only stored lines). Labels are not checked at entry (a label
